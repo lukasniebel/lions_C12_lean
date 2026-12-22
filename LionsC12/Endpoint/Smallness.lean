@@ -17,9 +17,9 @@ of Corollary 7.1(iii) do hold for the construction:
   `[0,1]` makes this quantity smaller than any prescribed `δ > 0` on every piece.
 * `form_self_re_equiv` — **uniform form equivalence** (the form part of the uniform Kato
   square-root property): `(479/480) ‖∂ₓv‖² ≤ Re 𝔞(t)[v,v] ≤ (481/480) ‖∂ₓv‖²` for all `t`
-  and `v ∈ V = H¹₀(0,π)`, for `0 ≤ ε ≤ 1`.  The identification
-  `‖A_H(t)^{1/2} v‖² = 𝔞(t)[v,v]` is the spectral theorem for the self-adjoint realisation;
-  the operator square root is not available in mathlib and is not formalised.
+  and `v ∈ V = H¹₀(0,π)`, for `0 ≤ ε ≤ 1`.  With `‖A_H(t)^{1/2} v‖² = 𝔞(t)[v,v]`
+  (`LionsC12.IsSymmCoercive.exists_isPosSqrt_realisation`) this gives the uniform Kato
+  square-root property, `LionsC12.uniformKato_AOp`.
 
 The integrals are lower Lebesgue integrals in `ℝ≥0∞`, with `0/0 = 0` at `s = t`.
 -/

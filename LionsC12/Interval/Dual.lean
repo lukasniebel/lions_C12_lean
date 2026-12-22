@@ -14,7 +14,10 @@ shows that such an estimate controls the norm in the anti-dual of `H¹₀((0,π)
   extend from test graphs to `H¹₀(U)` (`forall_H10_of_closed`);
 * `isTest_re`, `isTest_im` — real and imaginary parts of complex test functions on `(0,π)`;
 * `norm_ofL2_toL2c_le` — `|∫₀^π g w| ≤ C ‖w'‖` for all `w ∈ IsTest` implies `‖g‖_{H⁻¹} ≤ 2C`
-  (real and imaginary parts of a complex test function are real test functions).
+  (real and imaginary parts of a complex test function are real test functions);
+* `norm_val_le_pi_mul_norm_dx`, `norm_sq_H10_le` — **Poincaré's inequality** on `H¹₀((0,π);ℂ)`:
+  the paper's norm `‖v‖_V = ‖∂ₓv‖_{L²}` and the graph norm of `H10 (0,π)` are equivalent,
+  `‖∂ₓv‖² ≤ ‖v‖² ≤ (1 + π²) ‖∂ₓv‖²`.
 -/
 
 @[expose] public section
@@ -170,5 +173,52 @@ theorem norm_ofL2_toL2c_le {g : ℝ → ℝ} (hg : Continuous g) {C : ℝ} (hC :
   calc ‖ofL2 Iπ (toL2c g hg) z‖ = ‖⟪val Iπ z, toL2c g hg⟫_ℂ‖ := rfl
     _ ≤ 2 * C * ‖dx Iπ z‖ := hz
     _ ≤ 2 * C * ‖z‖ := by gcongr; exact norm_dx_le z
+
+/-! ### Poincaré's inequality -/
+
+/-- `‖φ‖²_{L²} = ‖Re φ‖² + ‖Im φ‖²` for a continuous complex function on `(0,π)`. -/
+theorem norm_toL2_sq_eq_normSq_add {φ : ℝ → ℂ} (hφ : Continuous φ)
+    (h2 : MemLp φ 2 (volume.restrict Iπ)) :
+    ‖toL2 Iπ φ h2‖ ^ 2 = normSq (fun x => (φ x).re) + normSq (fun x => (φ x).im) := by
+  have hre : IntervalIntegrable (fun x => (φ x).re ^ 2) volume 0 π :=
+    ((Complex.continuous_re.comp hφ).pow 2).intervalIntegrable _ _
+  have him : IntervalIntegrable (fun x => (φ x).im ^ 2) volume 0 π :=
+    ((Complex.continuous_im.comp hφ).pow 2).intervalIntegrable _ _
+  rw [norm_toL2_sq, integral_Iπ_eq, normSq, normSq, ← intervalIntegral.integral_add hre him]
+  refine intervalIntegral.integral_congr fun x _ => ?_
+  rw [← Complex.normSq_eq_norm_sq, Complex.normSq_apply]
+  ring
+
+/-- **Poincaré's inequality** on `H¹₀((0,π);ℂ)`: `‖v‖_{L²} ≤ π ‖∂ₓv‖_{L²}`. -/
+theorem norm_val_le_pi_mul_norm_dx (v : H10 Iπ) : ‖val Iπ v‖ ≤ π * ‖dx Iπ v‖ := by
+  have key : ∀ p ∈ testGraph Iπ, ‖(WithLp.ofLp p).1‖ ≤ π * ‖(WithLp.ofLp p).2‖ := by
+    rintro p ⟨φ, hc, hcs, hsub, h1, h2⟩
+    have hφ : IsTestFun Iπ φ := ⟨hc, hcs, hsub⟩
+    have hφ2 : MemLp φ 2 (volume.restrict Iπ) :=
+      memLp_Ioo_of_continuous (a := 0) (b := π) hφ.continuous
+    have hp1 : (WithLp.ofLp p).1 = toL2 Iπ φ hφ2 := by
+      apply Lp.ext
+      filter_upwards [h1, coe_toL2 φ hφ2] with x hx hx'
+      rw [hx, hx']
+    have hp2 : (WithLp.ofLp p).2 = toL2 Iπ (deriv φ) hφ.memLp_deriv := by
+      apply Lp.ext
+      filter_upwards [h2, coe_toL2 (deriv φ) hφ.memLp_deriv] with x hx hx'
+      rw [hx, hx']
+    refine abs_le_of_sq_le_sq' ?_ (by positivity) |>.2
+    rw [hp1, hp2, mul_pow, norm_toL2_sq_eq_normSq_add hφ.continuous hφ2,
+      norm_toL2_sq_eq_normSq_add hφ.continuous_deriv hφ.memLp_deriv, mul_add]
+    exact add_le_add (normSq_le_of_isTest (isTest_re hφ)) (normSq_le_of_isTest (isTest_im hφ))
+  refine forall_H10_of_closed (P := fun p => ‖(WithLp.ofLp p).1‖ ≤ π * ‖(WithLp.ofLp p).2‖)
+    (isClosed_le ?_ ?_) key v
+  · exact ((WithLp.fstL 2 ℂ (L2 Iπ) (L2 Iπ)).continuous).norm
+  · exact continuous_const.mul ((WithLp.sndL 2 ℂ (L2 Iπ) (L2 Iπ)).continuous).norm
+
+/-- The graph norm of `H¹₀((0,π);ℂ)` is equivalent to the paper's norm `‖v‖_V = ‖∂ₓv‖_{L²}`:
+`‖v‖² ≤ (1 + π²) ‖∂ₓv‖²` (and `‖∂ₓv‖ ≤ ‖v‖` by `norm_dx_le`). -/
+theorem norm_sq_H10_le (v : H10 Iπ) : ‖v‖ ^ 2 ≤ (1 + π ^ 2) * ‖dx Iπ v‖ ^ 2 := by
+  have h := pow_le_pow_left₀ (norm_nonneg _) (norm_val_le_pi_mul_norm_dx v) 2
+  rw [mul_pow] at h
+  rw [norm_sq_H10]
+  linarith
 
 end LionsC12

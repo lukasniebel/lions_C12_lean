@@ -1,22 +1,26 @@
 module
 
-public import LionsC12.Endpoint.BV
-public import LionsC12.Endpoint.Dini
-public import LionsC12.Endpoint.Gagliardo
-public import LionsC12.Endpoint.Smallness
+public import LionsC12.Endpoint.Exclusion
 
 /-!
 # Corollary 7.1: failure of the known sufficient hypotheses at the endpoint
 
-The bundled statement `LionsC12.endpoint_hypotheses_fail` of Section 7 of the paper, for the
-coefficient `𝔞 = a D ε` (every choice of cutoffs `D`, every `0 < ε ≤ 1`), `X = L^∞(0,π)`,
-`V = H¹₀(0,π)` with its graph norm and the forms `𝔞(t)[v,w]` of `LionsC12.Paper.Statement`.
+Section 7 of the paper, for the coefficient `𝔞 = a D ε` (every choice of cutoffs `D`, every
+`0 < ε ≤ 1`), `X = L^∞(0,π)` and `V = H¹₀(0,π)` with its graph norm.
 
 The paper obtains (i)–(iv) by contradiction: each hypothesis is sufficient for maximal
 `L²`-regularity by a theorem in the literature (Dier; Haak–Ouhabaz; Achache–Ouhabaz;
-Auscher–Egert), and maximal regularity fails by the main theorem.  **Those sufficiency theorems
-are not formalised.**  Instead, the failure of each hypothesis is proved directly from the
-construction (files `LionsC12/Endpoint/*.lean`).
+Auscher–Egert), and maximal regularity fails by Theorem 1.1.  That argument, with the four
+theorems as explicit hypotheses, is `LionsC12.endpoint_exclusions_of_cited_theorems`.
+
+The four theorems are not proved in this repository.  To have Corollary 7.1 without assumptions,
+this file proves the same conclusions a second time, directly from the construction (files
+`BV`, `Dini`, `Gagliardo`):
+
+* `endpoint_exclusions` — Corollary 7.1, word for word the conclusion of
+  `endpoint_exclusions_of_cited_theorems`, with no hypothesis;
+* `endpoint_hypotheses_fail` — the same with all definitions written out, together with the
+  norm identity for the increments and the side conditions of Achache–Ouhabaz.
 -/
 
 @[expose] public section
@@ -28,7 +32,42 @@ namespace LionsC12
 open MeasureTheory Set Filter Topology LionsC12Challenge Real
 open scoped ENNReal NNReal
 
-/-- **Corollary 7.1 (failure of the known sufficient hypotheses at the endpoint).**
+/-- **Corollary 7.1 (failure of the known sufficient hypotheses at the endpoint)**, without
+assumptions: for `0 < ε ≤ 1` and `𝔞 = a D ε`,
+
+* **(i)** the forms do not have bounded variation in Dier's sense, and `𝔞 ∉ BV([0,1];X)`;
+* **(ii)** there is no Dini modulus for the forms, and none for `‖𝔞(t) − 𝔞(s)‖_X`;
+* **(iii)** neither `𝒜 : [0,1] → L(V,V')` nor `𝔞 : [0,1] → X` is piecewise `H^{1/2}`;
+* **(iv)** `𝔞` fails the scale-invariant square condition of Auscher–Egert.
+
+The conclusion is that of `endpoint_exclusions_of_cited_theorems`; the proof is direct, from the
+construction, and does not use the cited theorems. -/
+theorem endpoint_exclusions (D : Cutoffs) {ε : ℝ} (hε0 : 0 < ε) :
+    (¬ HasFormBV (AOp D ε) ∧ ¬ BoundedVariationOn (aX D ε) (Icc 0 1)) ∧
+    (¬ HasDiniModulus (AOp D ε) ∧ ¬ ∃ ω : ℝ → ℝ, IsDiniModulus ω ∧
+      ∀ s ∈ Icc (0 : ℝ) 1, ∀ t ∈ Icc (0 : ℝ) 1, ‖aX D ε t - aX D ε s‖ ≤ ω |t - s|) ∧
+    (¬ IsPiecewiseHhalf (AOp D ε) ∧ ¬ IsPiecewiseHhalf (aX D ε)) ∧
+    ¬ AuscherEgertCondition Iπ (a D ε) := by
+  refine ⟨⟨fun ⟨g, hg, h⟩ => not_exists_dier_bound D hε0 ⟨g, hg, ?_⟩,
+      fun h => h (eVariationOn_aX_eq_top D hε0)⟩,
+    ⟨fun ⟨ω, hω, h⟩ => not_exists_dini_form D hε0
+        ⟨ω, hω.monotoneOn, hω.nonneg, ?_, hω.integral_lt_top⟩,
+      fun ⟨ω, hω, h⟩ => not_exists_dini_coeff D hε0
+        ⟨ω, hω.monotoneOn, hω.nonneg, h, hω.integral_lt_top⟩⟩,
+    ⟨fun ⟨N, u, hu, hk⟩ => ?_, fun ⟨N, u, hu, hk⟩ => ?_⟩, not_exists_auscherEgert_bound D hε0⟩
+  · simpa only [AOp_apply] using h
+  · simpa only [AOp_apply] using h
+  · obtain ⟨k, h⟩ := exists_piece_gagliardo_form_eq_top D hε0 u hu.zero hu.last
+    refine (hk k).seminorm_lt_top.ne ?_
+    simp only [enorm_AOp_sub]
+    exact h
+  · obtain ⟨k, h⟩ := exists_piece_gagliardo_eq_top D hε0 u hu.zero hu.last
+    refine (hk k).seminorm_lt_top.ne ?_
+    simp only [← edist_eq_enorm_sub, edist_aX]
+    exact h
+
+/-- **Corollary 7.1 with all definitions written out**, together with the identity for the norm of
+the increments and the side conditions of Achache–Ouhabaz.
 
 Let `D` be the cutoff data, `0 < ε ≤ 1`, `𝔞 = a D ε`, `X = L^∞(0,π)`, `V = H¹₀(0,π)` with
 the graph norm, and `𝔞(t)[v,w] = form (Ioo 0 π) (a D ε) t v w`.  Then:
@@ -58,10 +97,9 @@ the graph norm, and `𝔞(t)[v,w] = form (Ioo 0 π) (a D ε) t v w`.  Then:
 All integrals are lower Lebesgue integrals in `ℝ≥0∞` (`0/0 = 0` on the diagonal), so no
 integrability side conditions are imposed; intervals are open.
 
-**The sufficiency theorems of Dier, Haak–Ouhabaz, Achache–Ouhabaz and Auscher–Egert, through
-which the paper deduces (i)–(iv) from the main theorem, are not formalised; the failure of their
-hypotheses is proved directly from the construction.**  The operator square root in the Kato
-property is not formalised either; only its form part is stated. -/
+The failure of the hypotheses is proved directly from the construction; the paper's argument
+through the cited theorems is `endpoint_exclusions_of_cited_theorems`.  The operator form of the
+Kato property in **(5)** is `uniformKato_AOp`. -/
 theorem endpoint_hypotheses_fail (D : Cutoffs) {ε : ℝ} (hε0 : 0 < ε) (hε1 : ε ≤ 1) :
     -- (0) the operator norm of the increments
     (∀ t s : ℝ, formOpDist (Ioo 0 π) (a D ε) t s =

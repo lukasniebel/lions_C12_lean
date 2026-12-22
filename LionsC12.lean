@@ -30,6 +30,7 @@ public import LionsC12.Paper.Statement
 public import LionsC12.Spaces.Time
 public import LionsC12.Spaces.L2Op
 public import LionsC12.Lions.Complex
+public import LionsC12.Lions.Kato
 public import LionsC12.Spaces.Line
 public import LionsC12.Spaces.Forms
 public import LionsC12.Spaces.Sobolev
@@ -45,6 +46,8 @@ public import LionsC12.Interval.Theorem
 public import LionsC12.Interval.Truncation
 public import LionsC12.Interval.MaxRegSpace
 public import LionsC12.Interval.MaxReg
+public import LionsC12.Endpoint.Literature
+public import LionsC12.Endpoint.Exclusion
 public import LionsC12.Endpoint.Main
 public import LionsC12.Transfer.FluxExtension
 public import LionsC12.Transfer.ZeroExtension
