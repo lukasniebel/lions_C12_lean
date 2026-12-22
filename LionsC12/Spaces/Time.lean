@@ -20,7 +20,9 @@ Facts about `LionsC12Challenge.HasWeakDeriv`, the distributional derivative on t
 * `HasWeakDeriv.sub`, `HasWeakDeriv.map` — linearity, and compatibility with bounded linear maps;
   `HasWeakDeriv.of_map` — a distributional derivative is detected after an injective one;
 * `HasWeakDeriv.ae_eq` — uniqueness: functions which agree almost everywhere have the same
-  integrable distributional derivatives, almost everywhere.
+  integrable distributional derivatives, almost everywhere;
+* `HasWeakDeriv.hasDerivWithinAt` — a function with a continuous distributional derivative is
+  `C¹` on `[0,1]`.
 -/
 
 @[expose] public section
@@ -251,5 +253,39 @@ theorem HasWeakDeriv.ae_eq [CompleteSpace E] {u₁ u₂ g₁ g₂ : ℝ → E} (
   have h := isOpen_Ioo.ae_eq_zero_of_integral_contDiff_smul_eq_zero hloc key
   rw [EventuallyEq, ae_restrict_iff' measurableSet_Ioo]
   filter_upwards [h] with x hx hxI using sub_eq_zero.1 (hx hxI)
+
+/-! ### Continuous functions on `[0,1]` -/
+
+theorem memLp_of_continuousOn_Icc {E : Type*} [NormedAddCommGroup E] {F : ℝ → E}
+    (hF : ContinuousOn F (Icc 0 1)) : MemLp F 2 (volume.restrict (Ioo 0 1)) := by
+  obtain ⟨C, hC⟩ := (isCompact_Icc : IsCompact (Icc (0 : ℝ) 1)).exists_bound_of_continuousOn hF
+  refine MemLp.of_bound ((hF.mono Ioo_subset_Icc_self).aestronglyMeasurable measurableSet_Ioo) C ?_
+  filter_upwards [ae_restrict_mem measurableSet_Ioo] with t ht
+  exact hC t (Ioo_subset_Icc_self ht)
+
+theorem integrableOn_of_continuousOn_Icc {E : Type*} [NormedAddCommGroup E] {F : ℝ → E}
+    (hF : ContinuousOn F (Icc 0 1)) : IntegrableOn F (Ioo 0 1) :=
+  (hF.integrableOn_compact isCompact_Icc).mono_set Ioo_subset_Icc_self
+
+theorem integrableOn_norm_sq_of_memLp {E : Type*} [NormedAddCommGroup E] {g : ℝ → E}
+    (hg : MemLp g 2 (volume.restrict (Ioo 0 1))) :
+    IntegrableOn (fun t => ‖g t‖ ^ 2) (Ioo 0 1) :=
+  hg.norm.integrable_sq
+
+/-- A function on `[0,1]` with a continuous distributional derivative is continuously
+differentiable. -/
+theorem HasWeakDeriv.hasDerivWithinAt [CompleteSpace E] {u g : ℝ → E} (h : HasWeakDeriv u g)
+    (hu : Continuous u) (hg : Continuous g) {t : ℝ} (ht : t ∈ Icc (0 : ℝ) 1) :
+    HasDerivWithinAt u (g t) (Icc 0 1) t := by
+  obtain ⟨c, hc⟩ := HasWeakDeriv.exists_ae_eq_const_add_integral h
+    (integrableOn_of_continuousOn_Icc hu.continuousOn)
+    (integrableOn_of_continuousOn_Icc hg.continuousOn)
+  have hP : ∀ s, HasDerivAt (fun s => c + ∫ τ in (0 : ℝ)..s, g τ) (g s) s := fun s =>
+    (hg.integral_hasStrictDerivAt 0 s).hasDerivAt.const_add c
+  have heq : EqOn u (fun s => c + ∫ τ in (0 : ℝ)..s, g τ) (Icc 0 1) :=
+    Measure.eqOn_Icc_of_ae_eq volume zero_ne_one
+      (by rwa [μ01, Measure.restrict_congr_set Ioo_ae_eq_Icc] at hc)
+      hu.continuousOn (fun s _ => (hP s).continuousAt.continuousWithinAt)
+  exact (hP t).hasDerivWithinAt.congr heq (heq ht)
 
 end LionsC12

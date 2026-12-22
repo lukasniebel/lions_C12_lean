@@ -103,13 +103,17 @@ list: they are there so that a reader of this file alone sees what each definiti
 -- 6. Full-space and bounded-domain consequences (Section 6)
 -- --------------------------------------------------------------------------
 
--- Lemma 6.1: the zero extension of a vanishing flux.
+-- Lemma 6.1: the zero extension of a vanishing flux, at a fixed time and in space-time.
+#check LionsC12.zero_extension_slice
 #check LionsC12.zero_extension_flux
--- The weak form on the line and the tensorisation.
-#check LionsC12.weak1D
-#check LionsC12.tensorΩ_weak
--- Propositions 6.2 and 6.3 in the paper's spaces, with every clause of Corollary 1.2 on `ℝ^d`.
-#check LionsC12.lions_counterexample_fullspace
+-- Proposition 6.2: the real line.
+#check LionsC12.weak_line
+#check LionsC12.line_counterexample
+-- Proposition 6.3: tensorisation and the full space `ℝ^d`, `d ≥ 2`.
+#check LionsC12.tens_weak
+#check LionsC12.fullspace_counterexample
+-- Localisation in `x₀ + rK ⊂ Ω`.
+#check LionsC12.IsWeakSol.localise
 -- The rescaled construction satisfies every clause of Corollary 1.2.
 #check LionsC12.domainClauses_of_params
 
@@ -120,7 +124,18 @@ list: they are there so that a reader of this file alone sees what each definiti
 -- `‖𝒜(t) − 𝒜(s)‖_{L(V,V')} = ‖𝔞(t) − 𝔞(s)‖_{L^∞}`.
 #check LionsC12.formOpDist_eq_eLpNorm
 #check LionsC12.formOpDist_a
--- Corollary 7.1, bundled, and its parts (i)–(iv).
+-- The four cited theorems, as explicit hypotheses; the uniform Kato property is proved.
+#print LionsC12.HasMaxReg
+#print LionsC12.DierTheorem
+#print LionsC12.HaakOuhabazTheorem
+#print LionsC12.AchacheOuhabazTheorem
+#print LionsC12.AuscherEgertTheorem
+#check LionsC12.not_hasMaxReg
+#check LionsC12.uniformKato_AOp
+-- Corollary 7.1 by the paper's argument, from the cited theorems.
+#check LionsC12.endpoint_exclusions_of_cited_theorems
+-- Corollary 7.1 without assumptions, and its parts (i)–(iv).
+#check LionsC12.endpoint_exclusions
 #check LionsC12.endpoint_hypotheses_fail
 #check LionsC12.eVariationOn_aX_eq_top
 #check LionsC12.not_exists_dier_bound

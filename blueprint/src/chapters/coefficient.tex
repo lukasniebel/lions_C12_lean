@@ -66,31 +66,35 @@ holds for every $0\leq\eps\leq1$.
 \begin{proof}
   \leanok
   At each time one block contributes, so $\abs{\beta}\leq\sup_jS_j\leq\ell_1/15$.  For the
-  H\"older bound, compare $\abs{t-s}$ with $K_{j,m}^{-2}$: for the modes with
-  $K_{j,m}^2\abs{t-s}\leq1$ use the derivative bound, for the others the uniform bound, and sum
-  the two geometric series; times in different blocks are reduced to the block endpoints.
+  H\"older bound, split the sum over the modes at $K_h=h^{-1/2}$, $h=\abs{t-s}$: for $K_{j,m}\leq K_h$
+  use the derivative bound, for the others the uniform bound, and sum the two geometric series; times
+  in different blocks are reduced to the block endpoints.
 \end{proof}
 
 \begin{proposition}[Sharpness within the H\"older scale]
   \label{prop:holder-sharp}
-  \lean{LionsC12.not_holder, LionsC12.not_holder_Linfty}
+  \lean{LionsC12.fourierCoeff, LionsC12.abs_fourierCoeff_le, LionsC12.fourierCoeff_a_sub,
+    LionsC12.exists_increment_ge, LionsC12.exists_holder_quotient_ge, LionsC12.not_holder,
+    LionsC12.not_holder_Linfty}
   \leanok
-  \uses{def:coefficient}
+  \uses{def:coefficient, lem:reciprocal-sums}
   For every $\frac12<\alpha<1$, $\fra\notin\C^{0,\alpha}([0,1];\Leb^\infty(0,\pi))$.
 \end{proposition}
 
-\textbf{Lean form.}  \texttt{not\_holder} shows that the pointwise quotient
-$\abs{\fra(t,0)-\fra(s,0)}/\abs{t-s}^\alpha$ is unbounded on $[0,1]$, at the point $x=0$, with
-$t,s$ in the middle third of a block; \texttt{not\_holder\_Linfty} deduces the statement for the
-essential supremum on $(0,\pi)$, because $\fra(t,\cdot)$ is continuous and the essential supremum
-of a continuous function on $(0,\pi)$ dominates its value at $0$.  The paper argues with the
-Fourier coefficient $\Lambda_K$; the point evaluation at $x=0$ is a different but equivalent route,
-since all modes of a block are evaluated at $\cos(K\cdot0)=1$.
+\textbf{Lean form.}  The proof is the paper's.  The paper takes $j$ sufficiently large; for the
+frequencies of the construction every $j\geq1$ will do, and the H\"older quotient is bounded below by
+$2^{\alpha-1}\pi^{-\alpha}\eps K_{j,1}^{2\alpha-1}$ (\texttt{exists\_holder\_quotient\_ge}).
 
 \begin{proof}
   \leanok
-  Inside $J_j$ only the first mode of block $j$ moves at the scale $h=\pi/(2K_{j,1}^2)$; the
-  increment over $h$ is at least $c\eps K_{j,1}^{-1}=c'\eps h^{1/2}$, while $h^\alpha\ll h^{1/2}$.
+  Let $\Lambda_K(\zeta)=\frac2\pi\int_0^\pi\zeta(x)\cos(Kx)\dd x$, so that
+  $\abs{\Lambda_K(\zeta)}\leq2\norm{\zeta}_{\Leb^\infty(0,\pi)}$.  For $s,t\in J_j$ the cutoff is $1$ and
+  orthogonality of the cosines gives
+  $\Lambda_{K_{j,m}}(\fra(t)-\fra(s))=\eps K_{j,m}^{-1}(\sin\theta_{j,m}(t)-\sin\theta_{j,m}(s))$.
+  With $K=K_{j,1}$ and $h_j=\pi/(2K^2)$ there is $t_j$ with $t_j,t_j+h_j\in J_j$ and
+  $\abs{\sin\theta_{j,1}(t_j+h_j)-\sin\theta_{j,1}(t_j)}=1$, hence
+  $\norm{\fra(t_j+h_j)-\fra(t_j)}_{\Leb^\infty(0,\pi)}\geq\eps/(2K)$, and the $\alpha$-H\"older quotient is at least
+  $c_\alpha\eps K^{2\alpha-1}\to\infty$.
 \end{proof}
 
 \begin{proposition}[Common operator domain without uniform graph control]

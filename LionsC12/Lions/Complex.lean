@@ -95,20 +95,6 @@ def reDual : (V →L⋆[ℂ] ℂ) →L[ℝ] StrongDual ℝ V :=
 
 @[simp] theorem reDual_apply (ℓ : V →L⋆[ℂ] ℂ) (v : V) : reDual ℓ v = (ℓ v).re := rfl
 
-/-- An anti-linear functional is determined by its real part. -/
-theorem reDual_injective : Function.Injective (reDual : (V →L⋆[ℂ] ℂ) → StrongDual ℝ V) := by
-  intro ℓ ℓ' h
-  ext v
-  have hre : ∀ w, (ℓ w).re = (ℓ' w).re := fun w => by
-    have := congrArg (fun L : StrongDual ℝ V => L w) h
-    simpa using this
-  apply Complex.ext (hre v)
-  have h1 := hre (Complex.I • v)
-  simp only [ContinuousLinearMap.map_smulₛₗ, Complex.conj_I, smul_eq_mul, neg_mul,
-    Complex.neg_re, Complex.mul_re, Complex.I_re, zero_mul, Complex.I_im, one_mul, zero_sub,
-    neg_neg] at h1
-  exact h1
-
 /-- The real Gelfand triple underlying a complex one. -/
 def realTriple [CompleteSpace V] [CompleteSpace H] (j : V →L[ℂ] H) (hj : Function.Injective j)
     (hd : DenseRange j) :

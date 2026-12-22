@@ -15,9 +15,9 @@ profile `φ(x) = sin² x` and the modes
 
 The main results are
 
-* the derivative formulas `hasDerivAt_φ`, `hasDerivAt_p`, `hasDerivAt_p'`, `hasDerivAt_c`;
-* the pointwise bounds `abs_φ_le_one`, `abs_φ'_le_one`, `abs_φ''_le`, `abs_p_le_one`,
-  `abs_c_le_one`, `abs_p'_le`, `abs_p''_le`;
+* the derivative formulas `hasDerivAt_φ`, `hasDerivAt_p`, `hasDerivAt_p'`;
+* the pointwise bounds `abs_φ_le_one`, `abs_φ''_le`, `abs_p_le_one`, `abs_c_le_one`,
+  `abs_p'_le`, `abs_p''_le`;
 * the continuity of `φ`, `φ'`, `φ''` and of the modes and their derivatives;
 * the product-to-sum formulas `p_eq`, `c_eq`;
 * identity (2.4) in the form `hasDerivAt_coeff_profile`;
@@ -112,22 +112,11 @@ theorem hasDerivAt_p' (K : ℕ) (x : ℝ) : HasDerivAt (p' K) (p'' K x) x := by
   rw [e]
   exact h
 
-theorem hasDerivAt_c (K : ℕ) (x : ℝ) :
-    HasDerivAt (c K) (-(K : ℝ) * sin (K * x) * cos (2 * x) - 2 * cos (K * x) * sin (2 * x)) x := by
-  have h := (hasDerivAt_cos_mul (K : ℝ) x).fun_mul (hasDerivAt_cos_mul 2 x)
-  have e : -(K : ℝ) * sin ((K : ℝ) * x) * cos (2 * x) - 2 * cos ((K : ℝ) * x) * sin (2 * x) =
-      -sin ((K : ℝ) * x) * (K : ℝ) * cos (2 * x) +
-        cos ((K : ℝ) * x) * (-sin (2 * x) * 2) := by ring
-  rw [e]
-  exact h
-
 /-! ## Pointwise bounds -/
 
 theorem abs_φ_le_one (x : ℝ) : |φ x| ≤ 1 := by
   rw [φ, abs_of_nonneg (sq_nonneg _)]
   exact Real.sin_sq_le_one x
-
-theorem abs_φ'_le_one (x : ℝ) : |φ' x| ≤ 1 := Real.abs_sin_le_one _
 
 theorem abs_φ''_le (x : ℝ) : |φ'' x| ≤ 2 := by
   rw [φ'', abs_mul, abs_two]

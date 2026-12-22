@@ -1,6 +1,7 @@
 module
 
-public import LionsC12
+public import LionsC12.Interval.Theorem
+public import LionsC12.Domains.Corollary
 
 /-!
 # Theorem 1.1 and Corollary 1.2: the proof of the Challenge statement
@@ -12,6 +13,10 @@ and `LionsC12.lions_counterexample_domain` (`LionsC12/Domains/`).  The definitio
 use are those of `LionsC12/Paper/Statement.lean`, which repeats the definitions of
 `Challenge.lean` character for character; `scripts/check-challenge-text.py` checks both textual
 identities.
+
+Only the two modules with these theorems are imported.  In particular nothing of Section 7 is used,
+and the statements elaborate to the terms of `Challenge.lean`: the C⋆-algebra files of Mathlib, which
+`LionsC12.Lions.Kato` imports, contain an instance for `ℂ` that would be found instead.
 -/
 
 @[expose] public section

@@ -28,6 +28,7 @@ The commands are grouped by module, in the order of the module names.
 #print axioms LionsC12.I_zero
 #print axioms LionsC12.J_subset_I
 #print axioms LionsC12.K_ge
+#print axioms LionsC12.K_injOn
 #print axioms LionsC12.K_inv_eq
 #print axioms LionsC12.K_le_of_lt
 #print axioms LionsC12.K_mul_ℓ
@@ -36,11 +37,9 @@ The commands are grouped by module, in the order of the module names.
 #print axioms LionsC12.M_mul_S_le
 #print axioms LionsC12.M_mul_ℓ
 #print axioms LionsC12.S_le
-#print axioms LionsC12.S_nonneg
 #print axioms LionsC12.abs_mul_le_mul
 #print axioms LionsC12.continuous_θ
 #print axioms LionsC12.exists_sum_inv_succ_gt
-#print axioms LionsC12.five_sixteenths_notMem_I
 #print axioms LionsC12.isOpen_I
 #print axioms LionsC12.one_le_K_sq_mul_ℓ
 #print axioms LionsC12.one_le_of_mem_I
@@ -84,16 +83,29 @@ The commands are grouped by module, in the order of the module names.
 #print axioms LionsC12.abs_βblock_sub_le
 #print axioms LionsC12.abs_βmode_sub_le
 #print axioms LionsC12.lacunary_min_sum_le
+#print axioms LionsC12.sum_Icc_inv_pow_le
+#print axioms LionsC12.sum_Icc_pow_le
+#print axioms LionsC12.sum_inv_le_of_split_lt
+#print axioms LionsC12.sum_le_of_le_split
 
 -- LionsC12.Coefficient.Sharpness
+#print axioms LionsC12.J_subset_Icc
 #print axioms LionsC12.K_one_cast
 #print axioms LionsC12.K_one_nat
+#print axioms LionsC12.a_sub_eq_sum_of_mem_J
+#print axioms LionsC12.abs_fourierCoeff_le
+#print axioms LionsC12.aestronglyMeasurable_a_sub
+#print axioms LionsC12.eLpNorm_a_sub_ne_top
+#print axioms LionsC12.exists_holder_quotient_ge
+#print axioms LionsC12.exists_increment_ge
 #print axioms LionsC12.exists_nat_step
-#print axioms LionsC12.exists_pair_lower_bound
+#print axioms LionsC12.exists_time_pair
+#print axioms LionsC12.fourierCoeff_a_sub
+#print axioms LionsC12.fourierCoeff_sum_cos
 #print axioms LionsC12.le_K_one
+#print axioms LionsC12.mul_abs_sin_sub_le_eLpNorm
 #print axioms LionsC12.not_holder
-#print axioms LionsC12.sum_erase_K_inv_le
-#print axioms LionsC12.β_at_zero_of_mem_J
+#print axioms LionsC12.not_holder_Linfty
 
 -- LionsC12.Coefficient.Support
 #print axioms LionsC12.R_eq_block
@@ -106,7 +118,8 @@ The commands are grouped by module, in the order of the module names.
 #print axioms LionsC12.abs_ηj_le_one
 #print axioms LionsC12.abs_ηj_sub_le
 #print axioms LionsC12.abs_ρ_le_one
-#print axioms LionsC12.continuous_η
+#print axioms LionsC12.continuous_a_x
+#print axioms LionsC12.continuous_β_x
 #print axioms LionsC12.continuous_ηj
 #print axioms LionsC12.continuous_ηj'
 #print axioms LionsC12.continuous_ρ
@@ -118,7 +131,6 @@ The commands are grouped by module, in the order of the module names.
 #print axioms LionsC12.mem_I_of_ηj_ne_zero
 #print axioms LionsC12.notMem_I_of_mem_I
 #print axioms LionsC12.notMem_I_of_notMem_Ico
-#print axioms LionsC12.u_eventuallyEq_block
 #print axioms LionsC12.v_eq_block
 #print axioms LionsC12.v_eq_zero
 #print axioms LionsC12.vblock_eq_zero
@@ -187,37 +199,19 @@ The commands are grouped by module, in the order of the module names.
 #print axioms LionsC12.Cutoffs.ρ_one
 #print axioms LionsC12.Cutoffs.ρ_supp
 
--- LionsC12.Domains.Construction
-#print axioms LionsC12.Qr_center
-#print axioms LionsC12.Qr_eq_zero
-#print axioms LionsC12.contDiff_domW
-#print axioms LionsC12.continuousOn_domWt
-#print axioms LionsC12.continuous_domB
-#print axioms LionsC12.continuous_domBGrad
-#print axioms LionsC12.continuous_domGrad
-#print axioms LionsC12.continuous_domW
-#print axioms LionsC12.continuous_head_pair
-#print axioms LionsC12.dQr_eq_zero
-#print axioms LionsC12.domF_eq_zero
-#print axioms LionsC12.domF_sub_domWt
-#print axioms LionsC12.domGrad_eq_zero
-#print axioms LionsC12.domK_measure_lt_top
-#print axioms LionsC12.domW_eq_zero
-#print axioms LionsC12.domWt_eq_zero
-#print axioms LionsC12.eventually_domF
-#print axioms LionsC12.fderiv_eq_zero_of_compl
-#print axioms LionsC12.grad_domW
-#print axioms LionsC12.hasDerivAt_URt_t
-#print axioms LionsC12.isBumpFn_Qr
-#print axioms LionsC12.isCompact_domK
-#print axioms LionsC12.lapQr_eq_zero
-#print axioms LionsC12.measurableSet_domK
-#print axioms LionsC12.memLp_domBGrad
-#print axioms LionsC12.memLp_domF
-#print axioms LionsC12.memLp_domWt
-#print axioms LionsC12.memLp_of_bdd_supp
-#print axioms LionsC12.mem_domK_of
-#print axioms LionsC12.tens_eq_zero_of_notMem
+-- LionsC12.Domains.Coefficient
+#print axioms LionsC12.abs_dB_sub_le
+#print axioms LionsC12.abs_le_of_eLpNorm_top_le
+#print axioms LionsC12.aestronglyMeasurable_isoCoeff_sub
+#print axioms LionsC12.continuous_dB_x
+#print axioms LionsC12.dB_bounds
+#print axioms LionsC12.eLpNorm_a_sub_le_isoCoeff
+#print axioms LionsC12.eLpNorm_isoCoeff_sub_id_le
+#print axioms LionsC12.eLpNorm_isoCoeff_sub_le
+#print axioms LionsC12.isBoundedCoeffΩ_dB
+#print axioms LionsC12.isoCoeff_sub_id
+#print axioms LionsC12.measurable_dB
+#print axioms LionsC12.not_holder_dB
 
 -- LionsC12.Domains.Coordinates
 #print axioms LionsC12.abs_head_le_norm
@@ -229,127 +223,92 @@ The commands are grouped by module, in the order of the module names.
 #print axioms LionsC12.integral_comp_insE
 #print axioms LionsC12.measurableEmbedding_insE
 #print axioms LionsC12.measurePreserving_insE
-#print axioms LionsC12.norm_le_head_add_tail
 #print axioms LionsC12.norm_sq_eq_head_tail
-#print axioms LionsC12.single_succ_apply_zero
-#print axioms LionsC12.single_zero_apply_zero
 #print axioms LionsC12.tailL_apply
 #print axioms LionsC12.tailL_insE
 #print axioms LionsC12.tailL_single_succ
 #print axioms LionsC12.tailL_single_zero
 
 -- LionsC12.Domains.Corollary
-#print axioms LionsC12.Qr_one_zero
-#print axioms LionsC12.domainClauses_of_params
 #print axioms LionsC12.exists_eps
 #print axioms LionsC12.lions_counterexample_domain
-#print axioms LionsC12.lions_counterexample_fullspace
 #print axioms LionsC12.lions_counterexample_open
 
--- LionsC12.Domains.Equation
-#print axioms LionsC12.DomParams.hK
-#print axioms LionsC12.DomParams.hr
-#print axioms LionsC12.DomParams.hε0
-#print axioms LionsC12.DomParams.hε1
-#print axioms LionsC12.DomParams.mk.inj
-#print axioms LionsC12.DomParams.mk.injEq
-#print axioms LionsC12.DomParams.mk.sizeOf_spec
-#print axioms LionsC12.cQ_pos
-#print axioms LionsC12.coe_dF
-#print axioms LionsC12.coe_dG
-#print axioms LionsC12.coe_dGv
-#print axioms LionsC12.coe_grad_dU
-#print axioms LionsC12.coe_val_dU
-#print axioms LionsC12.continuous_dF
-#print axioms LionsC12.continuous_dGv
-#print axioms LionsC12.continuous_dU
-#print axioms LionsC12.continuous_dU'
-#print axioms LionsC12.continuous_grad_dU
-#print axioms LionsC12.continuous_val_dU
-#print axioms LionsC12.dU'_eq
-#print axioms LionsC12.dU_zero
-#print axioms LionsC12.domK_meas
-#print axioms LionsC12.equation_dU
-#print axioms LionsC12.form_dU
-#print axioms LionsC12.hasDerivAt_ofH10_dU
-#print axioms LionsC12.hasDerivAt_of_off_countable
-#print axioms LionsC12.hasDerivAt_val_dU
-#print axioms LionsC12.im_dF
-#print axioms LionsC12.im_val_dU
-#print axioms LionsC12.isTest_dU
-#print axioms LionsC12.norm_dG_sq
-#print axioms LionsC12.swf
+-- LionsC12.Domains.FullSpace
+#print axioms LionsC12.ae_eq_ofReal
+#print axioms LionsC12.auH_eq
+#print axioms LionsC12.bumpE_ne_zero
+#print axioms LionsC12.coe_qT
+#print axioms LionsC12.continuous_auH
+#print axioms LionsC12.continuous_bT_x
+#print axioms LionsC12.fullspace_counterexample
+#print axioms LionsC12.fullspace_counterexample_of
+#print axioms LionsC12.im_E0
+#print axioms LionsC12.im_fT
+#print axioms LionsC12.im_tensL
+#print axioms LionsC12.im_uT
+#print axioms LionsC12.indicator_mul_a
+#print axioms LionsC12.inner_isoCoeff
+#print axioms LionsC12.isBoundedCoeffΩ_bT
+#print axioms LionsC12.isBumpFn_bumpE
+#print axioms LionsC12.isSelfAdjoint_smul_id
+#print axioms LionsC12.isWeakSol_full
+#print axioms LionsC12.isoCoeff_sub
+#print axioms LionsC12.massQ_ne_zero
+#print axioms LionsC12.norm_smul_id
+#print axioms LionsC12.not_memLp_utT
+#print axioms LionsC12.weak_full
+
+-- LionsC12.Domains.Localisation
+#print axioms LionsC12.HasWeakDeriv.comp_div
+#print axioms LionsC12.IsLocalised.dt
+#print axioms LionsC12.IsLocalised.grad
+#print axioms LionsC12.IsLocalised.time_G
+#print axioms LionsC12.IsLocalised.time_U
+#print axioms LionsC12.IsLocalised.val
+#print axioms LionsC12.IsTestFunΩ.exists_dilz
+#print axioms LionsC12.IsWeakSol.localise
+#print axioms LionsC12.add_smul_dilz
+#print axioms LionsC12.ae_comp_dilz
+#print axioms LionsC12.coe_crossL_of_ae
+#print axioms LionsC12.coe_cutL_of_ae
+#print axioms LionsC12.coe_pullL_of_ae
+#print axioms LionsC12.contDiff_dilz
+#print axioms LionsC12.continuous_dilz
+#print axioms LionsC12.continuous_span_grad
+#print axioms LionsC12.crossL_eq_zero
+#print axioms LionsC12.cutL_eq_pullL
+#print axioms LionsC12.dilz_add_smul
+#print axioms LionsC12.exists_bound_cutoff
+#print axioms LionsC12.exists_bound_span_grad
+#print axioms LionsC12.exists_cutoffΩ
+#print axioms LionsC12.exists_pullV
+#print axioms LionsC12.grad_comp_dilz
+#print axioms LionsC12.grad_mul
+#print axioms LionsC12.gradΩ_cutV
+#print axioms LionsC12.graphMap_cut_mem
+#print axioms LionsC12.integrable_comp_dilz
+#print axioms LionsC12.integral_comp_dilz
+#print axioms LionsC12.isL2Op_pull
+#print axioms LionsC12.isL2Op_pullId
+#print axioms LionsC12.norm_pullL_sq
+#print axioms LionsC12.not_memLp_pull
+#print axioms LionsC12.pullL_weak
+#print axioms LionsC12.quasiMeasurePreserving_dilz
+#print axioms LionsC12.valΩ_cutV
 
 -- LionsC12.Domains.Main
-#print axioms LionsC12.abs_le_of_eLpNorm_top_le
-#print axioms LionsC12.aestronglyMeasurable_dG
-#print axioms LionsC12.aestronglyMeasurable_isoCoeff_sub
-#print axioms LionsC12.continuousAt_dG
-#print axioms LionsC12.continuous_dB_x
-#print axioms LionsC12.dB_bounds
-#print axioms LionsC12.eLpNorm_isoCoeff_sub_id_le
-#print axioms LionsC12.eLpNorm_isoCoeff_sub_le
-#print axioms LionsC12.hasWeakDeriv_val_dU
-#print axioms LionsC12.integrableOn_Ioo01_of_continuous
-#print axioms LionsC12.integrableOn_dG
-#print axioms LionsC12.integrable_sqrt_utNormSq
-#print axioms LionsC12.isBoundedCoeffΩ_dB
-#print axioms LionsC12.isLionsSolutionΩ_dU
-#print axioms LionsC12.isSelfAdjoint_smul_id
-#print axioms LionsC12.isoCoeff_sub
-#print axioms LionsC12.isoCoeff_sub_id
-#print axioms LionsC12.memLp_Ioo01_of_continuous
-#print axioms LionsC12.norm_dG
-#print axioms LionsC12.norm_smul_id
-#print axioms LionsC12.not_exists_L2_dU'
-#print axioms LionsC12.not_exists_L2_form
-#print axioms LionsC12.not_holder_dB
-#print axioms LionsC12.not_memLp_dG
-#print axioms LionsC12.ofH10Ω_zero'
-#print axioms LionsC12.utNormSq_eq_zero_of_time
-
--- LionsC12.Domains.OneDim
-#print axioms LionsC12.ARZ_ne_zero
-#print axioms LionsC12.FR_eq_ite
-#print axioms LionsC12.FR_ne_zero
-#print axioms LionsC12.FR_sub_URt
-#print axioms LionsC12.UR_ne_zero
-#print axioms LionsC12.URt_ne_zero
-#print axioms LionsC12.URx_ne_zero
-#print axioms LionsC12.Z_ne_zero_mem
-#print axioms LionsC12.abs_FR_sub_le
-#print axioms LionsC12.bdd_ARZ_x
-#print axioms LionsC12.bdd_UR_x
-#print axioms LionsC12.bdd_URx_x
-#print axioms LionsC12.bdd_Z
-#print axioms LionsC12.bdd_bR_x
-#print axioms LionsC12.contDiff_UR_x
-#print axioms LionsC12.continuousAt_URt2
-#print axioms LionsC12.continuousAt_Z2
-#print axioms LionsC12.continuousAt_utZ2
-#print axioms LionsC12.continuous_UR2
-#print axioms LionsC12.continuous_UR_x
-#print axioms LionsC12.continuous_URx2
-#print axioms LionsC12.continuous_URx_x
-#print axioms LionsC12.continuous_bR2
-#print axioms LionsC12.continuous_bR_x
-#print axioms LionsC12.continuous_fRc2
-#print axioms LionsC12.continuous_scale'
-#print axioms LionsC12.continuous_uZ2
-#print axioms LionsC12.continuous_uxZ2
-#print axioms LionsC12.continuous_uxZ_x
-#print axioms LionsC12.hasDerivAt_UR_t'
-#print axioms LionsC12.hasDerivAt_UR_x'
-#print axioms LionsC12.hasDerivAt_uZ
-#print axioms LionsC12.measurable_ARZ_x
-#print axioms LionsC12.measurable_Z
-#print axioms LionsC12.mem_Ioo_of_Z_ne
-#print axioms LionsC12.scale_left
-#print axioms LionsC12.scale_mem_Ioo_iff
-#print axioms LionsC12.scale_right
-#print axioms LionsC12.ut_zero_left
-#print axioms LionsC12.ut_zero_right
-#print axioms LionsC12.weak1D
+#print axioms LionsC12.domainClauses_of_params
+#print axioms LionsC12.exists_scale
+#print axioms LionsC12.im_pullL
+#print axioms LionsC12.im_pullT
+#print axioms LionsC12.isCompact_boxK
+#print axioms LionsC12.isLocalised_full
+#print axioms LionsC12.single_mem_boxK
+#print axioms LionsC12.tensL_E0_eq_zero
+#print axioms LionsC12.tsupport_bumpE_subset
+#print axioms LionsC12.uV_eq_zero_of_time
+#print axioms LionsC12.utH_eq_zero_of_time
 
 -- LionsC12.Domains.Sobolev
 #print axioms LionsC12.H10ΩGraph_eq_closure_smoothGraphΩ
@@ -357,10 +316,8 @@ The commands are grouped by module, in the order of the module names.
 #print axioms LionsC12.coe_H10ΩtoW12Ω
 #print axioms LionsC12.eq_toLp_of_aeΩ
 #print axioms LionsC12.eq_zero_of_hasWeakGradL2_zero
-#print axioms LionsC12.eq_zero_of_smoothGraphΩ
 #print axioms LionsC12.grad_eq_gradCLM
 #print axioms LionsC12.hasWeakGradL2_gradΩ
-#print axioms LionsC12.hasWeakGradL2_iff_complex
 #print axioms LionsC12.hasWeakGradL2_iff_inner
 #print axioms LionsC12.hasWeakGradL2_unique
 #print axioms LionsC12.integral_mul_apply_eq_inner
@@ -434,10 +391,6 @@ The commands are grouped by module, in the order of the module names.
 #print axioms LionsC12.valΩ_ofTestΩ
 
 -- LionsC12.Domains.Tensor
-#print axioms LionsC12.IsBumpFn.bdd
-#print axioms LionsC12.IsBumpFn.bdd_d2Q
-#print axioms LionsC12.IsBumpFn.bdd_dQ
-#print axioms LionsC12.IsBumpFn.bdd_lapQ
 #print axioms LionsC12.IsBumpFn.contDiff
 #print axioms LionsC12.IsBumpFn.contDiff_dQ
 #print axioms LionsC12.IsBumpFn.continuous
@@ -450,26 +403,58 @@ The commands are grouped by module, in the order of the module names.
 #print axioms LionsC12.IsBumpFn.hasCompactSupport_d2Q
 #print axioms LionsC12.IsBumpFn.hasCompactSupport_dQ
 #print axioms LionsC12.IsBumpFn.hasCompactSupport_lapQ
-#print axioms LionsC12.aestronglyMeasurable_head_tail
-#print axioms LionsC12.bdd_head_tail
-#print axioms LionsC12.bdd_mul
-#print axioms LionsC12.contDiff_tens
+#print axioms LionsC12.IsBumpFn.memLp_cplx
+#print axioms LionsC12.IsBumpFn.memLp_head
+#print axioms LionsC12.IsBumpFn.memLp_lap
+#print axioms LionsC12.IsBumpFn.memLp_tail
+#print axioms LionsC12.coe_projL
+#print axioms LionsC12.coe_tensL
+#print axioms LionsC12.coe_tensL_of_ae
+#print axioms LionsC12.contDiff_tensF
 #print axioms LionsC12.continuous_conj_fderiv
 #print axioms LionsC12.continuous_head
-#print axioms LionsC12.differentiable_tens
-#print axioms LionsC12.fderiv_tens_apply
-#print axioms LionsC12.gradTens_succ
-#print axioms LionsC12.gradTens_zero
-#print axioms LionsC12.grad_tens
+#print axioms LionsC12.grad_tensF
+#print axioms LionsC12.gradΩ_tensV
+#print axioms LionsC12.graphMap_tens_mem
 #print axioms LionsC12.hasCompactSupport_conj_fderiv
-#print axioms LionsC12.hasFDerivAt_tens
-#print axioms LionsC12.inner_grad_gradTens
-#print axioms LionsC12.integrable_bdd_mul_cpt
+#print axioms LionsC12.hasCompactSupport_tensF
+#print axioms LionsC12.hasFDerivAt_tensF
+#print axioms LionsC12.inner_tensL
+#print axioms LionsC12.integrable_tensF_mul
+#print axioms LionsC12.integral_tensF_sq
+#print axioms LionsC12.isL2Op_tens
 #print axioms LionsC12.line_test
-#print axioms LionsC12.measurable_head
-#print axioms LionsC12.tensorΩ_weak
-#print axioms LionsC12.tensorΩ_weak_head
-#print axioms LionsC12.tensorΩ_weak_tail
+#print axioms LionsC12.memLp_tensF
+#print axioms LionsC12.projL_tensL
+#print axioms LionsC12.quasiMeasurePreserving_head
+#print axioms LionsC12.quasiMeasurePreserving_tail
+#print axioms LionsC12.tens_weak
+#print axioms LionsC12.tens_weak_head
+#print axioms LionsC12.tens_weak_tail
+#print axioms LionsC12.valΩ_tensV
+
+-- LionsC12.Domains.WeakSolution
+#print axioms LionsC12.IsWeakSol.continuous_F
+#print axioms LionsC12.IsWeakSol.continuous_Q
+#print axioms LionsC12.IsWeakSol.continuous_U
+#print axioms LionsC12.IsWeakSol.continuous_dual
+#print axioms LionsC12.IsWeakSol.continuous_ofH10Ω
+#print axioms LionsC12.IsWeakSol.continuous_val
+#print axioms LionsC12.IsWeakSol.dual_eq
+#print axioms LionsC12.IsWeakSol.equation
+#print axioms LionsC12.IsWeakSol.flux
+#print axioms LionsC12.IsWeakSol.form_eq
+#print axioms LionsC12.IsWeakSol.hasDerivWithinAt
+#print axioms LionsC12.IsWeakSol.hasWeakDeriv
+#print axioms LionsC12.IsWeakSol.hasWeakDeriv_ofH10Ω
+#print axioms LionsC12.IsWeakSol.integrableOn
+#print axioms LionsC12.IsWeakSol.isLionsSolutionΩ
+#print axioms LionsC12.IsWeakSol.not_exists_L2_dual
+#print axioms LionsC12.IsWeakSol.not_exists_L2_form
+#print axioms LionsC12.IsWeakSol.not_exists_L2_hasWeakDeriv
+#print axioms LionsC12.IsWeakSol.weak
+#print axioms LionsC12.IsWeakSol.zero
+#print axioms LionsC12.dualΩ_apply
 
 -- LionsC12.Endpoint.BV
 #print axioms LionsC12.abs_sin_quarter_succ_sub
@@ -480,14 +465,8 @@ The commands are grouped by module, in the order of the module names.
 #print axioms LionsC12.sum_eVariationOn_J_le
 
 -- LionsC12.Endpoint.Coefficient
-#print axioms LionsC12.J_subset_Icc
-#print axioms LionsC12.K_injOn
-#print axioms LionsC12.a_eq_of_mem_J
-#print axioms LionsC12.a_sub_eq_of_mem_J
 #print axioms LionsC12.abs_a_le_one_add
-#print axioms LionsC12.abs_a_sub_zero_ge
 #print axioms LionsC12.continuous_a_sub
-#print axioms LionsC12.eLpNorm_a_sub_ne_top
 #print axioms LionsC12.edist_aX
 #print axioms LionsC12.formOpDist_a
 #print axioms LionsC12.formOpDist_a_eq_edist
@@ -498,8 +477,8 @@ The commands are grouped by module, in the order of the module names.
 #print axioms LionsC12.memLp_a
 #print axioms LionsC12.modeSq_le_eLpNorm_sq
 #print axioms LionsC12.norm_aX_sub
-#print axioms LionsC12.ofReal_abs_a_sub_le
 #print axioms LionsC12.ofReal_modeSq_le_eLpNorm_sq
+#print axioms LionsC12.ofReal_mode_le_edist
 
 -- LionsC12.Endpoint.Dini
 #print axioms LionsC12.dini_coeff_lintegral_eq_top
@@ -514,6 +493,22 @@ The commands are grouped by module, in the order of the module names.
 #print axioms LionsC12.piece_ge
 #print axioms LionsC12.rpow_three_halves
 #print axioms LionsC12.sharp_of_eLpNorm_le
+
+-- LionsC12.Endpoint.Exclusion
+#print axioms LionsC12.AOp_apply
+#print axioms LionsC12.continuous_AOp
+#print axioms LionsC12.endpoint_exclusions_of_cited_theorems
+#print axioms LionsC12.enorm_AOp_sub
+#print axioms LionsC12.hasDiniModulus_of_coeff
+#print axioms LionsC12.hasFormBV_of_coeff
+#print axioms LionsC12.isLocallySmall_AOp
+#print axioms LionsC12.isPiecewiseHhalf_AOp_of_coeff
+#print axioms LionsC12.isSelfAdjoint_AH
+#print axioms LionsC12.isSymmFormPath_AOp
+#print axioms LionsC12.norm_AOp_sub_le
+#print axioms LionsC12.norm_aX_sub_le
+#print axioms LionsC12.not_hasMaxReg
+#print axioms LionsC12.uniformKato_AOp
 
 -- LionsC12.Endpoint.Gagliardo
 #print axioms LionsC12.Ioo_subset_J
@@ -535,7 +530,22 @@ The commands are grouped by module, in the order of the module names.
 #print axioms LionsC12.qJ_sub_pJ
 #print axioms LionsC12.sum_lintegral_le_lintegral_sum
 
+-- LionsC12.Endpoint.Literature
+#print axioms LionsC12.IsDiniModulus.integral_lt_top
+#print axioms LionsC12.IsDiniModulus.monotoneOn
+#print axioms LionsC12.IsDiniModulus.nonneg
+#print axioms LionsC12.IsHhalf.memLp
+#print axioms LionsC12.IsHhalf.seminorm_lt_top
+#print axioms LionsC12.IsPartition.last
+#print axioms LionsC12.IsPartition.strictMono
+#print axioms LionsC12.IsPartition.zero
+#print axioms LionsC12.IsSymmFormPath.bound
+#print axioms LionsC12.IsSymmFormPath.coercive
+#print axioms LionsC12.IsSymmFormPath.measurable
+#print axioms LionsC12.IsSymmFormPath.uniformKato
+
 -- LionsC12.Endpoint.Main
+#print axioms LionsC12.endpoint_exclusions
 #print axioms LionsC12.endpoint_hypotheses_fail
 
 -- LionsC12.Endpoint.OpNorm
@@ -577,7 +587,6 @@ The commands are grouped by module, in the order of the module names.
 #print axioms LionsC12.lt_abs_of_notMem_Ioo
 #print axioms LionsC12.norm_bumpVec_sq
 #print axioms LionsC12.norm_dx_bumpVec_sq
-#print axioms LionsC12.norm_form_sub_le
 #print axioms LionsC12.norm_form_sub_le_eLpNorm
 #print axioms LionsC12.norm_integral_coeff_le
 #print axioms LionsC12.norm_sq_L2
@@ -603,15 +612,8 @@ The commands are grouped by module, in the order of the module names.
 
 -- LionsC12.Forcing.Bounds
 #print axioms LionsC12.abs_a_le
-#print axioms LionsC12.abs_u_le
-#print axioms LionsC12.abs_ux_le
-#print axioms LionsC12.abs_v_le
-#print axioms LionsC12.abs_vx_le
-#print axioms LionsC12.integrableOn_sqrt_utNormSq'
 #print axioms LionsC12.notMem_I_of_time
-#print axioms LionsC12.utNormSq_le_utNormSq_one
 #print axioms LionsC12.ut_eq_zero_of_time
-#print axioms LionsC12.v_eq_zero_of_time
 #print axioms LionsC12.ρ'_eq_zero_of_time
 
 -- LionsC12.Forcing.Cancellation
@@ -629,27 +631,15 @@ The commands are grouped by module, in the order of the module names.
 #print axioms LionsC12.pde
 
 -- LionsC12.Forcing.Continuity
-#print axioms LionsC12.Lβv_smul
 #print axioms LionsC12.R_eq_block'
-#print axioms LionsC12.Rblock_smul
-#print axioms LionsC12.abs_Lβv_le_of_mem_I
-#print axioms LionsC12.abs_Lβv_le_of_mem_I'
+#print axioms LionsC12.abs_Lβvblock_le
 #print axioms LionsC12.abs_Rblock_le_ℓ
-#print axioms LionsC12.abs_Rblock_le_ℓ'
-#print axioms LionsC12.abs_f_sub_f0_le'
-#print axioms LionsC12.abs_v_le_dist
-#print axioms LionsC12.abs_v_le_dist'
-#print axioms LionsC12.abs_vblock_le_sq
-#print axioms LionsC12.abs_vxblock_le'
 #print axioms LionsC12.abs_β_le_dist
 #print axioms LionsC12.continuousAt_of_blocks
+#print axioms LionsC12.continuous_Lβvblock
 #print axioms LionsC12.continuous_Rblock
 #print axioms LionsC12.continuous_a
-#print axioms LionsC12.continuous_f
-#print axioms LionsC12.continuous_f0
 #print axioms LionsC12.continuous_of_blocks
-#print axioms LionsC12.continuous_u
-#print axioms LionsC12.continuous_v
 #print axioms LionsC12.continuous_vblock
 #print axioms LionsC12.continuous_vtblock
 #print axioms LionsC12.continuous_vxblock
@@ -662,18 +652,15 @@ The commands are grouped by module, in the order of the module names.
 #print axioms LionsC12.exists_index_of_Ico
 #print axioms LionsC12.inv_le_dist_of_mem_I
 #print axioms LionsC12.v_eq_block'
-#print axioms LionsC12.vblock_smul
+#print axioms LionsC12.vt_eq_block'
 #print axioms LionsC12.vx_eq_block'
-#print axioms LionsC12.vxblock_smul
 #print axioms LionsC12.vxx_eq_block'
-#print axioms LionsC12.vxxblock_smul
 #print axioms LionsC12.β_eq_block'
 #print axioms LionsC12.βx_eq_block'
 #print axioms LionsC12.ℓ_le_dist_of_mem_I
 
 -- LionsC12.Forcing.Elliptic
 #print axioms LionsC12.continuous_Au_x
-#print axioms LionsC12.continuous_a_x
 #print axioms LionsC12.continuous_f_x
 #print axioms LionsC12.continuous_ut_x
 #print axioms LionsC12.continuous_ux_x
@@ -682,14 +669,9 @@ The commands are grouped by module, in the order of the module names.
 #print axioms LionsC12.continuous_vtblock_x
 #print axioms LionsC12.continuous_vxx_x
 #print axioms LionsC12.continuous_vxxblock_x
-#print axioms LionsC12.continuous_β_x
 #print axioms LionsC12.continuous_βx_x
 #print axioms LionsC12.continuous_βxblock_x
-#print axioms LionsC12.lintegral_normSq_Au_eq_top
 #print axioms LionsC12.mem_block_or_not
-#print axioms LionsC12.normSq_f_le
-#print axioms LionsC12.not_integrableOn_normSq_Au
-#print axioms LionsC12.utNormSq_le
 
 -- LionsC12.Forcing.Truncation
 #print axioms LionsC12.AuN_eq_Au_of_le
@@ -761,6 +743,9 @@ The commands are grouped by module, in the order of the module names.
 #print axioms LionsC12.normSq_im_deriv_le
 #print axioms LionsC12.normSq_re_deriv_le
 #print axioms LionsC12.norm_ofL2_toL2c_le
+#print axioms LionsC12.norm_sq_H10_le
+#print axioms LionsC12.norm_toL2_sq_eq_normSq_add
+#print axioms LionsC12.norm_val_le_pi_mul_norm_dx
 #print axioms LionsC12.pair_mem_closure_testGraph
 
 -- LionsC12.Interval.Elements
@@ -793,7 +778,30 @@ The commands are grouped by module, in the order of the module names.
 #print axioms LionsC12.toL2c_zero
 #print axioms LionsC12.val_ofC1Z
 
+-- LionsC12.Interval.Forcing
+#print axioms LionsC12.LH_eq_zero
+#print axioms LionsC12.RH_eq_zero
+#print axioms LionsC12.continuous_LH
+#print axioms LionsC12.continuous_RH
+#print axioms LionsC12.continuous_Rblock_x
+#print axioms LionsC12.continuous_f0H
+#print axioms LionsC12.continuous_fH
+#print axioms LionsC12.continuous_εLβvblock
+#print axioms LionsC12.continuous_εLβvblock_x
+#print axioms LionsC12.equation_uV
+#print axioms LionsC12.fH_eq
+#print axioms LionsC12.form_uV
+#print axioms LionsC12.im_fH
+#print axioms LionsC12.isRealisation_one_uV
+#print axioms LionsC12.isRealisation_uV
+#print axioms LionsC12.norm_LH_le
+#print axioms LionsC12.norm_RH_le
+#print axioms LionsC12.utH_add_AuH
+
 -- LionsC12.Interval.FrozenDomain
+#print axioms LionsC12.IsRealisation.add_one
+#print axioms LionsC12.IsRealisation.real_smul_one
+#print axioms LionsC12.IsRealisation.sum_one
 #print axioms LionsC12.IsTestFun.deriv_mul_left
 #print axioms LionsC12.IsTestFun.mul_left
 #print axioms LionsC12.a_pos
@@ -822,6 +830,7 @@ The commands are grouped by module, in the order of the module names.
 #print axioms LionsC12.mulL2_mulL2
 #print axioms LionsC12.mulL2_one
 #print axioms LionsC12.mulL2_one_zero
+#print axioms LionsC12.mulL2_toL2c
 #print axioms LionsC12.norm_mulL2_le
 #print axioms LionsC12.norm_toL2c_Aφ_sq
 #print axioms LionsC12.not_uniform_bound_on_D₀
@@ -830,7 +839,6 @@ The commands are grouped by module, in the order of the module names.
 -- LionsC12.Interval.MaxReg
 #print axioms LionsC12.abs_βxN_le
 #print axioms LionsC12.aestronglyMeasurable_opA
-#print axioms LionsC12.continuous_formD₀
 #print axioms LionsC12.exists_D₀_solution
 #print axioms LionsC12.exists_lions_solution_of_C1
 #print axioms LionsC12.formD₀_apply
@@ -891,7 +899,6 @@ The commands are grouped by module, in the order of the module names.
 #print axioms LionsC12.mulL2_smul
 #print axioms LionsC12.norm_mulCLM_le
 #print axioms LionsC12.norm_opA_apply_le
-#print axioms LionsC12.norm_opA_le
 #print axioms LionsC12.opA_apply
 #print axioms LionsC12.re_inner_mulL2_self_ge
 
@@ -906,75 +913,89 @@ The commands are grouped by module, in the order of the module names.
 #print axioms LionsC12.p'_eq
 #print axioms LionsC12.val_pV
 
--- LionsC12.Interval.Solution
-#print axioms LionsC12.aestronglyMeasurable_utH
-#print axioms LionsC12.continuousAt_utH
-#print axioms LionsC12.continuous_uV
-#print axioms LionsC12.continuous_uV'
-#print axioms LionsC12.dx_uV
-#print axioms LionsC12.hasDerivAt_ofH10_uV
-#print axioms LionsC12.hasDerivAt_val_uV
-#print axioms LionsC12.hasWeakDeriv_val_uV
-#print axioms LionsC12.integrableOn_utH
-#print axioms LionsC12.isC1Vanish_u
-#print axioms LionsC12.norm_uV_sub_sq
-#print axioms LionsC12.norm_utH
-#print axioms LionsC12.ofH10_uV
+-- LionsC12.Interval.Series
+#print axioms LionsC12.S_le_ℓ
+#print axioms LionsC12.continuous_toL2c_of_joint
+#print axioms LionsC12.continuous_tsum_of_disjoint
+#print axioms LionsC12.continuous_vV
+#print axioms LionsC12.continuous_vV'
+#print axioms LionsC12.continuous_vtH
+#print axioms LionsC12.dxL_apply
+#print axioms LionsC12.exists_active_block
+#print axioms LionsC12.hasDerivAt_ofH10_vV
+#print axioms LionsC12.hasDerivAt_val_vV
+#print axioms LionsC12.norm_pV_le
+#print axioms LionsC12.norm_toL2c_le_of_abs_le
+#print axioms LionsC12.norm_vV'_le
+#print axioms LionsC12.norm_vV_le
+#print axioms LionsC12.ofL2L_apply
 #print axioms LionsC12.ofL2_add'
 #print axioms LionsC12.ofL2_real_smul
 #print axioms LionsC12.ofL2_sub'
+#print axioms LionsC12.summable_vV
+#print axioms LionsC12.summable_ℓ
+#print axioms LionsC12.tendstoUniformly_sum_of_disjoint
 #print axioms LionsC12.toL2c_real_smul
 #print axioms LionsC12.toL2c_sum
+#print axioms LionsC12.two_lt_K_of_mem
+#print axioms LionsC12.vV'_eq_sum
+#print axioms LionsC12.vV_eq_zero
+#print axioms LionsC12.valL_apply
+#print axioms LionsC12.vtH_eq_zero
+
+-- LionsC12.Interval.Solution
+#print axioms LionsC12.aestronglyMeasurable_utH
+#print axioms LionsC12.continuous_uV
+#print axioms LionsC12.continuous_uV'
+#print axioms LionsC12.continuous_vblock_x
+#print axioms LionsC12.continuous_vxblock_x
+#print axioms LionsC12.dx_uV
+#print axioms LionsC12.dx_vV
+#print axioms LionsC12.dx_φV
+#print axioms LionsC12.hasDerivAt_ofH10_uV
+#print axioms LionsC12.hasSum_vtH
+#print axioms LionsC12.hasWeakDeriv_ofH10_uV
+#print axioms LionsC12.hasWeakDeriv_val_uV
+#print axioms LionsC12.integrableOn_utH
+#print axioms LionsC12.norm_utH
+#print axioms LionsC12.not_memLp_utH
+#print axioms LionsC12.uV'_eq_tsum
 #print axioms LionsC12.uV_zero
-#print axioms LionsC12.utH_local
-#print axioms LionsC12.v_eq_block_of_cutoffs
 #print axioms LionsC12.val_uV
-#print axioms LionsC12.val_uV_local
+#print axioms LionsC12.val_vV
+#print axioms LionsC12.val_φV
+#print axioms LionsC12.vtH_eq_toL2c
 
 -- LionsC12.Interval.Theorem
 #print axioms LionsC12.AH_u_L1_not_L2
 #print axioms LionsC12.AuH_eq_of_form
-#print axioms LionsC12.AuH_eq_sub
 #print axioms LionsC12.a_nonneg
-#print axioms LionsC12.continuous_fH
 #print axioms LionsC12.eLpNorm_a_sub_le
 #print axioms LionsC12.eLpNorm_a_sub_one_le
 #print axioms LionsC12.eLpNorm_top_le_of_forall
 #print axioms LionsC12.eq_uV_of_isLionsSolution
-#print axioms LionsC12.equation_uV
-#print axioms LionsC12.form_uV
-#print axioms LionsC12.hasWeakDeriv_ofH10_uV
-#print axioms LionsC12.im_fH
 #print axioms LionsC12.im_val_uV
 #print axioms LionsC12.integrableOn_AuH
-#print axioms LionsC12.integrableOn_norm_sq_of_memLp
-#print axioms LionsC12.integrableOn_of_continuousOn_Icc
 #print axioms LionsC12.isBoundedCoeff_a
 #print axioms LionsC12.isLionsSolution_uV
 #print axioms LionsC12.lions_counterexample_interval
-#print axioms LionsC12.memLp_of_continuousOn_Icc
-#print axioms LionsC12.norm_fH_sub_sq
+#print axioms LionsC12.memLp_fH
 #print axioms LionsC12.not_exists_L2_rep_uV'
-#print axioms LionsC12.not_holder_Linfty
 #print axioms LionsC12.not_memLp_AuH
-#print axioms LionsC12.not_memLp_utH
 #print axioms LionsC12.ofH10_zero
 #print axioms LionsC12.ofReal_abs_le_eLpNorm_top
-#print axioms LionsC12.utH_add_AuH
 
 -- LionsC12.Interval.Truncation
 #print axioms LionsC12.continuous_AuNH
 #print axioms LionsC12.continuous_AuN_x
 #print axioms LionsC12.continuous_aN_x
 #print axioms LionsC12.continuous_fNH
-#print axioms LionsC12.continuous_toL2c_of_joint
 #print axioms LionsC12.continuous_uN
 #print axioms LionsC12.continuous_uNV
 #print axioms LionsC12.continuous_uNV'
 #print axioms LionsC12.continuous_uN_x
 #print axioms LionsC12.continuous_utNH
 #print axioms LionsC12.continuous_uxN_x
-#print axioms LionsC12.continuous_vblock_x
 #print axioms LionsC12.dx_uNV
 #print axioms LionsC12.eLpNorm_toReal_eq_sqrt
 #print axioms LionsC12.equation_uNV
@@ -997,12 +1018,19 @@ The commands are grouped by module, in the order of the module names.
 #print axioms LionsC12.val_uNV
 #print axioms LionsC12.val_uNV_eq
 
+-- LionsC12.Interval.ZeroExtension
+#print axioms LionsC12.Z_eventuallyEq_of_mem
+#print axioms LionsC12.Z_eventuallyEq_zero
+#print axioms LionsC12.Z_of_mem
+#print axioms LionsC12.Z_of_notMem
+#print axioms LionsC12.abs_Z_le
+#print axioms LionsC12.continuous_Z
+
 -- LionsC12.Lions.Complex
 #print axioms LionsC12.IsLionsSol.ae_eq
 #print axioms LionsC12.ofHL_apply
 #print axioms LionsC12.reDualFun_apply
 #print axioms LionsC12.reDual_apply
-#print axioms LionsC12.reDual_injective
 #print axioms LionsC12.realTriple_flat
 
 -- LionsC12.Lions.Energy
@@ -1129,7 +1157,6 @@ The commands are grouped by module, in the order of the module names.
 #print axioms LionsC12.norm_testι_sq
 #print axioms LionsC12.norm_toLp_rieszV
 #print axioms LionsC12.rieszV_add
-#print axioms LionsC12.rieszV_neg
 #print axioms LionsC12.rieszV_smul
 #print axioms LionsC12.testE_apply
 #print axioms LionsC12.testE_coercive
@@ -1140,6 +1167,27 @@ The commands are grouped by module, in the order of the module names.
 #print axioms LionsC12.testN_sq
 #print axioms LionsC12.testW_add
 #print axioms LionsC12.testW_smul
+
+-- LionsC12.Lions.Kato
+#print axioms LionsC12.IsPosSqrt.isSelfAdjoint
+#print axioms LionsC12.IsPosSqrt.nonneg
+#print axioms LionsC12.IsPosSqrt.sq
+#print axioms LionsC12.IsSymmCoercive.coercive
+#print axioms LionsC12.IsSymmCoercive.exists_inv_sqrt
+#print axioms LionsC12.IsSymmCoercive.exists_isPosSqrt_realisation
+#print axioms LionsC12.IsSymmCoercive.exists_solution
+#print axioms LionsC12.IsSymmCoercive.isSelfAdjoint_realisation
+#print axioms LionsC12.IsSymmCoercive.pos
+#print axioms LionsC12.IsSymmCoercive.realisation_nonneg
+#print axioms LionsC12.IsSymmCoercive.symm
+#print axioms LionsC12.eq_of_mem_domain_invPMap
+#print axioms LionsC12.exists_mem_closure_range_prod
+#print axioms LionsC12.isSelfAdjoint_of_symm_of_surj
+#print axioms LionsC12.mem_domain_invPMap
+#print axioms LionsC12.mem_graph_invPMap
+#print axioms LionsC12.mem_graph_realisation
+#print axioms LionsC12.ofHL_injective
+#print axioms LionsC12.re_self_le_opNorm
 
 -- LionsC12.Lions.Projection
 #print axioms LionsC12.lions_projection
@@ -1192,7 +1240,6 @@ The commands are grouped by module, in the order of the module names.
 #print axioms LionsC12.abs_p'_le
 #print axioms LionsC12.abs_p_le_one
 #print axioms LionsC12.abs_φ''_le
-#print axioms LionsC12.abs_φ'_le_one
 #print axioms LionsC12.abs_φ_le_one
 #print axioms LionsC12.c_eq
 #print axioms LionsC12.continuous_c
@@ -1204,7 +1251,6 @@ The commands are grouped by module, in the order of the module names.
 #print axioms LionsC12.continuous_φ
 #print axioms LionsC12.continuous_φ'
 #print axioms LionsC12.continuous_φ''
-#print axioms LionsC12.hasDerivAt_c
 #print axioms LionsC12.hasDerivAt_coeff_profile
 #print axioms LionsC12.hasDerivAt_cos_mul
 #print axioms LionsC12.hasDerivAt_linear
@@ -1236,7 +1282,6 @@ The commands are grouped by module, in the order of the module names.
 #print axioms LionsC12.φ_zero
 
 -- LionsC12.Modes.Vprime
-#print axioms LionsC12.P_zero
 #print axioms LionsC12.abs_inner_le
 #print axioms LionsC12.abs_inner_p_le
 #print axioms LionsC12.continuous_P
@@ -1250,17 +1295,12 @@ The commands are grouped by module, in the order of the module names.
 #print axioms LionsC12.abs_r_le
 #print axioms LionsC12.abs_y'_le
 #print axioms LionsC12.abs_y_le
+#print axioms LionsC12.continuous_u_x
 #print axioms LionsC12.hasDerivAt_a_x
 #print axioms LionsC12.hasDerivAt_flux
-#print axioms LionsC12.hasDerivAt_u_t
-#print axioms LionsC12.hasDerivAt_u_t_at_five_sixteenths
-#print axioms LionsC12.hasDerivAt_u_t_at_τ
-#print axioms LionsC12.hasDerivAt_u_t_of_mem_I
-#print axioms LionsC12.hasDerivAt_u_t_of_notMem_Icc
 #print axioms LionsC12.hasDerivAt_u_x
 #print axioms LionsC12.hasDerivAt_ux_x
 #print axioms LionsC12.hasDerivAt_v_x
-#print axioms LionsC12.hasDerivAt_vblock_t
 #print axioms LionsC12.hasDerivAt_vblock_x
 #print axioms LionsC12.hasDerivAt_vx_x
 #print axioms LionsC12.hasDerivAt_vxblock_x
@@ -1268,51 +1308,10 @@ The commands are grouped by module, in the order of the module names.
 #print axioms LionsC12.hasDerivAt_β_x
 #print axioms LionsC12.hasDerivAt_βblock_x
 #print axioms LionsC12.hasDerivAt_θ
-#print axioms LionsC12.u_initial
-#print axioms LionsC12.u_zero_left
-#print axioms LionsC12.u_zero_right
 #print axioms LionsC12.ut_on_J
 #print axioms LionsC12.ux_zero_left
 #print axioms LionsC12.ux_zero_right
 #print axioms LionsC12.y_ode
-
--- LionsC12.Solution.Bochner
-#print axioms LionsC12.IsTest.cont'
-#print axioms LionsC12.IsTest.continuous
-#print axioms LionsC12.IsTest.hasDerivAt
-#print axioms LionsC12.IsTest.zero_left
-#print axioms LionsC12.IsTest.zero_right
-#print axioms LionsC12.abs_inner_vt_le
-#print axioms LionsC12.abs_inner_vtblock_le
-#print axioms LionsC12.abs_vx_le_dist
-#print axioms LionsC12.continuousAt_ut
-#print axioms LionsC12.continuousAt_vt
-#print axioms LionsC12.continuous_inner_ut
-#print axioms LionsC12.continuous_ux
-#print axioms LionsC12.continuous_vx
-#print axioms LionsC12.f_tendsto_H
-#print axioms LionsC12.hasDerivAt_inner_u
-#print axioms LionsC12.inner_add_left'
-#print axioms LionsC12.inner_smul_left'
-#print axioms LionsC12.inner_sub_left'
-#print axioms LionsC12.inner_sum_p
-#print axioms LionsC12.inner_u_eq
-#print axioms LionsC12.inner_ut_eq
-#print axioms LionsC12.inner_vblock_eq
-#print axioms LionsC12.inner_vtblock_eq
-#print axioms LionsC12.inner_zero_left
-#print axioms LionsC12.normSq_le_of_bound
-#print axioms LionsC12.normSq_le_of_isTest
-#print axioms LionsC12.sqrt_normSq_le_of_isTest
-#print axioms LionsC12.tendsto_normSq_sub_of_continuous
-#print axioms LionsC12.u_hasDerivAt_V'
-#print axioms LionsC12.u_tendsto_H
-#print axioms LionsC12.u_tendsto_V
-#print axioms LionsC12.ut_at_top
-#print axioms LionsC12.ut_tendsto_V'
-#print axioms LionsC12.vt_at_top
-#print axioms LionsC12.vt_eq_block'
-#print axioms LionsC12.ρ'_at_top
 
 -- LionsC12.Solution.Divergence
 #print axioms LionsC12.continuousOn_utNormSq_J
@@ -1329,17 +1328,23 @@ The commands are grouped by module, in the order of the module names.
 #print axioms LionsC12.exists_eq_τ
 #print axioms LionsC12.integrableOn_sqrt_utNormSq
 #print axioms LionsC12.lintegral_sqrt_utNormSq_lt_top
-#print axioms LionsC12.normSq_φ
 #print axioms LionsC12.summable_sqrt_M_mul_ℓ
 #print axioms LionsC12.utNormSq_le_of_mem_I
-#print axioms LionsC12.utNormSq_nonneg
 #print axioms LionsC12.utNormSq_of_mem_I
 #print axioms LionsC12.utNormSq_of_notMem
 #print axioms LionsC12.utNormSq_of_ηj_eq_zero
 #print axioms LionsC12.volume_I
-#print axioms LionsC12.ηj'_core
-#print axioms LionsC12.ηj_core
 #print axioms LionsC12.ℓ_nonneg
+
+-- LionsC12.Solution.L2Slices
+#print axioms LionsC12.IsTest.cont'
+#print axioms LionsC12.IsTest.continuous
+#print axioms LionsC12.IsTest.hasDerivAt
+#print axioms LionsC12.IsTest.zero_left
+#print axioms LionsC12.IsTest.zero_right
+#print axioms LionsC12.normSq_le_of_bound
+#print axioms LionsC12.normSq_le_of_isTest
+#print axioms LionsC12.tendsto_normSq_sub_of_continuous
 
 -- LionsC12.Spaces.Forms
 #print axioms LionsC12.IsBoundedCoeff.bound
@@ -1354,6 +1359,18 @@ The commands are grouped by module, in the order of the module names.
 #print axioms LionsC12.norm_form_le
 #print axioms LionsC12.ofH10_eq
 #print axioms LionsC12.ofL2_eq_ofHL
+
+-- LionsC12.Spaces.L2Op
+#print axioms LionsC12.IsL2Op.add
+#print axioms LionsC12.IsL2Op.bound
+#print axioms LionsC12.IsL2Op.coe_toCLM
+#print axioms LionsC12.IsL2Op.coe_toCLM_of_ae
+#print axioms LionsC12.IsL2Op.congr
+#print axioms LionsC12.IsL2Op.memLp
+#print axioms LionsC12.IsL2Op.smul
+#print axioms LionsC12.graphMap_apply
+#print axioms LionsC12.map_mem_closure_span
+#print axioms LionsC12.norm_toLp_sq
 
 -- LionsC12.Spaces.Line
 #print axioms LionsC12.H10.ext
@@ -1425,58 +1442,66 @@ The commands are grouped by module, in the order of the module names.
 #print axioms LionsC12.integral_ofReal_mul_eq_inner
 #print axioms LionsC12.isClosed_W12Graph
 #print axioms LionsC12.mem_W12Graph
-#print axioms LionsC12.mem_graph_weakDerivOp
+#print axioms LionsC12.norm_toLp_le_of_bound
 #print axioms LionsC12.norm_toLp_prod_le
 #print axioms LionsC12.norm_toLp_sub_le
 #print axioms LionsC12.range_H10toW12
 #print axioms LionsC12.smoothGraph_subset_W12Graph
 #print axioms LionsC12.smoothGraph_subset_testGraph
+#print axioms LionsC12.sqrtMeas_nonneg
 #print axioms LionsC12.testGraph_subset_closure_smoothGraph
 #print axioms LionsC12.toLp_mem_W12Graph
-#print axioms LionsC12.weakDerivOp_graph
-#print axioms LionsC12.weakDerivOp_isClosed
 
 -- LionsC12.Spaces.Time
 #print axioms LionsC12.HasWeakDeriv.ae_eq
 #print axioms LionsC12.HasWeakDeriv.exists_ae_eq_const_add_integral
+#print axioms LionsC12.HasWeakDeriv.hasDerivWithinAt
 #print axioms LionsC12.HasWeakDeriv.map
 #print axioms LionsC12.HasWeakDeriv.of_map
 #print axioms LionsC12.HasWeakDeriv.sub
 #print axioms LionsC12.eq_zero_of_tsupport_subset
 #print axioms LionsC12.hasWeakDeriv_of_hasDerivAt_off_countable
+#print axioms LionsC12.integrableOn_norm_sq_of_memLp
+#print axioms LionsC12.integrableOn_of_continuousOn_Icc
 #print axioms LionsC12.integrableOn_smul_of_continuous
 #print axioms LionsC12.integral_deriv_smul_primitive
+#print axioms LionsC12.memLp_of_continuousOn_Icc
 #print axioms LionsC12.setIntegral_Ioo_eq_intervalIntegral
 #print axioms LionsC12.μT_one_eq_μ01
 
--- LionsC12.Spaces.TimeL2
-#print axioms LionsC12.continuousAt_toLp
-#print axioms LionsC12.eventually_norm_sub_le_of_continuousOn
-#print axioms LionsC12.hasDerivAt_toLp
-#print axioms LionsC12.norm_toLp_le_of_bound
-#print axioms LionsC12.norm_toLp_sq
-#print axioms LionsC12.sqrtMeas_nonneg
-
 -- LionsC12.Transfer.FluxExtension
 #print axioms LionsC12.integral_deriv_mul_primitive
+#print axioms LionsC12.integral_mul_deriv_eq
 #print axioms LionsC12.zero_extension_flux
+#print axioms LionsC12.zero_extension_slice
 
--- LionsC12.Transfer.Rescaling
-#print axioms LionsC12.UR_initial
-#print axioms LionsC12.Z_eventuallyEq_of_mem
-#print axioms LionsC12.Z_eventuallyEq_zero
-#print axioms LionsC12.Z_of_mem
-#print axioms LionsC12.Z_of_notMem
-#print axioms LionsC12.abs_Z_le
-#print axioms LionsC12.abs_bR_sub_le
-#print axioms LionsC12.abs_bR_sub_one_le
-#print axioms LionsC12.bR_not_holder
-#print axioms LionsC12.continuous_Z
-#print axioms LionsC12.continuous_u_x
-#print axioms LionsC12.hasDerivAt_UR_t
-#print axioms LionsC12.hasDerivAt_uZ_t
-#print axioms LionsC12.integral_Z_sq
-#print axioms LionsC12.integral_sq_URt
-#print axioms LionsC12.integral_sq_utZ
-#print axioms LionsC12.not_integrableOn_URt
-#print axioms LionsC12.uZ_continuous_x
+-- LionsC12.Transfer.Line
+#print axioms LionsC12.continuous_fL
+#print axioms LionsC12.continuous_mulL2_a
+#print axioms LionsC12.continuous_qH
+#print axioms LionsC12.continuous_uL
+#print axioms LionsC12.continuous_uL'
+#print axioms LionsC12.equation_uL
+#print axioms LionsC12.form_uL
+#print axioms LionsC12.hasWeakDeriv_ofH10_uL
+#print axioms LionsC12.hasWeakDeriv_val_uL
+#print axioms LionsC12.integrableOn_E0_utH
+#print axioms LionsC12.isLionsSolution_line
+#print axioms LionsC12.line_counterexample
+#print axioms LionsC12.not_memLp_E0_utH
+#print axioms LionsC12.qH_eq
+#print axioms LionsC12.uL'_eq
+#print axioms LionsC12.uL_zero
+#print axioms LionsC12.weak_line
+
+-- LionsC12.Transfer.ZeroExtension
+#print axioms LionsC12.IsTestFun.indicator_deriv_eq
+#print axioms LionsC12.IsTestFun.indicator_eq
+#print axioms LionsC12.R0_E0
+#print axioms LionsC12.coe_E0_of_ae
+#print axioms LionsC12.dx_E0V
+#print axioms LionsC12.graphMap_E0_mem
+#print axioms LionsC12.integral_indicator_sq
+#print axioms LionsC12.isL2Op_E0
+#print axioms LionsC12.isL2Op_R0
+#print axioms LionsC12.val_E0V

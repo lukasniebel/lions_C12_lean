@@ -20,8 +20,8 @@ The proof uses rectangles: for every full period `[τ + 2πn/A, τ + 2π(n+1)/A]
 `T_n` (`S_n`) be the set of times where the phase `A(t−τ) − 2πn` lies in `[π/4, 3π/4]`
 (`[5π/4, 7π/4]`).  On `T_n × S_n` the sine difference is `≥ 1` and `|t − s| ≤ 3π/(2A)`, so the
 integrand is `≥ 4A²/(9π²)`; the rectangle has area `(π/(2A))²`, hence contributes `≥ 1/9`.
-There are at least `A L/(2π) − 2 ≥ A L/(4π)` full periods.  (The paper restricts instead to
-`t − s ∈ [π/(2K²), 3π/(2K²)]` and averages `cos²` in `t`; the constant is immaterial.)
+There are at least `A L/(2π) − 2 ≥ A L/(4π)` full periods.  (This estimate is not in the paper; it
+serves the direct proof of Corollary 7.1(iii), (iv) in `LionsC12.Endpoint.Gagliardo`.)
 -/
 
 @[expose] public section

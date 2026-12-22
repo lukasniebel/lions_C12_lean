@@ -22,8 +22,11 @@ formalisation proves.  It is not in the paper, which cites it.
   \leanok
   \uses{def:gelfand}
   For $f\in\Leb^2(0,T;V')$ and $u_0\in H$ the variational problem has a unique solution
-  $u\in\Leb^2(0,T;V)$, and $u$ has a representative in $\C([0,T];H)$ with $u(0)=u_0$.
+  $u\in\Leb^2(0,T;V)$, and $u$ has a representative in $\C([0,T);H)$ with $u(0)=u_0$.
 \end{theorem}
+
+\textbf{Lean form.}  The representative is constructed on $[0,T)$; continuity up to $T$, which also holds,
+is not proved and is not used.
 
 \begin{proof}
   \leanok
@@ -48,6 +51,30 @@ formalisation proves.  It is not in the paper, which cites it.
   \leanok
   The exponential shift $u(t)=\mathrm{e}^{\lambda t}\tilde u(t)$ reduces to coercive forms
   $a(t)+\lambda\langle\cdot,\cdot\rangle_H$ and Theorem~\ref{thm:lions}.
+\end{proof}
+
+\section{Symmetric forms: self-adjointness and the square root}
+
+\begin{theorem}[Realisation of a symmetric coercive form]
+  \label{thm:kato}
+  \lean{LionsC12.realisation, LionsC12.IsPosSqrt, LionsC12.IsSymmCoercive,
+    LionsC12.IsSymmCoercive.isSelfAdjoint_realisation, LionsC12.IsSymmCoercive.realisation_nonneg,
+    LionsC12.IsSymmCoercive.exists_isPosSqrt_realisation}
+  \leanok
+  Let $V\hookrightarrow H$ be complex Hilbert spaces with a dense injection and $\fra$ a bounded, symmetric,
+  coercive form on $V$.  Its realisation $A_H$ in $H$ is positive and self-adjoint, and there is a positive
+  self-adjoint $S$ with $S^2=A_H$, $D(S)=V$ and $\norm{Sv}_H^2=\fra[v,v]$ for $v\in V$.
+\end{theorem}
+
+\textbf{Lean form.}  This is what Section~7 of the paper uses about $A_H(t)^{1/2}$.  $S$ is obtained from the
+continuous functional calculus of the bounded operator $A_H^{-1}$.  Uniqueness of $S$ is not proved and
+not used.
+
+\begin{proof}
+  \leanok
+  $A_H^{-1}$ is bounded, positive, self-adjoint and injective; let $T$ be its positive square root and
+  $S=T^{-1}$ on the range of $T$.  On $D(A_H)$ one has $\norm{Sv}^2=\langle A_Hv,v\rangle=\fra[v,v]$, and
+  $D(A_H)$ is dense in $V$ and a core of $S$.
 \end{proof}
 
 \section{Uniqueness in the paper's complex spaces}

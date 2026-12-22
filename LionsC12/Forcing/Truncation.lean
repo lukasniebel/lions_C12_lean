@@ -23,7 +23,7 @@ For `N : ℕ` we truncate the construction after the block `N`,
 All truncated objects are finite sums of smooth functions.  They agree with the full
 objects before the block `N + 1` starts, so all the uniform bounds of the paper are
 inherited, while the lower bound on the middle thirds of the first `N` blocks gives
-`‖∂_t u_N‖²_{L²(0,1;H)} ≥ (π ε²/1536) ∑_{j=1}^N 1/(j+1) ≥ (π ε²/1536)(log (N+2) - 1)`.
+`‖∂_t u_N‖²_{L²(0,1;H)} ≥ (π ε²/1536) ∑_{j=1}^N 1/(j+1) ≥ (π ε²/3072) log(N+1)`.
 -/
 
 @[expose] public section
@@ -523,29 +523,23 @@ theorem integral_normSq_utN_ge (ε : ℝ) (N : ℕ) :
 
 /-! ## Logarithmic growth -/
 
-/-- `∑_{j=1}^N 1/(j+1) ≥ log(N+2) − 1`. -/
+/-- `∑_{j=1}^N 1/(j+1) ≥ ½ log(N+1)`. -/
 theorem sum_inv_succ_ge_log (N : ℕ) :
-    Real.log ((N : ℝ) + 2) - 1 ≤ ∑ j ∈ Finset.Icc 1 N, (1 : ℝ) / ((j : ℝ) + 1) := by
-  have hH : Real.log ((N : ℝ) + 2) ≤ ((harmonic (N + 1) : ℚ) : ℝ) := by
-    have h := log_add_one_le_harmonic (N + 1)
-    have hc : ((N + 1 + 1 : ℕ) : ℝ) = (N : ℝ) + 2 := by push_cast; ring
-    rwa [hc] at h
-  have hsplit : ((harmonic (N + 1) : ℚ) : ℝ)
-      = 1 + ∑ j ∈ Finset.Icc 1 N, (1 : ℝ) / ((j : ℝ) + 1) := by
-    have hrange : Finset.range (N + 1) = insert 0 (Finset.Icc 1 N) := by
-      ext k
-      simp only [Finset.mem_range, Finset.mem_insert, Finset.mem_Icc]
-      omega
-    have h0 : (0 : ℕ) ∉ Finset.Icc 1 N := by simp
-    rw [harmonic]
-    push_cast
-    rw [hrange, Finset.sum_insert h0]
-    norm_num [one_div]
+    Real.log ((N : ℝ) + 1) / 2 ≤ ∑ j ∈ Finset.Icc 1 N, (1 : ℝ) / ((j : ℝ) + 1) := by
+  have h1 : Real.log ((N : ℝ) + 1) ≤ ∑ j ∈ Finset.Icc 1 N, (j : ℝ)⁻¹ := by
+    have h := log_add_one_le_harmonic N
+    rw [harmonic_eq_sum_Icc] at h
+    push_cast at h
+    exact h
+  rw [div_le_iff₀ two_pos, Finset.sum_mul]
+  refine h1.trans (Finset.sum_le_sum fun j hj => ?_)
+  have hj1 : (1 : ℝ) ≤ j := by exact_mod_cast (Finset.mem_Icc.1 hj).1
+  rw [inv_eq_one_div, div_mul_eq_mul_div, div_le_div_iff₀ (by linarith) (by linarith)]
   linarith
 
 /-- Growth of the maximal-regularity constant. -/
 theorem maximal_regularity_constant_growth (ε : ℝ) (N : ℕ) :
-    π * ε ^ 2 / 1536 * (Real.log ((N : ℝ) + 2) - 1)
+    π * ε ^ 2 / 1536 * (Real.log ((N : ℝ) + 1) / 2)
       ≤ ∫ t in (0 : ℝ)..1, normSq (utN D N ε t) := by
   refine le_trans ?_ (integral_normSq_utN_ge D ε N)
   have hc : (0 : ℝ) ≤ π * ε ^ 2 / 1536 := by positivity

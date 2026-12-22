@@ -120,9 +120,6 @@ theorem hasDerivAt_ηj (j : ℕ) (t : ℝ) : HasDerivAt (ηj D j) (ηj' D j t) t
   rw [he] at h
   exact h
 
-theorem continuous_η : Continuous D.η :=
-  continuous_iff_continuousAt.2 fun t => (D.η_hasDerivAt t).continuousAt
-
 theorem continuous_ηj (j : ℕ) : Continuous (ηj D j) :=
   continuous_iff_continuousAt.2 fun t => (hasDerivAt_ηj D j t).continuousAt
 
@@ -377,6 +374,19 @@ theorem β_eq_zero {t : ℝ} (ht : ∀ j, t ∉ I j) (x : ℝ) : β D t x = 0 :=
   finsum_eq_zero_of_forall_eq_zero (f := fun i => βblock D i t x) fun i =>
     βblock_eq_zero D (ht i) x
 
+/-- `x ↦ β(t,x)` is continuous (a finite cosine sum at each time). -/
+theorem continuous_β_x (t : ℝ) : Continuous fun x => β D t x := by
+  by_cases h : ∃ j, t ∈ I j
+  · obtain ⟨j, hj⟩ := h
+    simp only [β_eq_block D hj, βblock, βmode]
+    fun_prop
+  · simp only [β_eq_zero D (not_exists.1 h)]
+    exact continuous_const
+
+/-- `x ↦ 𝔞(t,x)` is continuous. -/
+theorem continuous_a_x (ε t : ℝ) : Continuous fun x => a D ε t x :=
+  continuous_const.add (continuous_const.mul (continuous_β_x D t))
+
 theorem βx_eq_block {j : ℕ} {t : ℝ} (ht : t ∈ I j) (x : ℝ) : βx D t x = βxblock D j t x :=
   finsum_eq_single (fun i => βxblock D i t x) j fun _i hi =>
     βxblock_eq_zero D (notMem_I_of_mem_I ht hi) x
@@ -431,12 +441,6 @@ theorem R_eq_zero (ε : ℝ) {t : ℝ} (ht : ∀ j, t ∉ I j) (x : ℝ) : R D �
     Rblock_eq_zero D ε (ht i) x
 
 /-! ## Local (in time) identification with a single block -/
-
-theorem u_eventuallyEq_block (ε : ℝ) {j : ℕ} {t : ℝ} (ht : t ∈ I j) (x : ℝ) :
-    (fun s => u D ε s x) =ᶠ[nhds t] fun s => D.ρ s * φ x + vblock D ε j s x :=
-  Filter.eventuallyEq_of_mem ((isOpen_I j).mem_nhds ht) fun s hs => by
-    show D.ρ s * φ x + v D ε s x = D.ρ s * φ x + vblock D ε j s x
-    rw [v_eq_block D ε hs x]
 
 end LionsC12
 

@@ -4,3 +4,7 @@
 *.trace
 *.hash
 .toolchains
+/blueprint/web/
+/blueprint/print/
+/blueprint/src/web.paux
+__pycache__/

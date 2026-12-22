@@ -120,10 +120,6 @@ theorem rieszV_smul (c : ℝ) (L : StrongDual ℝ V) : rieszV (c • L) = c • 
   refine ext_inner_right ℝ fun v => ?_
   simp [real_inner_smul_left]
 
-theorem rieszV_neg (L : StrongDual ℝ V) : rieszV (-L) = -rieszV L := by
-  refine ext_inner_right ℝ fun v => ?_
-  simp [inner_neg_left]
-
 /-- Every continuous function is in every `Lᵖ((0,T])`. -/
 theorem memLp_of_continuous {E : Type*} [NormedAddCommGroup E] {T : ℝ} {g : ℝ → E}
     (hg : Continuous g) (p : ℝ≥0∞) : MemLp g p (μT T) := by

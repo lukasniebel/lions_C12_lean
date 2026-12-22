@@ -12,7 +12,6 @@ closure of `C_c^∞(Ω)` in the Sobolev space `W^{1,2}(Ω)` defined by weak grad
 
 * `HasWeakGradL2 Ω v G` — `G ∈ L²(Ω;ℂ^d)` is the weak gradient of `v ∈ L²(Ω)` on `Ω`:
   `∫_Ω v ∂ᵢφ = -∫_Ω Gᵢ φ` for every real `φ ∈ C_c^∞(Ω)` and every `i`;
-  `hasWeakGradL2_iff_complex` — the same with complex test functions;
 * `W12ΩGraph d Ω` — `W^{1,2}(Ω)` with its norm `(‖v‖² + ‖G‖²)^{1/2}`, a closed subspace of
   `L²(Ω) × L²(Ω;ℂ^d)` (`isClosed_W12ΩGraph`); the weak gradient is unique on an open set
   (`hasWeakGradL2_unique`);
@@ -94,22 +93,6 @@ theorem hasWeakGradL2_iff_inner {v : L2Ω d Ω} {G : L2Ωvec d Ω} : HasWeakGrad
   refine forall_congr' fun ψ => forall_congr' fun hψ => forall_congr' fun hc =>
     forall_congr' fun hs => forall_congr' fun i => ?_
   rw [integral_partial_mul_eq_inner hψ hc i, integral_mul_apply_eq_inner hψ hc i]
-
-/-- **The weak gradient with complex test functions**: `G` is the weak gradient of `v` iff
-`∫_Ω v ∂ᵢφ = -∫_Ω Gᵢ φ` for every complex `φ ∈ C_c^∞(Ω;ℂ)` and every `i`. -/
-theorem hasWeakGradL2_iff_complex {v : L2Ω d Ω} {G : L2Ωvec d Ω} : HasWeakGradL2 Ω v G ↔
-    ∀ φ : EuclideanSpace ℝ (Fin d) → ℂ, ContDiff ℝ ∞ φ → HasCompactSupport φ → tsupport φ ⊆ Ω →
-      ∀ i : Fin d, ∫ x in Ω, fderiv ℝ φ x (EuclideanSpace.single i 1) * v x
-        = -∫ x in Ω, φ x * G x i := by
-  constructor
-  · intro h φ hφ hc hs i
-    exact integral_fderiv_mul_of_real (Lp.memLp v)
-      ((EuclideanSpace.proj i : EuclideanSpace ℂ (Fin d) →L[ℂ] ℂ).comp_memLp G) _
-      (fun ψ hψ hcψ hsψ => h ψ hψ hcψ hsψ i) hφ hc hs
-  · intro h ψ hψ hc hs i
-    have := h (fun x => (ψ x : ℂ)) (Complex.ofRealCLM.contDiff.comp hψ)
-      (hc.comp_left Complex.ofReal_zero) ((tsupport_comp_subset Complex.ofReal_zero ψ).trans hs) i
-    simpa only [IsTestFunΩ.fderiv_ofReal (hψ.differentiable (by simp))] using this
 
 /-! ### The space `W^{1,2}(Ω)` -/
 
@@ -304,17 +287,6 @@ theorem H10ΩGraph_eq_closure_smoothGraphΩ (hΩ : IsOpen Ω) :
     (Submodule.isClosed_topologicalClosure _)
   rw [SetLike.mem_coe, ← SetLike.mem_coe, Submodule.topologicalClosure_coe]
   exact closure_mono Submodule.subset_span (testGraphΩ_subset_closure_smoothGraphΩ hΩ hp)
-
-/-- A continuous semilinear map on `L²(Ω) × L²(Ω;ℂ^d)` vanishing on the graphs of the
-`C_c^∞(Ω)` functions vanishes on `H¹₀(Ω)`, `Ω` open. -/
-theorem eq_zero_of_smoothGraphΩ (hΩ : IsOpen Ω) {σ : ℂ →+* ℂ} {F : Type*}
-    [NormedAddCommGroup F] [Module ℂ F] (Λ : WithLp 2 (L2Ω d Ω × L2Ωvec d Ω) →SL[σ] F)
-    (h : ∀ p ∈ smoothGraphΩ d Ω, Λ p = 0) (v : H10Ω d Ω) : Λ (H10Ω.pair v) = 0 := by
-  have hle : H10ΩGraph d Ω ≤ LinearMap.ker (Λ : WithLp 2 (L2Ω d Ω × L2Ωvec d Ω) →ₛₗ[σ] F) := by
-    rw [H10ΩGraph_eq_closure_smoothGraphΩ hΩ]
-    exact Submodule.topologicalClosure_minimal _ (Submodule.span_le.2 fun p hp => h p hp)
-      (ContinuousLinearMap.isClosed_ker Λ)
-  exact hle (H10Ω.pair_mem v)
 
 /-! ### `H¹₀(Ω)` inside `W^{1,2}(Ω)` -/
 

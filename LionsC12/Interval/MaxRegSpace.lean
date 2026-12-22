@@ -358,10 +358,6 @@ theorem norm_opA_apply_le (t : ℝ) (v : D₀) : ‖opA hc t v‖ ≤ (Λ + L) *
     _ ≤ Λ * ‖v‖ + L * ‖v‖ := add_le_add h1 h2
     _ = (Λ + L) * ‖v‖ := by ring
 
-theorem norm_opA_le (t : ℝ) : ‖opA hc t‖ ≤ Λ + L :=
-  ContinuousLinearMap.opNorm_le_bound _ (add_nonneg hc.Λ_pos.le hc.L_nonneg)
-    (norm_opA_apply_le hc t)
-
 /-- `t ↦ A(t) ∈ L(D₀, H)` is norm-continuous. -/
 theorem continuous_opA : Continuous (opA hc) :=
   ((continuous_mulCLM hc.continuous).clm_comp continuous_const).sub

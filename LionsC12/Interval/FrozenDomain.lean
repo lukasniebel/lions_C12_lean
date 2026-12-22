@@ -1,6 +1,6 @@
 module
 
-public import LionsC12.Interval.Theorem
+public import LionsC12.Interval.Dual
 
 /-!
 # Proposition 3.4 in the paper's spaces: common operator domain without uniform graph control
@@ -73,6 +73,14 @@ theorem norm_mulL2_le {c : ℝ → ℝ} (hc : Continuous c) {M : ℝ} (hM : ∀ 
     rw [hx, norm_mul, Complex.norm_real, Real.norm_eq_abs]
     gcongr
     exact hM x (Ioo_subset_Icc_self hxI)
+
+/-- The product of (the class of) a continuous function. -/
+theorem mulL2_toL2c {c g : ℝ → ℝ} (hc : Continuous c) (hg : Continuous g) :
+    mulL2 c hc (toL2c g hg) = toL2c (fun x => c x * g x) (hc.mul hg) := by
+  apply Lp.ext
+  filter_upwards [coe_mulL2 hc (toL2c g hg), coe_toL2c hg,
+    coe_toL2c (g := fun x => c x * g x) (hc.mul hg)] with x h1 h2 h3
+  rw [h1, h2, h3, Complex.ofReal_mul]
 
 theorem inner_mulL2_left {c : ℝ → ℝ} (hc : Continuous c) (F G : L2 Iπ) :
     ⟪mulL2 c hc F, G⟫_ℂ = ⟪F, mulL2 c hc G⟫_ℂ := by
@@ -190,6 +198,41 @@ theorem mulL2_one_zero (hc : Continuous (one 0)) (F : L2 Iπ) : mulL2 (one 0) hc
 theorem formH_one_eq (v w : H10 Iπ) :
     form Iπ one 0 v w = ⟪dx Iπ w, dx Iπ v⟫_ℂ := by
   rw [formH_eq_inner (c := one) (t := 0) continuous_one0, mulL2_one_zero]
+
+/-! `D₀` is a linear subspace of `V`, and `A_{0,H}` is linear on it. -/
+
+theorem IsRealisation.add_one {v₁ v₂ : H10 Iπ} {h₁ h₂ : L2 Iπ} (H₁ : IsRealisation one 0 v₁ h₁)
+    (H₂ : IsRealisation one 0 v₂ h₂) : IsRealisation one 0 (v₁ + v₂) (h₁ + h₂) := by
+  intro w
+  have e₁ := H₁ w
+  have e₂ := H₂ w
+  rw [formH_one_eq] at e₁ e₂ ⊢
+  change _ = ⟪val Iπ w, h₁ + h₂⟫_ℂ
+  rw [map_add, inner_add_right, inner_add_right, e₁, e₂]
+  rfl
+
+theorem IsRealisation.real_smul_one {v : H10 Iπ} {h : L2 Iπ} (H : IsRealisation one 0 v h)
+    (r : ℝ) : IsRealisation one 0 (r • v) (r • h) := by
+  intro w
+  have e := H w
+  rw [formH_one_eq] at e ⊢
+  change _ = ⟪val Iπ w, r • h⟫_ℂ
+  rw [RCLike.real_smul_eq_coe_smul (K := ℂ) r v, RCLike.real_smul_eq_coe_smul (K := ℂ) r h,
+    map_smul, inner_smul_right, inner_smul_right, e]
+  rfl
+
+theorem IsRealisation.sum_one {ι : Type*} (s : Finset ι) {v : ι → H10 Iπ} {h : ι → L2 Iπ}
+    (H : ∀ i, IsRealisation one 0 (v i) (h i)) :
+    IsRealisation one 0 (∑ i ∈ s, v i) (∑ i ∈ s, h i) := by
+  classical
+  induction s using Finset.induction_on with
+  | empty =>
+    intro w
+    rw [Finset.sum_empty, Finset.sum_empty, formH_one_eq, map_zero, inner_zero_right]
+    exact (inner_zero_right (𝕜 := ℂ) (val Iπ w)).symm
+  | insert i s hi ih =>
+    rw [Finset.sum_insert hi, Finset.sum_insert hi]
+    exact (H i).add_one ih
 
 theorem isRealisation_unique {c : ℝ → ℝ → ℝ} {t : ℝ} {v : H10 Iπ} {h₁ h₂ : L2 Iπ}
     (h₁r : IsRealisation c t v h₁) (h₂r : IsRealisation c t v h₂) : h₁ = h₂ := by

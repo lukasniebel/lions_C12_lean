@@ -17,6 +17,13 @@ public import Mathlib.Analysis.Calculus.Deriv.Shift
 /-!
 # Steklov averages
 
+For `u : ℝ → E` and `h > 0` let `u_h(t) = h⁻¹ ∫_t^{t+h} u` (`steklov`).
+
+* `eLpNorm_steklov_le` — `‖u_h‖_{L²(ℝ;E)} ≤ ‖u‖_{L²(ℝ;E)}`;
+* `tendsto_eLpNorm_steklov_sub` — `u_h → u` in `L²(ℝ;E)` as `h → 0⁺`;
+* `hasDerivAt_steklov_integral` — the average of a primitive of `g` is `C¹` with derivative `g_h`.
+
+They are used in the proof of the Lions–Magenes lemma (`LionsC12.Lions.Energy`).
 -/
 
 @[expose] public section
@@ -42,6 +49,7 @@ theorem intervalIntegrable_of_locallyIntegrable {u : ℝ → E}
 
 omit [CompleteSpace E] in
 omit [CompleteSpace E] in
+/-- The Steklov average of a locally integrable function is continuous. -/
 theorem continuous_steklov (h : ℝ) {u : ℝ → E}
     (hu : MeasureTheory.LocallyIntegrable u) : Continuous (steklov h u) := by
   have hint : ∀ a b : ℝ, IntervalIntegrable u MeasureTheory.volume a b :=

@@ -1,12 +1,42 @@
 Let $X=\Leb^\infty(0,\pi)$.  The paper compares the construction with four sufficient conditions
 for maximal $\Leb^2$-regularity at the endpoint and deduces their failure from
 Theorem~\ref{thm:main}: if one of them held, the cited theorem would give maximal regularity.
-The cited theorems are not formalised.  The formalisation instead proves the failure of every
-hypothesis directly from the construction, which does not depend on the literature.
+The formalisation carries out this argument, with the cited theorems as explicit hypotheses.  It also
+proves the failure of the four conditions directly from the construction, without the literature.
+
+\begin{definition}[Maximal regularity and the four conditions]
+  \label{def:endpoint-hypotheses}
+  \lean{LionsC12.HasMaxReg, LionsC12.IsSymmFormPath, LionsC12.HasFormBV, LionsC12.HasDiniModulus,
+    LionsC12.IsPiecewiseHhalf, LionsC12.IsLocallySmall, LionsC12.UniformKato,
+    LionsC12.AuscherEgertCondition}
+  \leanok
+  \uses{def:lions-solution, thm:kato}
+  For a complex Gelfand triple $V\hookrightarrow H\hookrightarrow V'$ and symmetric, uniformly bounded and
+  coercive forms $\fra(t)$ with operators $\cA(t):V\to V'$, $t\in[0,1]$: maximal $\Leb^2$-regularity in
+  $H$ with zero initial value; bounded variation of the forms (Dier); a Dini modulus $\omega$ with
+  $\int_0^1\omega(r)r^{-3/2}\dd r<\infty$ (Haak--Ouhabaz); piecewise $\Sob^{1/2}$ regularity of $\cA$, the
+  local smallness condition (2.1) and the uniform Kato square-root property (Achache--Ouhabaz);
+  and, for a coefficient, condition (8) of Auscher--Egert.
+\end{definition}
+
+\begin{definition}[The cited theorems]
+  \label{def:cited-theorems}
+  \lean{LionsC12.DierTheorem, LionsC12.HaakOuhabazTheorem, LionsC12.AchacheOuhabazTheorem,
+    LionsC12.AuscherEgertTheorem}
+  \leanok
+  \uses{def:endpoint-hypotheses}
+  The statements that each of the four conditions implies maximal $\Leb^2$-regularity in $H$.
+\end{definition}
+
+\textbf{Lean form.}  These are \emph{statements}, not theorems of this repository: a green mark on
+Definition~\ref{def:cited-theorems} means that the four assertions are formalised, not that they are
+proved.  They are stated for the time interval $(0,1)$, zero initial value, symmetric coercive forms
+on separable Hilbert spaces and, for Auscher--Egert, real scalar coefficients on an open subset of
+$\R$ with Dirichlet conditions.
 
 \begin{lemma}[The operator norm of a form increment]
   \label{lem:opnorm}
-  \lean{LionsC12.formOpDist, LionsC12.enorm_form_sub_le, LionsC12.formOpDist_le_eLpNorm,
+  \lean{LionsC12.AOp, LionsC12.norm_AOp_sub_le, LionsC12.formOpDist, LionsC12.enorm_form_sub_le, LionsC12.formOpDist_le_eLpNorm,
     LionsC12.exists_form_sub_ge_of_lt_eLpNorm, LionsC12.formOpDist_eq_eLpNorm,
     LionsC12.formOpDist_a, LionsC12.aX, LionsC12.norm_aX_sub}
   \leanok
@@ -15,10 +45,11 @@ hypothesis directly from the construction, which does not depend on the literatu
   $\norm{\cA(t)-\cA(s)}_{\cL(V,V')}=\norm{\fra(t)-\fra(s)}_{\Leb^\infty(a,b)}$.
 \end{lemma}
 
-\textbf{Lean form.}  The paper uses only the inequality $\leq$.  The operator norm is
+\textbf{Lean form.}  The paper uses only the inequality $\leq$, which is \texttt{norm\_AOp\_sub\_le} for
+the operators \texttt{AOp}$:V\to V'$.  For the equality the operator norm is written as
 \texttt{formOpDist}, the supremum of
 $\abs{\fra(t)[v,w]-\fra(s)[v,w]}/(\norm{v}_V\norm{w}_V)$ over $v,w\neq0$, with the graph norm of
-$V$; no operator $V\to V'$ is constructed.  The path $t\mapsto\fra(t)\in X$ is \texttt{aX}, with
+$V$.  The path $t\mapsto\fra(t)\in X$ is \texttt{aX}, with
 values in Mathlib's $\Leb^\infty$.
 
 \begin{proof}
@@ -28,19 +59,45 @@ values in Mathlib's $\Leb^\infty$.
   supremum, for which $\norm{\partial_xv}^2/\norm{v}_V^2\to1$ as $h\to0$.
 \end{proof}
 
+\begin{lemma}[The side conditions of Achache--Ouhabaz]
+  \label{lem:ao-conditions}
+  \lean{LionsC12.isSelfAdjoint_AH, LionsC12.uniformKato_AOp, LionsC12.isLocallySmall_AOp,
+    LionsC12.iSup_lintegral_formOpDist_sq_div_le}
+  \leanok
+  \uses{def:endpoint-hypotheses, lem:opnorm, prop:coefficient, prop:frozen-domains, thm:kato,
+    lem:poincare}
+  The operators $A_H(t)$ are self-adjoint and have the uniform Kato square-root property, and
+  $\sup_{t\in I}\int_I\norm{\cA(t)-\cA(s)}^2_{\cL(V,V')}\abs{t-s}^{-1}\dd s\leq4C_\beta^2\eps^2\abs{I}$, so that the
+  local smallness condition holds.
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  $\norm{A_H(t)^{1/2}v}_H^2=\fra(t)[v,v]\simeq\norm{v}_V^2$ by Theorem~\ref{thm:kato}, and
+  Proposition~\ref{prop:coefficient} with Lemma~\ref{lem:opnorm}.
+\end{proof}
+
+\begin{lemma}[Maximal regularity fails]
+  \label{lem:no-maxreg}
+  \lean{LionsC12.not_hasMaxReg}
+  \leanok
+  \uses{def:endpoint-hypotheses, thm:main}
+  The forms of Theorem~\ref{thm:main} do not have maximal $\Leb^2$-regularity in $H$.
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  For the forcing $f$ of Theorem~\ref{thm:main} the Lions solution is $u$, and
+  $\partial_tu\notin\Leb^2(0,1;H)$.
+\end{proof}
+
 \begin{corollary}[Failure of the known sufficient hypotheses at the endpoint]
   \label{cor:endpoint}
-  \lean{LionsC12.endpoint_hypotheses_fail, LionsC12.eVariationOn_aX_eq_top,
-    LionsC12.not_exists_dier_bound, LionsC12.not_exists_dini_form,
-    LionsC12.not_exists_dini_coeff, LionsC12.dini_form_lintegral_eq_top,
-    LionsC12.dini_coeff_lintegral_eq_top, LionsC12.gagliardoCoeff, LionsC12.gagliardoForm,
-    LionsC12.gagliardoForm_eq, LionsC12.gagliardoCoeff_eq_top,
-    LionsC12.exists_piece_gagliardo_eq_top, LionsC12.aeSquare,
-    LionsC12.not_exists_auscherEgert_bound, LionsC12.not_exists_auscherEgert_bound',
-    LionsC12.iSup_lintegral_formOpDist_sq_div_le, LionsC12.exists_partition_local_smallness,
-    LionsC12.form_self_re_equiv}
+  \lean{LionsC12.endpoint_exclusions_of_cited_theorems, LionsC12.hasFormBV_of_coeff,
+    LionsC12.hasDiniModulus_of_coeff, LionsC12.isPiecewiseHhalf_AOp_of_coeff,
+    LionsC12.endpoint_exclusions}
   \leanok
-  \uses{lem:opnorm, prop:coefficient, prop:holder-sharp}
+  \uses{def:cited-theorems, lem:opnorm, lem:ao-conditions, lem:no-maxreg, lem:endpoint-direct}
   For the coefficient of Theorem~\ref{thm:main}:
   \begin{enumerate}
     \item the form does not have bounded variation in the sense of Dier, and
@@ -55,44 +112,58 @@ values in Mathlib's $\Leb^\infty$.
       $\sup_{I}\abs{I}^{-1}\iint_{I\times I}\abs{\fra(t,x)-\fra(s,x)}^2/\abs{t-s}^2\dd s\dd t\leq M$
       for a.e.\ $x\in(0,\pi)$ (Auscher--Egert, condition (8)).
   \end{enumerate}
-  Moreover the two side conditions of Achache--Ouhabaz hold: the local smallness
-  $\sup_{t\in I}\int_I\norm{\cA(t)-\cA(s)}^2_{\cL(V,V')}\abs{t-s}^{-1}\dd s\leq C\eps^2\abs{I}$, and the
-  uniform equivalence $\re\fra(t)[v,v]\simeq\norm{v}_V^2$.
 \end{corollary}
 
-\textbf{Lean form.}  The statement is \texttt{endpoint\_hypotheses\_fail}, for every
-$0<\eps\leq1$.  (i) is \texttt{eVariationOn} of the path \texttt{aX} on $[0,1]$, equal to
-$\infty$, and the absence of a function $g$, monotone on $[0,1]$, with Dier's estimate.  (ii)
-reads ``$\int_0^1\omega(r)r^{-3/2}\dd r<\infty$'' as finiteness of the lower Lebesgue integral of
-$\omega(r)r^{-3/2}$ on $(0,1)$; the stronger versions
-\texttt{dini\_form\_lintegral\_eq\_top}, \texttt{dini\_coeff\_lintegral\_eq\_top} say that the
-integral is $\infty$ for every admissible monotone $\omega$.  (iii) says that every partition
-$0=t_0<\dots<t_N=1$ has a piece $(t_k,t_{k+1})$ on which the Gagliardo seminorm
-$\iint\norm{\fra(t)-\fra(s)}_X^2\abs{t-s}^{-2}$ (and the same for $\cA$, Lemma~\ref{lem:opnorm}) is
-infinite; only the seminorm of the $\Sob^{1/2}$ norm is used, and the piece is the one containing
-the accumulation time $5/16$.  (iv) has the supremum over open intervals $(p,q)\subseteq[0,1]$
-inside the almost-everywhere quantifier, as in the paper; \texttt{not\_exists\_auscherEgert\_bound'}
-excludes even the weaker hypothesis in which the exceptional null set may depend on the interval.  The local smallness constant is
-$C=4C_\beta^2$.  The form equivalence is stated with $\norm{\partial_xv}_H$ in place of
-$\norm{v}_V$ (the two are equivalent by Poincar\'e's inequality, which is not formalised for
-$V$; the upper bound in the graph norm is \texttt{norm\_form\_a\_le}); the operator square root of
-the Kato property is not formalised.  The theorems of Dier, Haak--Ouhabaz, Achache--Ouhabaz and
-Auscher--Egert are not formalised.
+\textbf{Lean form.}  There are two theorems with this conclusion, for every $0<\eps\leq1$.
+\texttt{endpoint\_exclusions\_of\_cited\_theorems} has the four statements of
+Definition~\ref{def:cited-theorems} as hypotheses, and its proof is the paper's.
+\texttt{endpoint\_exclusions} has no such hypothesis; its proof is
+Lemma~\ref{lem:endpoint-direct} and is not in the paper.  Integrals are lower Lebesgue integrals.  In (iv)
+the supremum over the open intervals $(p,q)\subseteq[0,1]$ is inside the almost-everywhere
+quantifier, as in the paper.
 
 \begin{proof}
   \leanok
-  This is the argument Lean states, not the paper's, which deduces (i)--(iv) from the cited
-  theorems and Theorem~\ref{thm:main}.  On the middle third $J_j$ of a block, the increment of
-  $\fra(\cdot,0)$ over a quarter period of the first mode is at least $\frac{13}{15}\eps K_{j,1}^{-1}$;
-  $3K_{j,1}$ such steps fit in $J_j$, so each block contributes at least $\eps$ to the variation,
-  which proves (i), and Dier's estimate would bound it.  For (ii), on the pieces
+  \uses{lem:opnorm, lem:ao-conditions, lem:no-maxreg}
+  If one of the conditions on $\cA$ held, the theorem of Dier, Haak--Ouhabaz, Achache--Ouhabaz or
+  Auscher--Egert would give maximal regularity, which contradicts Lemma~\ref{lem:no-maxreg}; for
+  (iii) the remaining assumptions are Lemma~\ref{lem:ao-conditions}.  The conditions on $\fra$ imply those on
+  $\cA$ by Lemma~\ref{lem:opnorm}; for (i) take $G(t)=\Var_X(\fra;[0,t])$.
+\end{proof}
+
+\begin{lemma}[The direct proof]
+  \label{lem:endpoint-direct}
+  \lean{LionsC12.endpoint_hypotheses_fail, LionsC12.eVariationOn_aX_eq_top,
+    LionsC12.not_exists_dier_bound, LionsC12.not_exists_dini_form,
+    LionsC12.not_exists_dini_coeff, LionsC12.dini_form_lintegral_eq_top,
+    LionsC12.dini_coeff_lintegral_eq_top, LionsC12.gagliardoCoeff, LionsC12.gagliardoForm,
+    LionsC12.gagliardoForm_eq, LionsC12.gagliardoCoeff_eq_top,
+    LionsC12.exists_piece_gagliardo_eq_top, LionsC12.aeSquare,
+    LionsC12.not_exists_auscherEgert_bound, LionsC12.not_exists_auscherEgert_bound'}
+  \leanok
+  \uses{lem:opnorm, prop:coefficient, prop:holder-sharp}
+  For $0<\eps\leq1$: the variation of $\fra:[0,1]\to X$ is infinite;
+  $\int_0^1\omega(r)r^{-3/2}\dd r=\infty$ for every non-decreasing modulus $\omega$ of $\fra$ or $\cA$; every
+  partition of $[0,1]$ has a piece on which the $\Sob^{1/2}$ seminorms of $\fra$ and of $\cA$ are infinite;
+  and $\sup_I\abs{I}^{-1}\iint_{I\times I}\abs{\fra(t,x)-\fra(s,x)}^2/\abs{t-s}^2\dd s\dd t$ is not essentially
+  bounded in $x$.
+\end{lemma}
+
+\textbf{Lean form.}  This lemma is not in the paper.  \texttt{endpoint\_hypotheses\_fail} writes the
+conclusion of Corollary~\ref{cor:endpoint} with all definitions unfolded.
+\texttt{not\_exists\_auscherEgert\_bound'} excludes even the weaker hypothesis in which the exceptional
+null set may depend on the interval.
+
+\begin{proof}
+  \leanok
+  By the proof of Proposition~\ref{prop:holder-sharp} the increment of $\fra$ in $X$ over a quarter
+  period of the first mode of block $j$ is at least $\eps/(2K_{j,1})$, and $3K_{j,1}$ such steps
+  fit in $J_j$, so each block contributes at least $\eps$ to the variation.  For the modulus, on the pieces
   $(h_{j+1},h_j]$ of the scales $h_j=\pi/(2K_{j,1}^2)$, monotonicity gives
   $\omega(r)r^{-3/2}\geq\omega(h_{j+1})h_j^{-3/2}$, each piece contributes at least $c/(j+2)$, and the
-  harmonic series diverges.  For (iii) and (iv), on rectangles $T\times S\subseteq J_j\times J_j$
-  where the phase of the first mode lies in $[\pi/4,3\pi/4]$ and in $[5\pi/4,7\pi/4]$, the
-  squared difference quotient of $\sin K^2(\cdot-\tau_j)$ integrates to at least
-  $K^2\abs{J_j}/(36\pi)$, which, after the factor $\eps^2K^{-2}$, is $\geq c\eps^2\ell_j$ per block
-  on a set of length $\ell_j$, hence unbounded after division by $\abs{I}$ and infinite in sum; (iv)
-  integrates over $x$ by Tonelli.  Local smallness is
-  Proposition~\ref{prop:coefficient} with Lemma~\ref{lem:opnorm}.
+  harmonic series diverges.  For the last two assertions, on rectangles $T\times S\subseteq J_j\times J_j$
+  where the phase of a mode lies in $[\pi/4,3\pi/4]$ and in $[5\pi/4,7\pi/4]$, the squared
+  difference quotient of $\sin K^2(\cdot-\tau_j)$ integrates to at least $cK^2\ell_j$; after the factor
+  $\eps^2K^{-2}$ and summation over the $M_j$ modes, a block has energy at least $c\eps^2M_j\ell_j$ in
+  $\Leb^2(0,\pi)$, which is unbounded after division by $\ell_j$ and infinite in sum.
 \end{proof}

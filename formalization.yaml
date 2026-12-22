@@ -19,13 +19,13 @@ project:
     theorems are Theorem 1.1 and Corollary 1.2, stated in Challenge.lean in the paper's spaces H =
     L^2, V = H^1_0 (the closure of the graphs of C^1_c functions) and V' (its anti-dual), with
     uniqueness of the Lions solution. The repository formalises, in its own terms and with every
-    deviation recorded in DEVIATIONS.md, the other numbered statements of the paper, one of them in
-    part (Corollary 7.1 directly, without the cited sufficiency theorems and the operator-theoretic
-    side conditions), with no counterpart for Remark 3.1 (a comment without a claim), and proves
-    Lions' uniqueness theorem in the paper's complex spaces; about 21,000 lines of Lean in 61
-    library modules; every theorem of the library depends only on the standard axioms propext,
-    Classical.choice and Quot.sound, and there is no sorry outside the two deliberate ones in
-    Challenge.lean.
+    deviation recorded in DEVIATIONS.md, the other numbered statements of the paper, with no
+    counterpart for Remark 3.1 (a comment without a claim), and proves Lions' uniqueness theorem in
+    the paper's complex spaces. Corollary 7.1 is proved twice: by the paper's argument, with the four
+    theorems of the literature that it cites as explicit hypotheses, and directly from the
+    construction without them. About 21,000 lines of Lean in 69 library modules; every theorem of
+    the library depends only on the standard axioms propext, Classical.choice and Quot.sound, and
+    there is no sorry outside the two deliberate ones in Challenge.lean.
   authors:
     - "Lukas Niebel"
   license: "Apache-2.0"
@@ -58,8 +58,9 @@ sources:
     location: "J. Math. Anal. Appl. 425 (2015), no. 1, 33-54"
     relationship: "background"
     note: >-
-      Theorem 4.1 (bounded variation of the forms) is cited in Section 7 of the paper; the failure
-      of its hypothesis is proved directly (Corollary 7.1(i)); the theorem itself is not formalised.
+      Theorem 4.1 (bounded variation of the forms) is cited in Section 7 of the paper. It is stated
+      (LionsC12.DierTheorem), not proved, and is a hypothesis of the paper's proof of Corollary
+      7.1(i); the failure of its hypothesis is also proved directly.
   - title: "Maximal regularity for non-autonomous evolution equations"
     authors:
       - "B. H. Haak"
@@ -69,8 +70,9 @@ sources:
     location: "Math. Ann. 363 (2015), no. 3-4, 1117-1145"
     relationship: "background"
     note: >-
-      Theorem 1.2 (a Dini condition) is cited in Section 7 of the paper; the failure of its
-      hypothesis is proved directly (Corollary 7.1(ii)); the theorem itself is not formalised.
+      Theorem 1.2 (a Dini condition) is cited in Section 7 of the paper. It is stated
+      (LionsC12.HaakOuhabazTheorem), not proved, and is a hypothesis of the paper's proof of Corollary
+      7.1(ii); the failure of its hypothesis is also proved directly.
   - title: "Lions' maximal regularity problem with H^{1/2}-regularity in time"
     authors:
       - "M. Achache"
@@ -80,9 +82,10 @@ sources:
     location: "J. Differential Equations 266 (2019), no. 6, 3654-3678"
     relationship: "background"
     note: >-
-      Theorem 2.2 (piecewise H^{1/2} regularity) is cited in Section 7 of the paper; the failure of
-      its hypothesis and the form part of its side conditions are proved directly (Corollary
-      7.1(iii)); the theorem itself is not formalised.
+      Theorem 2.2 (piecewise H^{1/2} regularity) is cited in Section 7 of the paper. It is stated
+      (LionsC12.AchacheOuhabazTheorem), not proved, and is a hypothesis of the paper's proof of
+      Corollary 7.1(iii). Its two side conditions, local smallness and the uniform Kato property, are
+      proved; the failure of piecewise H^{1/2} regularity is also proved directly.
   - title: "On non-autonomous maximal regularity for elliptic operators in divergence form"
     authors:
       - "P. Auscher"
@@ -93,8 +96,9 @@ sources:
     relationship: "background"
     note: >-
       Theorem 2, condition (8) (a scale-invariant square condition) is cited in Section 7 of the
-      paper; its failure is proved directly (Corollary 7.1(iv)); the theorem itself is not
-      formalised.
+      paper. It is stated (LionsC12.AuscherEgertTheorem) for real scalar coefficients in one
+      dimension, not proved, and is a hypothesis of the paper's proof of Corollary 7.1(iv); the failure
+      of condition (8) is also proved directly.
 
 related_formalizations: []
 
@@ -114,12 +118,13 @@ status:
     elliptic part in L^1 but not in L^2. The library proves in addition, in its own terms: Lemma
     2.1, Propositions 3.2 to 3.4 (with D(A_{0,H}) identified with the intersection of H^2 and
     H^1_0), Lemma 4.1, Proposition 5.1, the remark on the growth of the maximal-regularity constant
-    (the truncated problems have maximal regularity, and every constant is at least c eps sqrt(log
-    N)), Lemma 6.1, Propositions 6.2 and 6.3, Corollary 7.1 (directly, without the cited sufficiency
-    theorems), Corollary 1.2 on every non-empty open set, and Lions' theorem on real Gelfand
-    triples. Not formalised: Remark 3.1, the sufficiency theorems cited in Section 7 and the
-    operator-theoretic part of the side conditions of Achache-Ouhabaz; the proofs of Theorem 1.1 and
-    Corollary 1.2 depend on none of them.
+    (the truncated problems have maximal regularity, and the best constant is at least c eps
+    sqrt(log(N+1))), Lemma 6.1, Propositions 6.2 and 6.3, Corollary 7.1 (by the paper's argument from
+    the four cited theorems as hypotheses, and directly without them), Corollary 1.2 on every
+    non-empty open set, Lions' theorem on real Gelfand triples, and the square root of the realisation
+    of a symmetric coercive form. Not formalised: Remark 3.1. Stated but not proved: the four
+    sufficiency theorems cited in Section 7; Theorem 1.1, Corollary 1.2 and the direct proof of
+    Corollary 7.1 depend on none of them.
   # Excluding the two deliberate sorries of Challenge.lean.
   sorry_count: 0
   sorry_in_definitions: 0
@@ -149,8 +154,9 @@ fidelity:
   divergences: >-
     Differences between the compared theorems and Theorem 1.1 and Corollary 1.2 as printed (in full:
     DEVIATIONS.md, Parts A and B). (1) H^1_0 is the closure of the graphs of C^1_c functions in L^2
-    x L^2 with the graph norm, H^{-1} its anti-dual: equivalent to the usual definitions, which are
-    not formalised. (2) C^1([0,1];V') is a derivative within [0,1] at every point with a continuous
+    x L^2 with the graph norm, H^{-1} its anti-dual. That this H^1_0 is the closure of C_c^infinity in
+    the space W^{1,2} of weak derivatives is proved (range_H10toW12). On (0,pi) the paper uses the
+    equivalent norm |dv/dx|_{L^2} (Poincare's inequality, norm_sq_H10_le). (2) C^1([0,1];V') is a derivative within [0,1] at every point with a continuous
     derivative; W^{1,1}(0,1;H) is Bochner integrability with an integrable distributional derivative
     tested against real C_c^infinity(0,1) functions. (3) The Lions class is: w in L^2(0,1;V), a
     V'-valued distributional derivative in L^2(0,1;V'), the equation almost everywhere, and a
@@ -167,10 +173,8 @@ review:
   reviewers:
     - "Lukas Niebel"
   notes: >-
-    Lean checks each proof against its formal statement. The author reviewed that the statements are
-    the intended theorems. Each public statement was compared with the paper by independent model
-    reviews, and the comparator declaration is checked mechanically. This is not external peer
-    review.
+    The main theorems were reviewed by independent Codex and Claude agents and by Lukas Niebel.
+    Independent Codex and Claude agents verified that the proof routes match those of the paper.
 
 alignment:
   namespace: "LionsC12Challenge"
@@ -192,23 +196,35 @@ alignment:
       module: "LionsC12.Domains.Corollary"
       status: "proved"
       note: "DEVIATIONS.md, B5."
-    - source: "Propositions 6.2 and 6.3 (prop:line, prop:tensor)"
-      lean: "LionsC12.lions_counterexample_fullspace"
-      module: "LionsC12.Domains.Corollary"
+    - source: "Proposition 6.2 (prop:line)"
+      lean: "LionsC12.line_counterexample"
+      module: "LionsC12.Transfer.Line"
       status: "proved"
-      note: "With every clause of Corollary 1.2 on R^d; DEVIATIONS.md, C6.2."
-    - source: "Corollary 7.1"
-      lean: "LionsC12.endpoint_hypotheses_fail"
+      note: "DEVIATIONS.md, C6.2."
+    - source: "Proposition 6.3 (prop:tensor)"
+      lean: "LionsC12.fullspace_counterexample"
+      module: "LionsC12.Domains.FullSpace"
+      status: "proved"
+      note: "DEVIATIONS.md, C6.3."
+    - source: "Corollary 7.1, by the argument of the paper"
+      lean: "LionsC12.endpoint_exclusions_of_cited_theorems"
+      module: "LionsC12.Endpoint.Exclusion"
+      status: "proved"
+      note: >-
+        The theorems of Dier, Haak-Ouhabaz, Achache-Ouhabaz and Auscher-Egert are explicit
+        hypotheses, stated in LionsC12.Endpoint.Literature and not proved; DEVIATIONS.md, C7.1.
+    - source: "Corollary 7.1, without the cited theorems"
+      lean: "LionsC12.endpoint_exclusions"
       module: "LionsC12.Endpoint.Main"
       status: "proved"
-      note: "Proved directly, without the cited theorems; DEVIATIONS.md, C7.1-C7.8."
+      note: "The same conclusion, proved directly; DEVIATIONS.md, C7.8."
     - source: "Remark 5.2 (growth of the maximal-regularity constant)"
-      lean: "LionsC12.truncation_maxReg_growth"
+      lean: "LionsC12.truncation_optimalMaxRegConstant"
       module: "LionsC12.Interval.MaxReg"
       status: "proved"
       note: >-
-        The truncated problems have maximal regularity with a finite constant, and every constant is
-        at least c eps sqrt(log N), with explicit constants; DEVIATIONS.md, C5.2.
+        The truncated problems have maximal regularity, and the best constant is at least c eps
+        sqrt(log(N+1)) with c > 0 depending only on the cutoffs; DEVIATIONS.md, C5.2.
 
 acknowledgements: >-
   Built on Lean 4 and mathlib. Lukas Niebel is funded by SNSF Starting Grant TMSGI2_226018 and by

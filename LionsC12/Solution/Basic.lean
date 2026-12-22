@@ -22,8 +22,7 @@ This file contains the differential calculus for the candidate solution
 * the ODE (4.2) `y' + K² y = -ε η_j sin θ + r`,
 * the pointwise bounds on `y`, `r`, `y'`,
 * all spatial derivatives (blockwise and globally),
-* the time derivative of `u` at every time,
-* the boundary and initial values,
+* the boundary values of `∂ₓu`,
 * formula (4.6) for `∂_t u` on the middle third `J_j`.
 -/
 
@@ -249,6 +248,9 @@ theorem hasDerivAt_u_x (ε : ℝ) (t x : ℝ) : HasDerivAt (fun x => u D ε t x)
   simp only [u, ux]
   exact HasDerivAt.fun_add ((hasDerivAt_φ x).const_mul (D.ρ t)) (hasDerivAt_v_x D ε t x)
 
+theorem continuous_u_x (ε t : ℝ) : Continuous (u D ε t) :=
+  continuous_iff_continuousAt.2 fun x => (hasDerivAt_u_x D ε t x).continuousAt
+
 theorem hasDerivAt_ux_x (ε : ℝ) (t x : ℝ) : HasDerivAt (fun x => ux D ε t x) (uxx D ε t x) x := by
   simp only [ux, uxx]
   exact HasDerivAt.fun_add ((hasDerivAt_φ' x).const_mul (D.ρ t)) (hasDerivAt_vx_x D ε t x)
@@ -261,217 +263,7 @@ theorem hasDerivAt_flux (ε : ℝ) (t x : ℝ) :
   simp only [Au]
   ring
 
-/-! ## Vanishing of the oscillatory part where all cutoffs vanish -/
-
-private lemma v_eq_zero_of_ηj (ε : ℝ) {s : ℝ} (h : ∀ i, ηj D i s = 0) (x : ℝ) :
-    v D ε s x = 0 := by
-  rw [v]
-  exact finsum_eq_zero_of_forall_eq_zero fun i => vblock_eq_zero_of_ηj D ε (h i) x
-
-private lemma vt_eq_zero_of_ηj (ε : ℝ) {s : ℝ} (h : ∀ i, ηj D i s = 0) (h' : ∀ i, ηj' D i s = 0)
-    (x : ℝ) : vt D ε s x = 0 := by
-  rw [vt]
-  exact finsum_eq_zero_of_forall_eq_zero fun i => vtblock_eq_zero_of_ηj D ε (h i) (h' i) x
-
-/-! ## Time derivatives -/
-
-theorem hasDerivAt_vblock_t (ε : ℝ) (j : ℕ) (t x : ℝ) :
-    HasDerivAt (fun t => vblock D ε j t x) (vtblock D ε j t x) t := by
-  simp only [vblock, vtblock]
-  exact HasDerivAt.fun_sum (fun m _ => (hasDerivAt_y D ε j m t).mul_const (p (K j m) x))
-
-theorem hasDerivAt_u_t_of_mem_I (ε : ℝ) {j : ℕ} {t : ℝ} (ht : t ∈ I j) (x : ℝ) :
-    HasDerivAt (fun t => u D ε t x) (ut D ε t x) t := by
-  have hd : HasDerivAt (fun s => D.ρ s * φ x + vblock D ε j s x)
-      (D.ρ' t * φ x + vtblock D ε j t x) t :=
-    HasDerivAt.fun_add ((D.ρ_hasDerivAt t).mul_const (φ x)) (hasDerivAt_vblock_t D ε j t x)
-  refine (hd.congr_of_eventuallyEq (u_eventuallyEq_block D ε ht x)).congr_deriv ?_
-  rw [ut, vt_eq_block D ε ht x]
-
-theorem hasDerivAt_u_t_of_notMem_Icc (ε : ℝ) {t : ℝ} (ht : t ∉ Set.Icc (1 / 4 : ℝ) (5 / 16))
-    (x : ℝ) : HasDerivAt (fun t => u D ε t x) (ut D ε t x) t := by
-  have hmem : (Set.Icc (1 / 4 : ℝ) (5 / 16))ᶜ ∈ nhds t := isClosed_Icc.isOpen_compl.mem_nhds ht
-  have hIco : ∀ s : ℝ, s ∉ Set.Icc (1 / 4 : ℝ) (5 / 16) → ∀ i, s ∉ I i := by
-    intro s hs
-    refine notMem_I_of_notMem_Ico ?_
-    intro hmem'
-    exact hs ⟨hmem'.1, le_of_lt hmem'.2⟩
-  have heq : (fun s => u D ε s x) =ᶠ[nhds t] fun s => D.ρ s * φ x := by
-    filter_upwards [hmem] with s hs
-    rw [u, v_eq_zero D ε (hIco s hs) x, add_zero]
-  have hd : HasDerivAt (fun s => D.ρ s * φ x) (D.ρ' t * φ x) t :=
-    (D.ρ_hasDerivAt t).mul_const (φ x)
-  refine (hd.congr_of_eventuallyEq heq).congr_deriv ?_
-  rw [ut, vt_eq_zero D ε (hIco t ht) x, add_zero]
-
-/-! ### Behaviour near the block endpoints `τ j` -/
-
-/-- At the block endpoints `τ_j` all cutoffs vanish nearby, so `u` equals `ρ φ` on a
-neighbourhood of `τ_j`. -/
-theorem hasDerivAt_u_t_at_τ (ε : ℝ) {j : ℕ} (hj : 1 ≤ j) (x : ℝ) :
-    HasDerivAt (fun t => u D ε t x) (ut D ε (τ j) x) (τ j) := by
-  have hev := eventually_ηj_zero_at_τ D hj
-  have heq : (fun s => u D ε s x) =ᶠ[nhds (τ j)] fun s => D.ρ s * φ x := by
-    filter_upwards [hev] with s hs
-    rw [u, v_eq_zero_of_ηj D ε (fun i => (hs i).1) x, add_zero]
-  have h0 := hev.self_of_nhds
-  have hvt : vt D ε (τ j) x = 0 :=
-    vt_eq_zero_of_ηj D ε (fun i => (h0 i).1) (fun i => (h0 i).2) x
-  have hd : HasDerivAt (fun s => D.ρ s * φ x) (D.ρ' (τ j) * φ x) (τ j) :=
-    (D.ρ_hasDerivAt (τ j)).mul_const (φ x)
-  refine (hd.congr_of_eventuallyEq heq).congr_deriv ?_
-  rw [ut, hvt, add_zero]
-
-/-! ### The accumulation point `t = 5/16` -/
-
-/-- The quadratic bound `|v(t,x)| ≤ |ε|/255 · (t - 5/16)²` used at the accumulation point. -/
-private lemma abs_v_le_sq (ε : ℝ) (t x : ℝ) : |v D ε t x| ≤ |ε| / 255 * (t - 5 / 16) ^ 2 := by
-  by_cases hI : ∃ j, t ∈ I j
-  · obtain ⟨j, ht⟩ := hI
-    have hj : 1 ≤ j := one_le_of_mem_I ht
-    have hj' : (1 : ℝ) ≤ (j : ℝ) := by exact_mod_cast hj
-    have hℓ : 0 < ℓ j := ℓ_pos hj
-    have hle : ℓ j ≤ 5 / 16 - t := by
-      have h1 : t < τ (j + 1) := ht.2
-      have h2 : τ (j + 1) = 5 / 16 - 1 / (16 * ((j : ℝ) + 1)) := by
-        rw [τ]
-        push_cast
-        try ring
-      have h3 : ℓ j ≤ 1 / (16 * ((j : ℝ) + 1)) := by
-        rw [ℓ]
-        refine one_div_le_one_div_of_le ?_ ?_
-        · nlinarith
-        · nlinarith
-      linarith
-    have hsq : ℓ j ^ 2 ≤ (t - 5 / 16) ^ 2 := by
-      have h1 : 0 ≤ 5 / 16 - t - ℓ j := by linarith
-      have h2 : 0 ≤ 5 / 16 - t + ℓ j := by linarith
-      nlinarith [mul_nonneg h1 h2]
-    have hmain : |v D ε t x| ≤ |ε| * (ℓ j ^ 2 / 255) := by
-      rw [v_eq_block D ε ht x, vblock]
-      calc |∑ m ∈ Finset.Icc 1 (M j), y D ε j m t * p (K j m) x|
-          ≤ ∑ m ∈ Finset.Icc 1 (M j), |y D ε j m t * p (K j m) x| :=
-            Finset.abs_sum_le_sum_abs _ _
-        _ ≤ ∑ m ∈ Finset.Icc 1 (M j), |ε| * ((K j m : ℝ))⁻¹ ^ 2 := by
-            refine Finset.sum_le_sum fun m _ => ?_
-            have hKpos : (0 : ℝ) < (K j m : ℝ) := by exact_mod_cast K_pos hj
-            have h1 : |y D ε j m t| ≤ |ε| / (K j m : ℝ) ^ 2 := abs_y_le_abs D ε hj m t
-            have h2 : |p (K j m) x| ≤ 1 := abs_p_le_one _ _
-            rw [abs_mul]
-            calc |y D ε j m t| * |p (K j m) x|
-                ≤ |ε| / (K j m : ℝ) ^ 2 * 1 :=
-                  mul_le_mul h1 h2 (abs_nonneg _) (by positivity)
-              _ = |ε| * ((K j m : ℝ))⁻¹ ^ 2 := by
-                  rw [inv_pow, mul_one, div_eq_mul_inv]
-        _ = |ε| * ∑ m ∈ Finset.Icc 1 (M j), ((K j m : ℝ))⁻¹ ^ 2 := by
-            rw [Finset.mul_sum]
-        _ ≤ |ε| * (ℓ j ^ 2 / 255) :=
-            mul_le_mul_of_nonneg_left (sum_K_inv_sq_le hj) (abs_nonneg ε)
-    refine hmain.trans ?_
-    have habs : (0 : ℝ) ≤ |ε| := abs_nonneg ε
-    nlinarith
-  · push Not at hI
-    rw [v_eq_zero D ε hI x, abs_zero]
-    positivity
-
-/-- At the accumulation point `t = 5/16` the quadratic bound `|v| ≲ (t - 5/16)²` gives
-`∂_t v(5/16) = 0`. -/
-theorem hasDerivAt_u_t_at_five_sixteenths (ε : ℝ) (x : ℝ) :
-    HasDerivAt (fun t => u D ε t x) (ut D ε (5 / 16) x) (5 / 16) := by
-  have hv0 : v D ε (5 / 16) x = 0 := v_eq_zero D ε five_sixteenths_notMem_I x
-  have hvt0 : vt D ε (5 / 16) x = 0 := vt_eq_zero D ε five_sixteenths_notMem_I x
-  have hvd : HasDerivAt (fun t => v D ε t x) 0 (5 / 16 : ℝ) := by
-    rw [hasDerivAt_iff_tendsto_slope]
-    have hb : ∀ s : ℝ, ‖slope (fun t => v D ε t x) (5 / 16) s‖
-        ≤ |ε| / 255 * |s - 5 / 16| := by
-      intro s
-      rcases eq_or_ne s (5 / 16 : ℝ) with rfl | hs
-      · simp [slope_same]
-      · have hne : s - (5 / 16 : ℝ) ≠ 0 := sub_ne_zero.mpr hs
-        rw [Real.norm_eq_abs]
-        simp only [slope_def_field, hv0, sub_zero]
-        rw [abs_div, div_le_iff₀ (abs_pos.mpr hne)]
-        calc |v D ε s x| ≤ |ε| / 255 * (s - 5 / 16) ^ 2 := abs_v_le_sq D ε s x
-          _ = |ε| / 255 * |s - 5 / 16| * |s - 5 / 16| := by
-              rw [← sq_abs (s - 5 / 16)]
-              ring
-    have htend : Filter.Tendsto (fun s : ℝ => |ε| / 255 * |s - 5 / 16|)
-        (nhdsWithin (5 / 16 : ℝ) {(5 / 16 : ℝ)}ᶜ) (nhds 0) := by
-      have hcont : Continuous (fun s : ℝ => |s - 5 / 16|) :=
-        (continuous_id.sub continuous_const).abs
-      have hlim : Filter.Tendsto (fun s : ℝ => |s - 5 / 16|) (nhds (5 / 16 : ℝ)) (nhds 0) := by
-        have h := hcont.tendsto (5 / 16 : ℝ)
-        simpa using h
-      have h0 := hlim.const_mul (|ε| / 255)
-      rw [mul_zero] at h0
-      exact h0.mono_left nhdsWithin_le_nhds
-    exact squeeze_zero_norm hb htend
-  have hd : HasDerivAt (fun t => u D ε t x) (D.ρ' (5 / 16 : ℝ) * φ x + 0) (5 / 16 : ℝ) := by
-    simp only [u]
-    exact HasDerivAt.fun_add ((D.ρ_hasDerivAt (5 / 16 : ℝ)).mul_const (φ x)) hvd
-  refine hd.congr_deriv ?_
-  rw [ut, hvt0]
-
-theorem hasDerivAt_u_t (ε : ℝ) (t x : ℝ) :
-    HasDerivAt (fun t => u D ε t x) (ut D ε t x) t := by
-  by_cases hI : ∃ j, t ∈ I j
-  · obtain ⟨j, hj⟩ := hI
-    exact hasDerivAt_u_t_of_mem_I D ε hj x
-  · push Not at hI
-    by_cases hIcc : t ∈ Set.Icc (1 / 4 : ℝ) (5 / 16)
-    · obtain ⟨hl, hr⟩ := hIcc
-      rcases eq_or_lt_of_le hr with hEq | hlt
-      · subst hEq
-        exact hasDerivAt_u_t_at_five_sixteenths D ε x
-      · have hw0 : (0 : ℝ) < 5 / 16 - t := by linarith
-        have hge1 : (1 : ℝ) ≤ 1 / (16 * (5 / 16 - t)) := by
-          rw [le_div_iff₀ (by linarith)]
-          linarith
-        obtain ⟨j, hj1, hfl, hfl2⟩ : ∃ j : ℕ, 1 ≤ j ∧ (j : ℝ) ≤ 1 / (16 * (5 / 16 - t)) ∧
-            1 / (16 * (5 / 16 - t)) < (j : ℝ) + 1 :=
-          ⟨⌊1 / (16 * (5 / 16 - t))⌋₊, Nat.le_floor (by exact_mod_cast hge1),
-            Nat.floor_le (div_nonneg zero_le_one (by linarith)), Nat.lt_floor_add_one _⟩
-        have hjR : (0 : ℝ) < (j : ℝ) := by
-          have hjn : 0 < j := hj1
-          exact_mod_cast hjn
-        have hA : τ j ≤ t := by
-          rw [le_div_iff₀ (by linarith)] at hfl
-          have h2 : 5 / 16 - t ≤ 1 / (16 * (j : ℝ)) := by
-            rw [le_div_iff₀ (by linarith)]
-            nlinarith
-          rw [τ]
-          linarith
-        have hB : t < τ (j + 1) := by
-          rw [div_lt_iff₀ (by linarith)] at hfl2
-          have h2 : 1 / (16 * ((j : ℝ) + 1)) < 5 / 16 - t := by
-            rw [div_lt_iff₀ (by positivity)]
-            nlinarith
-          rw [τ]
-          push_cast
-          linarith
-        rcases eq_or_lt_of_le hA with hEq2 | hlt2
-        · rw [← hEq2]
-          exact hasDerivAt_u_t_at_τ D ε hj1 x
-        · exact absurd (Set.mem_Ioo.mpr ⟨hlt2, hB⟩ : t ∈ I j) (hI j)
-    · exact hasDerivAt_u_t_of_notMem_Icc D ε hIcc x
-
-/-! ## Boundary and initial values -/
-
-theorem u_zero_left (ε t : ℝ) : u D ε t 0 = 0 := by
-  have hv : v D ε t 0 = 0 := by
-    rw [v]
-    exact finsum_eq_zero_of_forall_eq_zero fun j => by simp [vblock, p_zero]
-  simp [u, hv, φ_zero]
-
-theorem u_zero_right (ε t : ℝ) : u D ε t π = 0 := by
-  have hv : v D ε t π = 0 := by
-    rw [v]
-    exact finsum_eq_zero_of_forall_eq_zero fun j => by simp [vblock, p_pi]
-  simp [u, hv, φ_pi]
-
-theorem u_initial (ε x : ℝ) : u D ε 0 x = 0 := by
-  have hv : v D ε 0 x = 0 := v_eq_zero_of_ηj D ε (fun i => ηj_at_zero D i) x
-  simp [u, hv, ρ_zero]
+/-! ## Boundary values -/
 
 theorem ux_zero_left (ε t : ℝ) : ux D ε t 0 = 0 := by
   have hv : vx D ε t 0 = 0 := by

@@ -14,6 +14,9 @@ audited_list="scripts/audited-declarations.txt"
 # lines, and no symbolic links.
 python3 -I scripts/check-lean-sources.py "$project_root"
 
+# `docs/MODULE_MAP.md` must be the generated one, and `LionsC12.lean` must import every module.
+python3 -I scripts/module-map.py --check
+
 # `Challenge.lean` states Theorem 1.1 and Corollary 1.2 with mathlib notions and the definitions of the statement layer;
 # `LionsC12/Paper/Statement.lean` must repeat those definitions character for
 # character, and `Solution.lean` must state the theorem with the Challenge's text.

@@ -34,7 +34,11 @@ a paragraph **Lean form** after the node concerned.
 *Lean:* Mathlib has no Sobolev spaces.  `H10 U` (`LionsC12/Paper/Statement.lean`) is the closure
 in `WithLp 2 (L2 U × L2 U)` of the graphs `(φ, φ')` of `φ ∈ C¹_c(ℝ;ℂ)` with `tsupport φ ⊆ U`
 (Brezis' definition of `H¹₀`); `H10Ω d Ω` is the same with `(φ, ∇φ) ∈ L²(Ω;ℂ) × L²(Ω;ℂ^d)`.  The
-norm is the graph norm `(‖v‖²_H + ‖∂ₓv‖²_H)^{1/2}`.  `Hm1 U = H10 U →L⋆[ℂ] ℂ` is the anti-dual
+norm is the graph norm `(‖v‖²_H + ‖∂ₓv‖²_H)^{1/2}`, whereas the paper normalises
+`‖v‖_V = ‖∂ₓv‖_H` on `(0,π)`.  By Poincaré's inequality the two are equivalent,
+`‖∂ₓv‖² ≤ ‖v‖²_V ≤ (1 + π²)‖∂ₓv‖²` (`norm_val_le_pi_mul_norm_dx`, `norm_sq_H10_le`,
+`LionsC12/Interval/Dual.lean`), so no space, topology or statement up to constants changes; the graph
+norm is used because it also serves on `ℝ` and `ℝ^d`.  `Hm1 U = H10 U →L⋆[ℂ] ℂ` is the anti-dual
 with the operator norm, and `H ↪ V'` is `h ↦ ⟨h, ·⟩_H`.  The equivalence with the definitions
 through weak derivatives is formalised, for `U ⊆ ℝ` and `Ω ⊆ ℝ^d` open, in
 `LionsC12/Spaces/Sobolev.lean` and `LionsC12/Domains/Sobolev.lean`, and is not used by the main
@@ -133,25 +137,19 @@ uniform ellipticity is `λ‖ξ‖² ≤ ⟨𝔅ξ, ξ⟩`.  All norms on `ℝ^{
 `𝔟 Id_d − 𝔟' Id_d` the operator norm is `|𝔟 − 𝔟'|`.  *Effect:* different form.
 
 **B7. Corollary 1.2, the localisation** (proof of `cor:bounded-domains`).  *Paper:*
-`χ ∈ C_c^∞((−1,1)^{d−1})`, `x₀ + rK ⋐ Ω` with `K = [0,π] × \overline{Q'}`, and the case `d = 1`
-treated separately.  *Lean:* `χ` is a smooth bump of Mathlib on `ℝ^{d−1}` supported in the closed
-unit ball (`bumpE`); `x₀ = p` is the centre of a ball `B(p,ρ) ⊆ Ω`, `r = min(1, ρ/(2(π+1)))`, and
-the support set is `closedBall(p, r(π+1))`; `d = 1` is `d = n + 1` with `n = 0`, where `ℝ^0` is a
-point, `χ ≡ 1` and `Δ'χ = 0`.  `ε = min(1, δr/(2(1 + 2C_β)))`, with the ½-Hölder constant
-`B = 2εC_β/r` and `A = ε/480`.  *Effect:* choice.
+`χ ∈ C_c^∞(Q')` nonzero and real, `Q' = (−1,1)^{d−1}`, `x₀ + rK ⋐ Ω` with `K = [0,π] × \overline{Q'}`,
+and `W = ũ`, `G = f̃` for `d = 1`.  *Lean:* `χ` is the smooth bump `bumpE` of Mathlib, supported in
+the closed ball of radius `1/2`; `K` is `boxK`; `exists_scale` (`LionsC12/Domains/Main.lean`) gives
+`x₀` and `r`.  `d = 1` is `d = n + 1` with `n = 0`: `ℝ⁰` is a point, `χ ≡ 1` and `Δ'χ = 0`, so that
+`W = ũ` and `G = f̃`, on `EuclideanSpace ℝ (Fin 1)` in place of `ℝ`.
+`ε = min(1, δr/(2(1 + 2C_β)))`.  *Effect:* choice.
 
 **B8. Corollary 1.2, `U ∈ C¹([0,1];V_Ω')`** (proof of `cor:bounded-domains`).  *Paper:*
-`W ∈ C(ℝ;H¹(ℝ^d))`, `∂ₛW = G + div(𝔅_d∇W) ∈ C(ℝ;H⁻¹(ℝ^d))`, and the boundedness of the dilation
-and restriction maps.  *Lean:* `U'(t) := F(t) − 𝒜(t)U(t)` (`dU'`, `LionsC12/Domains/Equation.lean`),
-continuous into `V_Ω'` because `t ↦ 𝔟∇U(t)` is continuous in `L²(Ω;ℂ^d)`; it equals `∂ₜU(t) ∈ H_Ω`
-by the spatial weak formulation at fixed `t` (`dU'_eq`), and the derivative at the accumulation
-time `5r²/16` comes from the fundamental theorem of calculus (continuity, differentiability off a
-countable set, a continuous derivative; `hasDerivAt_ofH10_dU`).  *Effect:* different route.
-
-**B9. Corollary 1.2, failure of `α`-Hölder continuity** (proof of `cor:bounded-domains`).
-*Lean:* `𝔟` is evaluated at `p ∈ Ω`, where the rescaled first coordinate is `0`, and the essential
-supremum over the open set `Ω` dominates the value at `p` of the continuous `𝔟(t,·)`
-(`not_holder_dB`, `LionsC12/Domains/Main.lean`).  *Effect:* different route (as C3.2).
+`∂ₛW = G + div(𝔅_d∇W) ∈ C(ℝ;H⁻¹(ℝ^d))`, and dilation and restriction are bounded in `H⁻¹`.
+*Lean:* the dilation followed by the restriction is applied to `W`, `G` and the flux `𝔅_d∇W`, that is
+in `L²` and `H¹` only (`pullL`, `exists_pullV`), and the identity `∂ₜU = F + div(𝔟∇U) ∈ C(ℝ;V_Ω')` is
+used on `Ω` (`IsWeakSol.localise`, `IsWeakSol.hasDerivWithinAt`).  *Effect:* different form (the same
+identity, before or after the change of variables).
 
 ## Part C. Sections 2–7
 
@@ -174,10 +172,11 @@ supremum over the open set `Ω` dominates the value at `p` of the continuous `�
 (`abs_a_sub_le`, `LionsC12/Coefficient/Holder.lean`), with `C_β` depending only on the cutoff;
 the `L^∞` forms are `eLpNorm_a_sub_one_le`, `eLpNorm_a_sub_le`.  *Effect:* stronger.
 
-**C3.2. Proposition 3.3, the route** (`prop:holder-sharp`).  *Paper:* tests the increment against
-the Fourier coefficient `Λ_K`.  *Lean:* evaluates at `x = 0`, where `cos(K·0) = 1` for every mode
-(`not_holder`, `LionsC12/Coefficient/Sharpness.lean`), and passes to the essential supremum by
-continuity of `𝔞(t,·)` (`not_holder_Linfty`).  *Effect:* different route.
+**C3.2. Proposition 3.3, explicit constants** (`prop:holder-sharp`).  *Paper:* for `j` sufficiently
+large there is an increment `‖𝔞(t_j + h_j) − 𝔞(t_j)‖_{L^∞} ≥ (ε/2)K_{j,1}^{-1}`, found with the
+Fourier coefficient `Λ_K`.  *Lean:* the same argument for every `j ≥ 1` (`exists_increment_ge`), with
+the lower bound `2^{α−1}π^{−α}εK_{j,1}^{2α−1}` of the Hölder quotient (`exists_holder_quotient_ge`,
+`LionsC12/Coefficient/Sharpness.lean`).  *Effect:* stronger (explicit).
 
 **C3.3. Remark 3.1** (*Choice of the frequencies*).  Not formalised (Part D).
 
@@ -195,115 +194,133 @@ to the paper's `‖v‖_H + ‖A_{0,H}v‖_H` on `D₀`.  *Effect:* different fo
 ### Section 4
 
 **C4.1. Lemma 4.1** (`lem:solution-regularity`).  *Lean:* the clauses are those of Theorem 1.1
-(B2, A2, A4); `∫₀¹ ‖∂ₜu‖²_H = ∞` is `not_integrableOn_utNormSq` in the concrete form and
+(B2, A2, A4), with the paper's argument: `∑_j v_j` converges uniformly in `V` and `∑_j ∂ₜv_j`
+uniformly in `V'`, and the series is differentiated term by term.  "Uniform convergence" is the
+summability of the suprema of the blocks (`LionsC12/Interval/Series.lean`), and Mathlib's
+theorem on the derivative of a series takes the place of the citation of Amann–Escher.
+`∫₀¹ ‖∂ₜu‖²_H = ∞` is `not_integrableOn_utNormSq` for the explicit functions and
 `not_exists_L2_rep_uV'` in the paper's spaces.  *Effect:* as stated.
 
 ### Section 5
 
-**C5.1. Proposition 5.1** (`prop:forcing`).  *Lean:* `f` is jointly continuous on `ℝ²`
-(`LionsC12/Forcing/Continuity.lean`), and `C([0,1];H)` follows (`continuous_fH`); the equation
-holds for every `t ∈ ℝ` (B3).  *Effect:* stronger.
+**C5.1. Proposition 5.1** (`prop:forcing`).  *Lean:* `f ∈ C(ℝ;H)` by the uniform convergence of the
+two series `∑_j R_j` and `∑_j εL_{β_j}v_j` in `H`, as in the paper (`continuous_fH`,
+`LionsC12/Interval/Forcing.lean`); the equation holds for every `t ∈ ℝ` (B3).  *Effect:* stronger
+(`ℝ` in place of `[0,1]`).
 
 **C5.2. The remark on the growth of the maximal-regularity constant** (Remark 5.2).  *Paper:*
-`𝔞_N` has maximal `L²`-regularity, and its constant satisfies `C_N ≥ cε√log(N+1)`.  *Lean:*
-`maxRegConstant_growth` (`LionsC12/Interval/Truncation.lean`): the bounds on `𝔞_N` uniform in
-`N`, `u_N` a Lions solution with `∂ₜu_N, A_{N,H}u_N ∈ C([0,1];H)`,
-`‖f_N‖²_{L²(0,1;H)} ≤ π C_f²`, `‖∂ₜu_N‖²_{L²(0,1;H)} ≥ (πε²/1536)(log(N+2) − 1)`, and every
-maximal-regularity constant `C ≥ 0` of `𝔞_N` (`IsMaxRegConstant`) is at least
-`√((πε²/1536)(log(N+2) − 1)) / (√π C_f)`.  That `𝔞_N` *has* maximal regularity is
-`truncation_maximal_regularity` (`LionsC12/Interval/MaxReg.lean`): for every `g ∈ L²(0,1;H)` there is
-a Lions solution whose derivative and elliptic part lie in `L²(0,1;H)` with
-`‖w'‖ + ‖A_{N,H}w‖ ≤ C‖g‖`, and `IsMaxRegConstant (aN D N ε) C` holds for that finite `C`;
-`truncation_maxReg_growth` combines existence and the lower bound, and
-`truncation_optimalMaxRegConstant` shows that the best constant is attained.  The paper argues that
-the truncations are finite sums of smooth functions; Lean proves maximal regularity by Lions'
-theorem in the triple `D₀ ⊂ V ⊂ D₀'` with pivot `V` (`D₀ = D(A_{0,H})`, `LionsC12/Interval/MaxRegSpace.lean`),
-under a Gårding inequality by an exponential shift (`lions_existence_garding`,
-`LionsC12/Lions/Garding.lean`), using only that `𝔞_N(t,·)` is `C¹` with `|∂ₓ𝔞_N| ≤ ε Σ_{j≤N} j`
-uniformly in `t` (no time regularity), and transfers the regularity to every Lions solution by
-uniqueness.  The constant is explicit but far from optimal (it grows like `exp(c N⁴)`); the paper
-claims no upper bound.  "Maximal regularity" is for zero initial value.  *Effect:* as stated,
-with explicit constants; different route.
+"these functions are finite sums of smooth functions; hence the problem associated with `𝒜_N` has
+maximal `L²`-regularity", and the best constant satisfies `C_N ≥ cε√log(N+1)`.  The first claim is
+the classical theorem of Lions for symmetric `C¹` families, which the paper cites in its
+introduction and does not prove.  *Lean:* `maxRegConstant_growth`
+(`LionsC12/Interval/Truncation.lean`) has the bounds on `𝔞_N` uniform in `N`, `u_N` as a Lions
+solution with `∂ₜu_N, A_{N,H}u_N ∈ C([0,1];H)`, `‖f_N‖²_{L²(0,1;H)} ≤ πC_f²` and
+`‖∂ₜu_N‖²_{L²(0,1;H)} ≥ (πε²/3072)log(N+1)`.  `truncation_optimalMaxRegConstant`
+(`LionsC12/Interval/MaxReg.lean`) shows that the best constant `C_N` is finite and attained and that
+`C_N ≥ cε√log(N+1)`, with `c > 0` depending only on the cutoffs.  The cited theorem is proved for these
+problems (`truncation_maximal_regularity`): for every `g ∈ L²(0,1;H)` there is a Lions solution whose
+derivative and elliptic part lie in `L²(0,1;H)` with `‖w'‖ + ‖A_{N,H}w‖ ≤ C‖g‖`.  The proof is not that
+of the reference for `C¹` families: it applies Lions' existence theorem in the triple
+`D₀ ⊂ V ⊂ D₀'` with pivot `V`, `D₀ = D(A_{0,H})`, under a Gårding inequality
+(`lions_existence_garding`), and uses that `𝔞_N(t,·)` is `C¹` with
+`|∂ₓ𝔞_N| ≤ ε Σ_{j≤N} j` uniformly in `t`.  Its constant grows like `exp(cN⁴)`; the paper claims no
+upper bound.  *Effect:* as stated, with explicit constants; the paper gives no argument for the
+cited theorem, so there is no route to compare.
 
 ### Section 6
 
 **C6.1. Lemma 6.1** (`lem:zero-extension-flux`).  *Paper:* `q ∈ L¹(0,1;H¹(0,π))` with vanishing
 traces; the identity in `𝒟'((0,1) × ℝ)`.  *Lean:* `zero_extension_flux`
-(`LionsC12/Transfer/FluxExtension.lean`) for `q ∈ L¹(0,1;W^{1,1}(0,π))` ⊇ `L¹(0,1;H¹(0,π))`, read as
-`q, ∂ₓq` integrable on `(0,1) × (0,π)` and `q(t,·)` the primitive of `∂ₓq(t,·)` with `q(t,0) = 0`
-and `q(t,π) = 0` for almost every `t`; the identity holds for every `ψ` that is `C¹` in `x`, which
-contains the test functions of `𝒟'((0,1) × ℝ)`.  *Effect:* stronger.
+(`LionsC12/Transfer/FluxExtension.lean`) for complex-valued `q ∈ L¹(0,1;W^{1,1}(0,π))`
+⊇ `L¹(0,1;H¹(0,π))`, given by the representative that is absolutely continuous in `x`, with `∂ₓq`
+integrable on `(0,1) × (0,π)`; the identity holds for every `ψ` that is `C¹` in `x`, which contains the
+test functions.  `zero_extension_slice` is the statement at a fixed time.  *Effect:* stronger.
 
-**C6.2. Propositions 6.2 and 6.3** (`prop:line`, `prop:tensor`).  *Lean:* one theorem,
-`lions_counterexample_fullspace` (`LionsC12/Domains/Corollary.lean`), for every `d = n + 1 ≥ 1` on
-`Ω = ℝ^d` without rescaling: `𝔟(t,x) = 𝔞(t,x₁)`, `U(t) = ũ(t) ⊗ χ` and
-`F(t) = f̃(t) ⊗ χ − 𝔞 ũ(t) ⊗ Δ'χ` almost everywhere, satisfying every clause of Corollary 1.2 on
-`ℝ^d` (`DomainClauses`), including `F ∈ C([0,1];L²)`, `U ∈ C([0,1];H¹₀(ℝ^d)) ∩ C¹([0,1];H⁻¹(ℝ^d))`
-and uniqueness.  Proposition 6.2 is the case `n = 0`, on `EuclideanSpace ℝ (Fin 1)` rather than
-`ℝ`.  *Effect:* stronger (more clauses), different form (the line as `ℝ^1`).
+**C6.2. Proposition 6.2** (`prop:line`).  *Lean:* `line_counterexample`
+(`LionsC12/Transfer/Line.lean`), on `ℝ` in the spaces `H10 univ`, `L2 univ`, `Hm1 univ`, where
+`H¹(ℝ) = H¹₀(ℝ)` is the closure of `C¹_c(ℝ)`.  The paper argues with distributions on `(0,1) × ℝ`;
+since `u` is a solution for *every* `t`, Lean applies the fixed-time form of Lemma 6.1
+(`zero_extension_slice`) to `q(t) = 𝔞(t)∂ₓu(t)` for every `t` (`weak_line`).  `∂ₜũ ∉ L²` says that no
+function in `L²(0,1;L²(ℝ))` is the distributional derivative of `ũ`, even with values in `H⁻¹(ℝ)`.
+Uniqueness and `f̃ ∈ L²(0,1;L²(ℝ))` are part of the statement.  *Effect:* different form.
 
-**C6.3. Section 6, the route to the weak formulation.**  *Paper:* "tensoring defines bounded
-maps on the relevant Sobolev and Bochner spaces, and a straightforward calculation gives" the
-equation.  *Lean:* the weak form on the line of the zero-extended and rescaled solution with no
-boundary condition on the test function (`weak1D`, `LionsC12/Domains/OneDim.lean`), the weak form
-of `−div(b∇(P ⊗ Q)) = A ⊗ Q − bP ⊗ Δ'Q` by Fubini and integration by parts on lines
-(`tensorΩ_weak`, `LionsC12/Domains/Tensor.lean`), and density of test functions in `V_Ω`
-(`swf`, `LionsC12/Domains/Equation.lean`).  *Effect:* different route (the details the paper
-leaves to the reader).
+**C6.3. Proposition 6.3** (`prop:tensor`).  *Paper:* "tensoring with `χ` defines bounded maps on the
+relevant Sobolev and Bochner spaces, and a straightforward calculation gives" the equation.
+*Lean:* `fullspace_counterexample` (`LionsC12/Domains/FullSpace.lean`), with these details: the bounded
+maps are `tensL` on `L²` and `tensV` on `H¹`, the calculation is `tens_weak`
+(`LionsC12/Domains/Tensor.lean`), again at every fixed `t`, and the failure is proved with the
+operator `P_χ` of the paper (`projL`, `not_memLp_utT`).  `fullspace_counterexample_of` is the statement
+for an arbitrary nonzero real `χ ∈ C_c^∞(ℝ^{d−1})`.  The step from the divergence-form equation to a
+Lions solution, which is the same on `ℝ^d` and on `Ω`, is `IsWeakSol`
+(`LionsC12/Domains/WeakSolution.lean`).  *Effect:* as stated, with the details the paper leaves to
+the reader.
 
 ### Section 7
 
-**C7.1. Corollary 7.1, the route** (`sec:endpoint-exclusions`).  *Paper:* each of (i)–(iv) is
-excluded by contradiction: the hypothesis is sufficient for maximal `L²`-regularity by a theorem
+**C7.1. Corollary 7.1, the cited theorems** (`sec:endpoint-exclusions`).  *Paper:* each of (i)–(iv)
+is excluded by contradiction: the hypothesis is sufficient for maximal `L²`-regularity by a theorem
 of Dier, Haak–Ouhabaz, Achache–Ouhabaz or Auscher–Egert, and maximal regularity fails by
-Theorem 1.1.  *Lean:* `endpoint_hypotheses_fail` (`LionsC12/Endpoint/Main.lean`) proves the failure
-of every hypothesis directly from the construction; the cited theorems are not formalised
-(D2).  *Effect:* different route; the Lean statement does not depend on the literature.
+Theorem 1.1.  *Lean:* `endpoint_exclusions_of_cited_theorems` (`LionsC12/Endpoint/Exclusion.lean`)
+carries out this argument.  The four theorems are not proved; they are the explicit hypotheses
+`DierTheorem`, `HaakOuhabazTheorem`, `AchacheOuhabazTheorem`, `AuscherEgertTheorem`
+(`LionsC12/Endpoint/Literature.lean`), and no axiom is added.  Everything else in the paper's proof is
+proved: the reductions from the coefficient to the forms (with `G(t) = Var_X(𝔞;[0,t])` in (i)), the
+two side conditions of Achache–Ouhabaz (C7.7), and the failure of maximal regularity
+(`not_hasMaxReg`).  *Effect:* conditional on the four cited theorems, as in the paper; see C7.8 for the
+version without this condition.
 
-**C7.2. The operator norm** (§7, `‖𝒜(t) − 𝒜(s)‖_{L(V,V')} ≤ ‖𝔞(t) − 𝔞(s)‖_X`).  *Lean:* the
-operator norm is `formOpDist`, the supremum of `|𝔞(t)[v,w] − 𝔞(s)[v,w]| / (‖v‖_V ‖w‖_V)` over
-`v, w ≠ 0` with the graph norm of `V` (no operator `V → V'` is constructed), and it is proved
-*equal* to `‖𝔞(t) − 𝔞(s)‖_{L^∞(0,π)}` (`formOpDist_eq_eLpNorm`, `formOpDist_a`,
-`LionsC12/Endpoint/OpNorm.lean`).  `X = L^∞(0,π)` is `Lp ℝ ∞ (volume.restrict (Ioo 0 π))` and the
-coefficient path is `aX`.  *Effect:* stronger.
+**C7.2. The operator norm** (§7, `‖𝒜(t) − 𝒜(s)‖_{L(V,V')} ≤ ‖𝔞(t) − 𝔞(s)‖_X`).  *Lean:* for the operators
+`AOp D ε t : V → V'` the inequality is `norm_AOp_sub_le`, with the graph norm of `V` on both sides of
+the pairing (A1).  In addition the norm, written as the supremum `formOpDist`, is proved *equal* to
+`‖𝔞(t) − 𝔞(s)‖_{L^∞(0,π)}` (`formOpDist_eq_eLpNorm`, `formOpDist_a`, `LionsC12/Endpoint/OpNorm.lean`).
+`X = L^∞(0,π)` is `Lp ℝ ∞ (volume.restrict (Ioo 0 π))` and the coefficient path is `aX`.
+*Effect:* stronger.  A hypothesis with `‖∂ₓv‖_H` in place of the graph norm, as in the paper, is
+the stronger hypothesis, so its failure is contained in the Lean statement.
 
-**C7.3. (i) bounded variation.**  *Lean:* `eVariationOn (aX D ε) (Icc 0 1) = ⊤`, and no function
-`g`, monotone on `[0,1]`, satisfies Dier's estimate for `0 ≤ s ≤ t ≤ 1` (`LionsC12/Endpoint/BV.lean`).
+**C7.3. (i) bounded variation.**  *Lean:* `¬ HasFormBV (AOp D ε)`, no `g` monotone on `[0,1]`
+satisfies Dier's estimate for `0 ≤ s ≤ t ≤ 1`, and `¬ BoundedVariationOn (aX D ε) (Icc 0 1)`.
 *Effect:* as stated.
 
-**C7.4. (ii) Dini modulus.**  *Lean:* `ω : ℝ → ℝ` monotone and non-negative on `[0,1]` with the
-estimate for `s, t ∈ [0,1]`; "`∫₀¹ ω(r) r^{−3/2} dr < ∞`" is finiteness of the lower Lebesgue
-integral of `ofReal (ω r / r^{3/2})` on `(0,1)`.  `dini_form_lintegral_eq_top` and
-`dini_coeff_lintegral_eq_top` (`LionsC12/Endpoint/Dini.lean`) prove that this integral is `∞` for
-every admissible `ω`.  *Effect:* stronger (Bochner integrability implies finiteness of the lower
-integral).
+**C7.4. (ii) Dini modulus.**  *Lean:* `IsDiniModulus`: `ω : ℝ → ℝ` monotone and non-negative on `[0,1]`,
+and "`∫₀¹ ω(r) r^{−3/2} dr < ∞`" is finiteness of the lower Lebesgue integral of `ofReal (ω r / r^{3/2})`
+on `(0,1)`; `HasDiniModulus` adds the estimate for `s, t ∈ [0,1]`.  *Effect:* as stated.
 
 **C7.5. (iii) piecewise `H^{1/2}`.**  *Lean:* a partition is `u : Fin (N+1) → ℝ`, strictly
-monotone, `u 0 = 0`, `u N = 1`; some piece `(u k, u (k+1))` has infinite Gagliardo seminorm
-`∫⁻∫⁻ ‖𝔞(t) − 𝔞(s)‖²_X / (t − s)²`, and the same for `formOpDist` (`LionsC12/Endpoint/Gagliardo.lean`).
-Only the seminorm part of the `H^{1/2}` norm is used, which suffices for a failure.
-*Effect:* as stated.
+monotone, `u 0 = 0`, `u N = 1` (`IsPartition`); `H^{1/2}` on a piece is membership in `L²` and
+finiteness of the Gagliardo seminorm `∫⁻∫⁻ ‖g(t) − g(s)‖² / (t − s)²` (`IsHhalf`), for
+`g = 𝒜 : [0,1] → L(V,V')` and `g = 𝔞 : [0,1] → X`.  *Effect:* as stated.
 
-**C7.6. (iv) the Auscher–Egert condition.**  *Lean:* intervals are `(p,q)` with
-`0 ≤ p < q ≤ 1`; `M ∈ [0,∞)` is an element of `ℝ≥0∞` below `⊤`; integrals are lower Lebesgue
-integrals.  `not_exists_auscherEgert_bound` has the supremum inside the almost-everywhere
-quantifier, as in the paper; `not_exists_auscherEgert_bound'` excludes even the weaker hypothesis
-in which the null set may depend on the interval.  *Effect:* stronger.
+**C7.6. (iv) the Auscher–Egert condition.**  *Lean:* `AuscherEgertCondition`: intervals are `(p,q)`
+with `0 ≤ p < q ≤ 1`; `M` is an element of `ℝ≥0∞` below `⊤`; integrals are lower Lebesgue integrals;
+the supremum is inside the almost-everywhere quantifier, as in the paper.
+`not_exists_auscherEgert_bound'` excludes even the weaker hypothesis in which the null set may depend
+on the interval.  *Effect:* stronger.
 
-**C7.7. The side conditions of Achache–Ouhabaz** (proof of Corollary 7.1).  *Lean:* local
-smallness for every interval `(p,q)` with the constant `4 C_β² ε²` (`iSup_lintegral_formOpDist_sq_div_le`,
-`exists_partition_local_smallness`, `LionsC12/Endpoint/Smallness.lean`); the uniform form
-equivalence is `(479/480)‖∂ₓv‖² ≤ Re 𝔞(t)[v,v] ≤ (481/480)‖∂ₓv‖²` with `‖∂ₓv‖_H` in place of
-`‖v‖_V` (Poincaré's inequality on `V` is not formalised).  The positive self-adjoint realisation
-`A_H(t)`, its square root and the Kato property are not formalised (D2).  *Effect:* weaker
-(the form part of the side conditions only).
+**C7.7. The cited theorems in Lean, and the side conditions of Achache–Ouhabaz** (proof of
+Corollary 7.1).  *Lean:* the four theorems are stated in the special case that is needed: time
+interval `[0,1]`, exponent `2`, zero initial value, separable complex Hilbert spaces, symmetric
+coercive forms with measurable `t ↦ 𝔞(t)[v,w]`, and, for Auscher–Egert, real scalar coefficients on
+an open subset of `ℝ` with Dirichlet conditions.  As a hypothesis, a special case is weaker than the
+published theorem.  Local smallness (`isLocallySmall_AOp`) has the constant `4C_β²ε²`
+(`iSup_lintegral_formOpDist_sq_div_le`).  The uniform Kato property (`uniformKato_AOp`) is proved for the
+square root itself: `A_H(t)` is a positive self-adjoint operator (`isSelfAdjoint_AH`), and its
+positive self-adjoint square root `S` has `D(S) = V` and `‖S v‖² = 𝔞(t)[v,v]`
+(`IsSymmCoercive.exists_isPosSqrt_realisation`, `LionsC12/Lions/Kato.lean`).  Where the paper
+invokes the spectral theorem for `A_H(t)`, Lean uses the continuous functional calculus of the bounded
+operator `A_H(t)^{-1}`, since Mathlib has no spectral theorem for unbounded operators.  That `S` is
+the *only* positive square root is not proved; the theorems do not need it.
+Achache and Ouhabaz state piecewise `H^{1/2}` regularity and (2.1) as two conditions, each with its own
+partition, and so does Lean; the paper's common refinement of the two partitions is therefore not
+needed.  *Effect:* different form.
 
-**C7.8. Proof routes in Section 7.**  The lower bounds at the scale of one mode are taken at the
-point `x = 0` (as in C3.2); the Gagliardo energy of one oscillation is bounded below on
-rectangles where the phase lies in `[π/4, 3π/4]` and `[5π/4, 7π/4]`, with the constant
-`1/(36π)` under the condition `A L ≥ 8π` (`LionsC12/Endpoint/Rectangles.lean`); the variation is
-bounded below by `3K` quarter-period steps of the first mode on each `J_j`; the Dini integral by
-the pieces `(h_{j+1}, h_j]` and the harmonic series.  *Effect:* different route.
+**C7.8. Corollary 7.1 without the cited theorems** (addition).  `endpoint_exclusions`
+(`LionsC12/Endpoint/Main.lean`) has the same conclusion as `endpoint_exclusions_of_cited_theorems`,
+word for word, and no hypothesis.  It is proved from the construction (`BV`, `Dini`, `Gagliardo` in
+`LionsC12/Endpoint/`): by the lower bound of Proposition 3.3 for the increments, the variation on each
+`J_j` is at least `ε`, the Dini integral dominates a harmonic series, and the Gagliardo energy of block
+`j` is at least `cε²/(j+1)`; in (iv), `|I|⁻¹∫∫_{I×I}` over `I = J_j`, integrated in `x`, grows like
+`M_j = j`.  `endpoint_hypotheses_fail` writes out all definitions.  *Effect:* stronger; the
+paper's argument is C7.1.
 
 ## Part D. Not formalised
 
@@ -311,25 +328,28 @@ the pieces `(h_{j+1}, h_j]` and the harmonic series.  *Effect:* different route.
 by a dyadic family; no claim of the paper depends on it.
 
 **D2. The sufficiency theorems cited in Section 7**: Dier [Theorem 4.1], Haak–Ouhabaz
-[Theorem 1.2], Achache–Ouhabaz [Theorem 2.2] and Auscher–Egert [Theorem 2, condition (8)], and
-the operator-theoretic part of the side conditions of Achache–Ouhabaz (the self-adjoint
-realisations and the Kato square-root property).  Corollary 7.1 does not need them in the Lean
-route (C7.1).
+[Theorem 1.2], Achache–Ouhabaz [Theorem 2.2] and Auscher–Egert [Theorem 2, condition (8)] are stated
+and not proved.  They enter `endpoint_exclusions_of_cited_theorems` as hypotheses and nothing else
+(C7.1, C7.8).
 
 ## Part E. Material not in the paper
 
 **E1. Lions' theorem on real Gelfand triples** (`LionsC12/Lions/`): Lions' projection theorem,
 existence (`lions_existence`), the Lions–Magenes energy identity (`lions_magenes`), uniqueness
-(`lions_uniqueness`), and the continuous representative (`variational_continuous`).  The paper
-cites Lions' theorem.
+(`lions_uniqueness`), and the representative in `C([0,T);H)` (`variational_continuous`; continuity up
+to `T` is not proved, and is not used).  The paper cites Lions' theorem.
 
-**E2. Corollary 1.2 on every open set** (`lions_counterexample_open`), and
-Propositions 6.2/6.3 with all clauses of Corollary 1.2 (`lions_counterexample_fullspace`); see B5,
-C6.2.
+**E2. Corollary 1.2 on every non-empty open set** (`lions_counterexample_open`); see B5.
 
 **E3. The explicit layer** (`LionsC12/Construction/`, `Modes/`, `Coefficient/`, `Solution/`,
-`Forcing/`, `Transfer/`).  Every object of Sections 2–6 is first built as an explicit real function
-of `(t,x)` with classical derivatives (`HasDerivAt`), and the estimates of the paper are proved for
-these functions: pointwise bounds, interval integrals over `0..π`, `finsum`s over the blocks.  The
-statements in the paper's spaces (`LionsC12/Interval/`, `LionsC12/Domains/`, `LionsC12/Endpoint/`)
-are built on this layer by turning the functions into elements of `L²`, `H¹₀` and `H⁻¹`.
+`Forcing/`).  The objects of Sections 2–5 are first given as explicit real functions of `(t,x)` with
+classical derivatives (`HasDerivAt`); the pointwise estimates, the algebraic identities and the
+integrals over `(0,π)` of the paper are proved for these functions, with `finsum`s over the
+blocks.  The statements in the paper's spaces (`LionsC12/Interval/`, `Transfer/`, `Domains/`,
+`Endpoint/`) turn the functions into elements of `L²`, `H¹₀` and `H⁻¹`.
+
+**E4. Section 7 without the literature**: Corollary 7.1 is also proved unconditionally (C7.8), and the
+operator norm of a form increment is computed exactly (C7.2).
+
+**E5. Material on symmetric forms** (`LionsC12/Lions/Kato.lean`): the self-adjoint realisation of a
+bounded symmetric coercive form and its square root (C7.7), which the paper uses as known.

@@ -13,9 +13,14 @@ public import Mathlib.Analysis.Calculus.BumpFunction.Normed
 /-!
 # Weak derivatives in `V'`, the absolutely continuous representative, integration by parts
 
-This file is part of the abstract (Gelfand-triple) half of the formalisation of Lions' theorem.
--/
+Let `V ↪ H ↪ V'` be a real Gelfand triple.
 
+* `HasWeakDerivV'` — `g ∈ L¹(0,T;V')` is the weak derivative of `u : (0,T) → V ↪ V'`;
+* `exists_ae_eq_const_add_integral` — then `u(t) = c + ∫₀ᵗ g` in `V'` for almost every `t`;
+* `integral_inner_deriv_eq` — integration by parts against `φ ∈ C¹(ℝ;V)`;
+* `hasWeakDerivV'_of_variational`, `const_eq_flat_of_variational` — a variational solution of
+  `u' + 𝒜(t)u = f`, `u(0) = u₀`, has the weak derivative `f - 𝒜(·)u ∈ L²(0,T;V')`, and `c = u₀`.
+-/
 
 @[expose] public section
 
@@ -343,6 +348,7 @@ theorem integrable_primitive {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ
   · filter_upwards [hmem] with t ht
     exact hCbound t ⟨ht.1.le, ht.2⟩
 
+/-- If `g` is the weak derivative of `u`, then `u(t) = c + ∫₀ᵗ g` in `V'` for almost every `t`. -/
 theorem exists_ae_eq_const_add_integral (G : GelfandTriple V H) {T : ℝ} (hT : 0 < T) {u : ℝ → V}
     {g : ℝ → StrongDual ℝ V} (hu : MeasureTheory.Integrable u (μT T))
     (hg : MeasureTheory.Integrable g (μT T)) (h : HasWeakDerivV' G T u g) :
@@ -414,6 +420,8 @@ theorem exists_ae_eq_const_add_integral (G : GelfandTriple V H) {T : ℝ} (hT : 
   filter_upwards [hc] with t ht
   exact sub_eq_iff_eq_add.mp ht
 
+/-- Integration by parts: `∫₀ᵀ ⟨u, φ'⟩_H = ⟨u(T), φ(T)⟩ - ⟨u(0), φ(0)⟩ - ∫₀ᵀ ⟨g, φ⟩` for
+`φ ∈ C¹(ℝ;V)`, where `u(t) = c + ∫₀ᵗ g` in `V'`. -/
 theorem integral_inner_deriv_eq (G : GelfandTriple V H) {T : ℝ} (hT : 0 < T) {u : ℝ → V}
     {g : ℝ → StrongDual ℝ V} (hg : MeasureTheory.Integrable g (μT T)) {c : StrongDual ℝ V}
     (hc : ∀ᵐ t ∂(μT T), G.flat (G.j (u t)) = c + ∫ τ in (0 : ℝ)..t, g τ) {φ : ℝ → V}
@@ -467,6 +475,7 @@ theorem memLp_form_apply_left {T : ℝ} {A : ℝ → V →L[ℝ] V →L[ℝ] ℝ
   filter_upwards with t
   exact (A t).le_opNorm (u t) |>.trans (mul_le_mul_of_nonneg_right (hA.bound t) (norm_nonneg _))
 
+/-- The initial value of a variational solution: `u(t) = u₀ + ∫₀ᵗ (f - 𝒜(τ)u(τ)) dτ` in `V'`. -/
 theorem const_eq_flat_of_variational (G : GelfandTriple V H) {T : ℝ} (hT : 0 < T)
     {A : ℝ → V →L[ℝ] V →L[ℝ] ℝ} {M α : ℝ} (hA : IsFormFamily T A M α)
     {f : ℝ → StrongDual ℝ V} (hf : MeasureTheory.MemLp f 2 (μT T)) {u₀ : H} {u : ℝ → V}
@@ -524,6 +533,7 @@ theorem const_eq_flat_of_variational (G : GelfandTriple V H) {T : ℝ} (hT : 0 <
   rw [GelfandTriple.flat_apply]
   linarith [hvar', hibp]
 
+/-- A variational solution has the weak derivative `f - 𝒜(·)u ∈ L²(0,T;V')`. -/
 theorem hasWeakDerivV'_of_variational (G : GelfandTriple V H) {T : ℝ} (hT : 0 < T)
     {A : ℝ → V →L[ℝ] V →L[ℝ] ℝ} {M α : ℝ} (hA : IsFormFamily T A M α)
     {f : ℝ → StrongDual ℝ V} (hf : MeasureTheory.MemLp f 2 (μT T)) {u₀ : H} {u : ℝ → V}

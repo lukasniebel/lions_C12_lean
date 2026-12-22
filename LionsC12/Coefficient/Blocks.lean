@@ -136,13 +136,6 @@ theorem I_subset {j : ℕ} (hj : 1 ≤ j) : I j ⊆ Set.Icc (1 / 4 : ℝ) (5 / 1
   have h2 := τ_lt (j := j + 1) (by omega)
   exact ⟨by linarith, by linarith⟩
 
-/-- The accumulation time `5/16` lies in no block. -/
-theorem five_sixteenths_notMem_I (j : ℕ) : (5 / 16 : ℝ) ∉ I j := by
-  intro h
-  have h1 : (5 / 16 : ℝ) < τ (j + 1) := h.2
-  have h2 : τ (j + 1) < 5 / 16 := τ_lt (by omega)
-  linarith
-
 private theorem I_disjoint_of_lt {i j : ℕ} (hi : 1 ≤ i) (hij : i < j) :
     Disjoint (I i) (I j) := by
   rw [Set.disjoint_left]
@@ -219,6 +212,17 @@ theorem K_le_of_lt {j m m' : ℕ} (h : m < m') : 16 * K j m ≤ K j m' := by
     _ ≤ 16 ^ (m' + 1) * j * (j + 1) :=
         Nat.mul_le_mul (Nat.mul_le_mul hp le_rfl) le_rfl
 
+/-- The frequencies `K_{j,m}` of one block are distinct. -/
+theorem K_injOn {j : ℕ} (hj : 1 ≤ j) {m m' : ℕ} (h : K j m = K j m') : m = m' := by
+  rcases lt_trichotomy m m' with hlt | heq | hgt
+  · have := K_le_of_lt (j := j) hlt
+    have := K_pos (j := j) (m := m) hj
+    omega
+  · exact heq
+  · have := K_le_of_lt (j := j) hgt
+    have := K_pos (j := j) (m := m') hj
+    omega
+
 theorem K_inv_eq {j m : ℕ} (hj : 1 ≤ j) : ((K j m : ℝ))⁻¹ = ℓ j / 16 ^ m := by
   have hj0 : (j:ℝ) ≠ 0 := by
     have : 0 < j := by omega
@@ -267,12 +271,6 @@ theorem six_le_K_sq_mul_ℓ {j m : ℕ} (hj : 1 ≤ j) (hm : 1 ≤ m) :
     _ = (K j m : ℝ) ^ 2 * ℓ j := by ring
 
 /-! ## `S j` -/
-
-theorem S_nonneg (j : ℕ) : 0 ≤ S j := by
-  unfold S
-  apply Finset.sum_nonneg
-  intro m _
-  positivity
 
 theorem S_le {j : ℕ} (hj : 1 ≤ j) : S j ≤ ℓ j / 15 := by
   unfold S

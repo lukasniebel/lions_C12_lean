@@ -16,10 +16,10 @@ bounded-variation hypothesis of Dier [Theorem 4.1].
 The paper derives both from the main theorem and Dier's sufficiency theorem.  Here they are
 proved directly.  On the middle third `J_j` of block `j`, take the quarter-period points
 `u_n = τ_j + n π/(2K²)` of the first mode `K = K_{j,1}`: the first mode changes by
-`K⁻¹ |sin((n+1)π/2) − sin(nπ/2)| = K⁻¹` between consecutive points, while the other modes of
-the block change by at most `(2/15)K⁻¹` (lacunarity), at `x = 0`.  Since `J_j` contains
-`3K` consecutive steps, the variation on `J_j` is `≥ 3K · (13/15) ε K⁻¹ ≥ ε`, and there are
-infinitely many blocks.
+`K⁻¹ |sin((n+1)π/2) − sin(nπ/2)| = K⁻¹` between consecutive points, so that the `L^∞(0,π)`
+increment is `≥ ε/(2K)` by the Fourier-coefficient bound of Proposition 3.3
+(`ofReal_mode_le_edist`).  Since `J_j` contains `3K` consecutive steps, the variation on `J_j` is
+`≥ 3K · ε/(2K) ≥ ε`, and there are infinitely many blocks.
 -/
 
 @[expose] public section
@@ -124,28 +124,25 @@ theorem ofReal_le_eVariationOn_J {ε : ℝ} (hε : 0 ≤ ε) {j : ℕ} (hj : 1 �
     simp only [θ, hu]
     field_simp
     ring
-  -- each step is at least `13 ε / (15 K)`
+  -- each step is at least `ε / (2K)`
   have hstep : ∀ i < N,
-      ENNReal.ofReal (13 / 15 * ε / κ) ≤ edist (aX D ε (u (i + 1))) (aX D ε (u i)) := by
+      ENNReal.ofReal (ε / 2 * κ⁻¹) ≤ edist (aX D ε (u (i + 1))) (aX D ε (u i)) := by
     intro i hi
-    rw [edist_aX]
-    refine le_trans ?_ (ofReal_abs_a_sub_le D ε _ _ (x₀ := 0) ⟨le_rfl, hπ.le⟩)
-    refine ENNReal.ofReal_le_ofReal (le_trans ?_ (abs_a_sub_zero_ge D hε hj (huJ _) (huJ _)))
     have hmin1 : min (i + 1) N = i + 1 := min_eq_left (by omega)
     have hmin0 : min i N = i := min_eq_left (by omega)
     have h1 := abs_sin_quarter_succ_sub (n₀ + i)
-    rw [hθ, hθ, hmin1, hmin0, show n₀ + (i + 1) = n₀ + i + 1 by ring, h1, ← hκ]
-    have : 13 / 15 * ε / κ = ε * (κ⁻¹ * 1) - ε * (2 * (κ⁻¹ / 15)) := by field_simp; ring
-    rw [this]
-  calc ENNReal.ofReal ε ≤ ENNReal.ofReal (∑ _i ∈ Finset.range N, 13 / 15 * ε / κ) := by
+    have h2 := ofReal_mode_le_edist D hε hj (huJ (i + 1)) (huJ i)
+      (Finset.mem_Icc.mpr ⟨le_rfl, hj⟩)
+    rwa [hθ, hθ, hmin1, hmin0, show n₀ + (i + 1) = n₀ + i + 1 by ring, h1, ← hκ, mul_one] at h2
+  calc ENNReal.ofReal ε ≤ ENNReal.ofReal (∑ _i ∈ Finset.range N, ε / 2 * κ⁻¹) := by
         refine ENNReal.ofReal_le_ofReal ?_
         rw [Finset.sum_const, Finset.card_range, nsmul_eq_mul]
         have hNκ : (N : ℝ) = 3 * κ := by simp [hN, hκ]
         rw [hNκ]
-        have : 3 * κ * (13 / 15 * ε / κ) = 13 / 5 * ε := by field_simp; ring
+        have : 3 * κ * (ε / 2 * κ⁻¹) = 3 / 2 * ε := by field_simp
         rw [this]
         linarith
-    _ = ∑ _i ∈ Finset.range N, ENNReal.ofReal (13 / 15 * ε / κ) :=
+    _ = ∑ _i ∈ Finset.range N, ENNReal.ofReal (ε / 2 * κ⁻¹) :=
         ENNReal.ofReal_sum_of_nonneg fun _ _ => by positivity
     _ ≤ ∑ i ∈ Finset.range N, edist (aX D ε (u (i + 1))) (aX D ε (u i)) :=
         Finset.sum_le_sum fun i hi => hstep i (Finset.mem_range.1 hi)

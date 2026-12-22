@@ -13,9 +13,9 @@ and `∫₀¹ ω(r) r^{−3/2} dr < ∞` (the hypothesis of Haak–Ouhabaz [Theo
 such modulus controls `‖𝔞(t) − 𝔞(s)‖_{L^∞(0,π)}`.
 
 The paper derives this from the main theorem and the cited sufficiency theorem.  Here it is
-proved directly: by Proposition 3.3 (`exists_pair_lower_bound`) the increment over the
-sharpness step `h_j = π/(2K_{j,1}²)` is at least `(13/15) ε / K_{j,1}`, so
-`ω(h_j) ≥ (13/15) ε K_{j,1}⁻¹ ≍ ε h_j^{1/2}`.  Monotonicity of `ω` then gives on
+proved directly: by Proposition 3.3 (`exists_increment_ge`) the increment over the
+sharpness step `h_j = π/(2K_{j,1}²)` is at least `ε/(2K_{j,1})`, so
+`ω(h_j) ≥ (ε/2) K_{j,1}⁻¹ ≍ ε h_j^{1/2}`.  Monotonicity of `ω` then gives on
 `(h_{j+1}, h_j]` the lower bound `ω(r) r^{−3/2} ≥ ω(h_{j+1}) h_j^{−3/2}`, and these pieces
 contribute `≥ c ε / (j + 2)`, a divergent series.
 
@@ -184,33 +184,25 @@ theorem lintegral_dini_eq_top_of_sharp {ω : ℝ → ℝ} (hω : MonotoneOn ω (
         (lintegral_biUnion_finset hdisj (fun _ _ => measurableSet_Ioc) _).symm
     _ ≤ ∫⁻ r in Ioo 0 1, F r := lintegral_mono_set hsub
 
-/-- The sharpness lower bound `ω(h_j) ≥ (13/15) ε / K_{j,1}` for any `ω` dominating the
-`L^∞(0,π)` increments of the coefficient on `[0,1]` (Proposition 3.3). -/
+/-- The sharpness lower bound `ω(h_j) ≥ ε/(2K_{j,1})` for any `ω` dominating the `L^∞(0,π)`
+increments of the coefficient on `[0,1]` (Proposition 3.3). -/
 theorem sharp_of_eLpNorm_le {ε : ℝ} (hε : 0 < ε) {ω : ℝ → ℝ}
     (hb : ∀ s ∈ Icc (0 : ℝ) 1, ∀ t ∈ Icc (0 : ℝ) 1,
       eLpNorm (fun x => a D ε t x - a D ε s x) ∞ (volume.restrict (Ioo 0 π)) ≤
         ENNReal.ofReal (ω |t - s|)) :
-    ∀ j : ℕ, 1 ≤ j → 13 * ε / 15 / (K j 1 : ℝ) ≤ ω (hStep j) := by
+    ∀ j : ℕ, 1 ≤ j → ε / 2 / (K j 1 : ℝ) ≤ ω (hStep j) := by
   intro j hj
-  obtain ⟨t, h, hh, ht, hth, hheq, hlb⟩ := exists_pair_lower_bound D hj
+  obtain ⟨t, h, hh, hheq, ht, hth, hlb⟩ := exists_increment_ge D hε.le hj
   have hK0 : (0 : ℝ) < (K j 1 : ℝ) := by exact_mod_cast K_pos hj
-  have hpos : 0 < 13 * ε / 15 / (K j 1 : ℝ) := by positivity
-  have hdiff : |a D ε (t + h) 0 - a D ε t 0| = ε * |β D (t + h) 0 - β D t 0| := by
-    have e : a D ε (t + h) 0 - a D ε t 0 = ε * (β D (t + h) 0 - β D t 0) := by unfold a; ring
-    rw [e, abs_mul, abs_of_pos hε]
-  have h1 : 13 * ε / 15 / (K j 1 : ℝ) ≤ |a D ε (t + h) 0 - a D ε t 0| := by
-    rw [hdiff]
-    have : 13 * ε / 15 / (K j 1 : ℝ) = ε * (13 / (15 * (K j 1 : ℝ))) := by field_simp
-    rw [this]
-    exact mul_le_mul_of_nonneg_left hlb hε.le
-  have h2 := (ofReal_abs_a_sub_le D ε (t + h) t (x₀ := 0) ⟨le_rfl, pi_pos.le⟩).trans
+  have hpos : 0 < ε / (2 * (K j 1 : ℝ)) := by positivity
+  have h2 := ENNReal.toReal_mono ENNReal.ofReal_ne_top
     (hb t (J_subset_Icc hj ht) (t + h) (J_subset_Icc hj hth))
-  rw [show t + h - t = h by ring, abs_of_pos hh] at h2
-  have h3 := (ENNReal.ofReal_le_ofReal h1).trans h2
-  rw [hheq, ← hStep] at h3
-  rcases ENNReal.ofReal_le_ofReal_iff'.1 h3 with h4 | h4
-  · exact h4
-  · exact absurd h4 (not_le.2 hpos)
+  rw [add_sub_cancel_left, abs_of_pos hh, hheq, ← hStep, ENNReal.toReal_ofReal'] at h2
+  rw [div_div]
+  rw [hheq, ← hStep] at hlb
+  rcases le_max_iff.1 (hlb.trans h2) with h3 | h3
+  · exact h3
+  · exact absurd h3 (not_le.2 hpos)
 
 /-- **(ii), coefficient form, with the integral `= ⊤`:** if a nondecreasing `ω` on `[0,1]`
 dominates `‖𝔞(t) − 𝔞(s)‖_{L^∞(0,π)} ≤ ω(|t − s|)` on `[0,1]`, then
@@ -219,7 +211,7 @@ theorem dini_coeff_lintegral_eq_top {ε : ℝ} (hε : 0 < ε) {ω : ℝ → ℝ}
     (hω : MonotoneOn ω (Icc 0 1))
     (hb : ∀ s ∈ Icc (0 : ℝ) 1, ∀ t ∈ Icc (0 : ℝ) 1, ‖aX D ε t - aX D ε s‖ ≤ ω |t - s|) :
     ∫⁻ r in Ioo 0 1, ENNReal.ofReal (ω r / r ^ ((3 : ℝ) / 2)) = ⊤ := by
-  refine lintegral_dini_eq_top_of_sharp hω (by positivity : (0 : ℝ) < 13 * ε / 15)
+  refine lintegral_dini_eq_top_of_sharp hω (by positivity : (0 : ℝ) < ε / 2)
     (sharp_of_eLpNorm_le D hε fun s hs t ht => ?_)
   rw [← ENNReal.ofReal_toReal (eLpNorm_a_sub_ne_top D ε t s), ← norm_aX_sub]
   exact ENNReal.ofReal_le_ofReal (hb s hs t ht)
@@ -233,7 +225,7 @@ theorem dini_form_lintegral_eq_top {ε : ℝ} (hε : 0 < ε) {ω : ℝ → ℝ}
       ‖form (Ioo 0 π) (a D ε) t v w -
           form (Ioo 0 π) (a D ε) s v w‖ ≤ ω |t - s| * ‖v‖ * ‖w‖) :
     ∫⁻ r in Ioo 0 1, ENNReal.ofReal (ω r / r ^ ((3 : ℝ) / 2)) = ⊤ := by
-  refine lintegral_dini_eq_top_of_sharp hω (by positivity : (0 : ℝ) < 13 * ε / 15)
+  refine lintegral_dini_eq_top_of_sharp hω (by positivity : (0 : ℝ) < ε / 2)
     (sharp_of_eLpNorm_le D hε fun s hs t ht => ?_)
   rw [← formOpDist_a]
   exact formOpDist_le_ofReal (hb s hs t ht)
