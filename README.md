@@ -259,6 +259,7 @@ supervised the work.  The correspondence between the formal statements and the p
 
 The main theorems were reviewed by independent Codex and Claude agents and by Lukas Niebel.
 Independent Codex and Claude agents verified that the proof routes match those of the paper.
+The agents used the models GPT-6.3 Astra (Codex) and Claude Opus 5.6 (Claude Code).
 
 ## Author and citation
 

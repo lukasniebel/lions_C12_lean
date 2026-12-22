@@ -142,6 +142,19 @@ automation:
         supplied the paper. The list of models is given from memory and may be incomplete.
       cost:
         spend_usd: "subscription-based"
+    - method: "agent"
+      models:
+        - "Claude Opus 5.6"
+      framework: "Claude Code"
+      prompting_notes: >-
+        Review of the main theorems and of the proof routes against the paper, and the changes to
+        the proofs and the documentation that followed from it.
+    - method: "agent"
+      models:
+        - "GPT-6.3 Astra"
+      framework: "OpenAI Codex"
+      prompting_notes: >-
+        Review of the main theorems and of the proof routes against the paper.
   spend_usd: "subscription-based"
   notes: >-
     The author supplied the paper and directed the work; AI coding agents wrote the Lean code, the
@@ -175,6 +188,7 @@ review:
   notes: >-
     The main theorems were reviewed by independent Codex and Claude agents and by Lukas Niebel.
     Independent Codex and Claude agents verified that the proof routes match those of the paper.
+    The agents used the models GPT-6.3 Astra (Codex) and Claude Opus 5.6 (Claude Code).
 
 alignment:
   namespace: "LionsC12Challenge"
