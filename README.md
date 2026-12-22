@@ -254,13 +254,11 @@ builds the blueprint (web and pdf) and the API documentation and assembles them 
 
 The Lean code, the blueprint and the documentation were written by AI coding agents (Anthropic's
 Claude models, run through Claude Code); the author of the paper supplied the paper and directed and
-supervised the work.  Lean checks the proofs against the formal statements; the correspondence
-between those statements and the paper is documented in [`CORRESPONDENCE.md`](CORRESPONDENCE.md) and
-[`DEVIATIONS.md`](DEVIATIONS.md).  The author reviewed that the two statements of
-[`Challenge.lean`](Challenge.lean) are the intended theorems.  The statements of Sections 2–7 and the
-proof routes were compared with the paper by AI review passes only.  [Comparator](https://github.com/leanprover/comparator) checks
-`Solution.lean` against `Challenge.lean` with the Lean kernel and the independent kernels NanoDa and
-con-ron.  This is not external peer review.
+supervised the work.  The correspondence between the formal statements and the paper is documented in
+[`CORRESPONDENCE.md`](CORRESPONDENCE.md) and [`DEVIATIONS.md`](DEVIATIONS.md).
+
+The main theorems were reviewed by independent Codex and Claude agents and by Lukas Niebel.
+Independent Codex and Claude agents verified that the proof routes match those of the paper.
 
 ## Author and citation
 

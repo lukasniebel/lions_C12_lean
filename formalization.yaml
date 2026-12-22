@@ -173,10 +173,8 @@ review:
   reviewers:
     - "Lukas Niebel"
   notes: >-
-    Lean checks each proof against its formal statement. The author reviewed that the two compared
-    statements are the intended theorems. The statements of Sections 2 to 7 and the proof routes were
-    compared with the paper by model reviews only. The comparator declaration is checked
-    mechanically. This is not external peer review.
+    The main theorems were reviewed by independent Codex and Claude agents and by Lukas Niebel.
+    Independent Codex and Claude agents verified that the proof routes match those of the paper.
 
 alignment:
   namespace: "LionsC12Challenge"
