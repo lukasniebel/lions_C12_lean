@@ -28,24 +28,6 @@ open scoped InnerProductSpace ComplexConjugate
 
 variable (D : Cutoffs)
 
-/-! ### Continuous curves on `[0,1]` -/
-
-theorem memLp_of_continuousOn_Icc {E : Type*} [NormedAddCommGroup E] {F : ℝ → E}
-    (hF : ContinuousOn F (Icc 0 1)) : MemLp F 2 (volume.restrict (Ioo 0 1)) := by
-  obtain ⟨C, hC⟩ := (isCompact_Icc : IsCompact (Icc (0 : ℝ) 1)).exists_bound_of_continuousOn hF
-  refine MemLp.of_bound ((hF.mono Ioo_subset_Icc_self).aestronglyMeasurable measurableSet_Ioo) C ?_
-  filter_upwards [ae_restrict_mem measurableSet_Ioo] with t ht
-  exact hC t (Ioo_subset_Icc_self ht)
-
-theorem integrableOn_of_continuousOn_Icc {E : Type*} [NormedAddCommGroup E] {F : ℝ → E}
-    (hF : ContinuousOn F (Icc 0 1)) : IntegrableOn F (Ioo 0 1) :=
-  (hF.integrableOn_compact isCompact_Icc).mono_set Ioo_subset_Icc_self
-
-theorem integrableOn_norm_sq_of_memLp {E : Type*} [NormedAddCommGroup E] {g : ℝ → E}
-    (hg : MemLp g 2 (volume.restrict (Ioo 0 1))) :
-    IntegrableOn (fun t => ‖g t‖ ^ 2) (Ioo 0 1) :=
-  hg.norm.integrable_sq
-
 /-! ### Series of functions with disjoint supports -/
 
 /-- If at each `t` at most one of the continuous functions `F_j` is nonzero and

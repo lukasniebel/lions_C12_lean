@@ -19,7 +19,6 @@ public import LionsC12.Forcing.Elliptic
 public import LionsC12.Forcing.Truncation
 public import LionsC12.Forcing.Bounds
 public import LionsC12.Transfer.Rescaling
-public import LionsC12.Transfer.FluxExtension
 public import LionsC12.Lions.Projection
 public import LionsC12.Lions.Gelfand
 public import LionsC12.Lions.WeakDeriv
@@ -29,6 +28,7 @@ public import LionsC12.Lions.Uniqueness
 public import LionsC12.Lions.Garding
 public import LionsC12.Paper.Statement
 public import LionsC12.Spaces.Time
+public import LionsC12.Spaces.L2Op
 public import LionsC12.Lions.Complex
 public import LionsC12.Spaces.Line
 public import LionsC12.Spaces.Forms
@@ -46,5 +46,16 @@ public import LionsC12.Interval.Truncation
 public import LionsC12.Interval.MaxRegSpace
 public import LionsC12.Interval.MaxReg
 public import LionsC12.Endpoint.Main
+public import LionsC12.Transfer.FluxExtension
+public import LionsC12.Transfer.ZeroExtension
+public import LionsC12.Transfer.Line
+public import LionsC12.Domains.Spaces
+public import LionsC12.Domains.Coordinates
+public import LionsC12.Domains.Tensor
+public import LionsC12.Domains.WeakSolution
+public import LionsC12.Domains.FullSpace
+public import LionsC12.Domains.Localisation
+public import LionsC12.Domains.Coefficient
+public import LionsC12.Domains.Main
 public import LionsC12.Domains.Corollary
 public import LionsC12.Domains.Sobolev

@@ -1,23 +1,20 @@
 module
 
-public import LionsC12.Domains.Equation
-public import LionsC12.Construction.Cutoffs
+public import LionsC12.Domains.Coefficient
 
 /-!
-# The clauses of Corollary 1.2 for the construction on a domain
+# The solution on a domain
 
-For the construction of `LionsC12.Domains.Equation` (parameters `P : DomParams n Ω`):
+The localised solution in the proof of Corollary 1.2 of the paper.  Let `W = ũ ⊗ χ` be the
+solution on `ℝ^{n+1}` of Proposition 6.3, with `χ ∈ C_c^∞(Q')`, `Q' = (-1,1)^n`.
 
-* the coefficient: bounds `479/480 ≤ 𝔟 ≤ 481/480` (`dB_bounds`), the `L^∞`-bounds
-  `‖𝔅(t) - Id‖ ≤ ε/480` and `‖𝔅(t) - 𝔅(s)‖ ≤ 2εC_β r⁻¹ |t-s|^{1/2}` in operator norm
-  (`eLpNorm_isoCoeff_sub_id_le`, `eLpNorm_isoCoeff_sub_le`), and the failure of every Hölder
-  exponent `α > 1/2` (`not_holder_dB`, from Proposition 3.3 and
-  `‖𝔅(r²σ) - 𝔅(r²τ)‖_{L^∞(Ω)} ≥ ‖𝔞(σ) - 𝔞(τ)‖_{L^∞(0,π)}`, `eLpNorm_a_sub_le_isoCoeff`);
-* `U ∈ W^{1,1}(0,1;L²(Ω))` (`integrableOn_dG`, `hasWeakDeriv_val_dU`), but
-  `∂ₜU ∉ L²(0,1;L²(Ω))` (`not_memLp_dG`);
-* `isLionsSolutionΩ_dU` — `U` is a Lions variational solution;
-* `not_exists_L2_dU'`, `not_exists_L2_form` — neither `U'` nor the elliptic part
-  `-div(𝔅∇U) = 𝒜U` is represented by an element of `L²(0,1;L²(Ω))`.
+* `boxK n` — the compact set `K = [0,π] × [-1,1]^n`, which contains the supports of `W(s)` and of
+  `∂ₛW(s)` for every `s` (`isLocalised_full`); both vanish for `s ∉ (1/8,7/8)`;
+* `exists_scale` — every nonempty open `Ω` contains a set `x₀ + rK`, `0 < r ≤ 1`;
+* `DomainClauses` — the conjunction of the clauses of Corollary 1.2, verbatim from the statement
+  of `LionsC12Challenge.lions_counterexample_domain`;
+* `domainClauses_of_params` — `U(t,x) = W(r⁻²t, r⁻¹(x - x₀))` and
+  `F(t,x) = r⁻²G(r⁻²t, r⁻¹(x - x₀))` satisfy them, if `ε/480 + 2εC_β/r < δ`.
 -/
 
 @[expose] public section
@@ -29,294 +26,213 @@ namespace LionsC12
 open MeasureTheory Set Filter Topology LionsC12Challenge Real
 open scoped InnerProductSpace ComplexConjugate ENNReal
 
-/-! ### Helpers -/
+/-! ### The set `K` -/
 
-theorem memLp_Ioo01_of_continuous {E : Type*} [NormedAddCommGroup E] {F : ℝ → E}
-    (hF : Continuous F) : MemLp F 2 (volume.restrict (Ioo 0 1)) := by
-  obtain ⟨C, hC⟩ := (isCompact_Icc : IsCompact (Icc (0 : ℝ) 1)).exists_bound_of_continuousOn
-    hF.continuousOn
-  refine MemLp.of_bound hF.aestronglyMeasurable C ?_
-  filter_upwards [ae_restrict_mem measurableSet_Ioo] with t ht
-  exact hC t (Ioo_subset_Icc_self ht)
+/-- `K = [0,π] × [-1,1]^n ⊂ ℝ^{n+1}`; for `n = 0` this is `[0,π]`. -/
+def boxK (n : ℕ) : Set (EuclideanSpace ℝ (Fin (n + 1))) :=
+  {z | z 0 ∈ Icc 0 π ∧ ∀ j : Fin n, z j.succ ∈ Icc (-1 : ℝ) 1}
 
-theorem integrableOn_Ioo01_of_continuous {E : Type*} [NormedAddCommGroup E] {F : ℝ → E}
-    (hF : Continuous F) : IntegrableOn F (Ioo 0 1) :=
-  (hF.continuousOn.integrableOn_compact isCompact_Icc).mono_set Ioo_subset_Icc_self
+theorem isCompact_boxK (n : ℕ) : IsCompact (boxK n) := by
+  have h : IsCompact (univ.pi (Fin.cons (Icc 0 π) fun _ => Icc (-1) 1 : Fin (n + 1) → Set ℝ)) :=
+    isCompact_univ_pi (Fin.cases isCompact_Icc fun _ => isCompact_Icc)
+  convert (EuclideanSpace.equiv (Fin (n + 1)) ℝ).toHomeomorph.isCompact_preimage.2 h using 1
+  ext z
+  simp only [boxK, mem_ofPred_eq, mem_preimage, mem_univ_pi, Fin.forall_fin_succ]
+  rfl
 
-/-- The essential supremum on an open set of a function whose norm is `|g|`, `g` continuous,
-dominates `|g(x₀)|` at every point `x₀` of the set. -/
-theorem abs_le_of_eLpNorm_top_le {E F : Type*} [NormedAddCommGroup E]
-    [MeasurableSpace E] [BorelSpace E] {μ : Measure E} [μ.IsOpenPosMeasure]
-    [NormedAddCommGroup F] {Ω : Set E} (hΩ : IsOpen Ω) {f : E → F}
-    (hf : AEStronglyMeasurable f (μ.restrict Ω)) {g : E → ℝ} (hg : Continuous g)
-    (hfg : ∀ x, ‖f x‖ = |g x|) {M : ℝ} (hM : 0 ≤ M)
-    (h : eLpNorm f ∞ (μ.restrict Ω) ≤ ENNReal.ofReal M)
-    {x₀ : E} (hx₀ : x₀ ∈ Ω) : |g x₀| ≤ M := by
-  rw [eLpNorm_exponent_top hf] at h
-  have hae : ∀ᵐ x ∂(μ.restrict Ω), |g x| ≤ M := by
-    filter_upwards [ae_le_eLpNormEssSup (μ := μ.restrict Ω) (f := f)] with x hx
-    have h1 := hx.trans h
-    rw [← ofReal_norm, ENNReal.ofReal_le_ofReal_iff hM, hfg x] at h1
-    exact h1
-  by_contra hlt
-  push Not at hlt
-  have hmeas : MeasurableSet {x | M < |g x|} :=
-    (isOpen_lt continuous_const (continuous_abs.comp hg)).measurableSet
-  have hSo : IsOpen (Ω ∩ {x | M < |g x|}) :=
-    hΩ.inter (isOpen_lt continuous_const (continuous_abs.comp hg))
-  have hpos : 0 < μ (Ω ∩ {x | M < |g x|}) := hSo.measure_pos μ ⟨x₀, hx₀, hlt⟩
-  have hzero : (μ.restrict Ω) {x | M < |g x|} = 0 := by
-    rw [measure_eq_zero_iff_ae_notMem]
-    filter_upwards [hae] with x hx h'
-    exact absurd h' (not_lt.2 hx)
-  rw [Measure.restrict_apply hmeas, inter_comm] at hzero
-  exact absurd hzero hpos.ne'
+theorem single_mem_boxK {n : ℕ} {z₁ : ℝ} (h : z₁ ∈ Ioo 0 π) :
+    EuclideanSpace.single 0 z₁ ∈ boxK n := by
+  refine ⟨?_, fun j => ?_⟩
+  · simpa using Ioo_subset_Icc_self h
+  · simp [Fin.succ_ne_zero]
 
-theorem norm_smul_id {n : ℕ} (c : ℝ) :
-    ‖c • ContinuousLinearMap.id ℝ (EuclideanSpace ℝ (Fin (n + 1)))‖ = |c| := by
-  rw [norm_smul, ContinuousLinearMap.norm_id, mul_one, Real.norm_eq_abs]
+/-- For a compact set `K` and a nonempty open set `Ω` there are `x₀` and `0 < r ≤ 1` with
+`x₀ + rK ⊂ Ω`. -/
+theorem exists_scale {d : ℕ} {Ω K : Set (EuclideanSpace ℝ (Fin d))} (hΩ : IsOpen Ω)
+    (hne : Ω.Nonempty) (hK : IsCompact K) :
+    ∃ (x₀ : EuclideanSpace ℝ (Fin d)) (r : ℝ), 0 < r ∧ r ≤ 1 ∧ ∀ z ∈ K, x₀ + r • z ∈ Ω := by
+  obtain ⟨x₀, hx₀⟩ := hne
+  obtain ⟨ρ, hρ, hball⟩ := Metric.isOpen_iff.1 hΩ x₀ hx₀
+  obtain ⟨R, hR, hKR⟩ := hK.isBounded.exists_pos_norm_lt
+  refine ⟨x₀, min 1 (ρ / R), lt_min one_pos (by positivity), min_le_left _ _, fun z hz => ?_⟩
+  refine hball ?_
+  rw [Metric.mem_ball, dist_eq_norm, add_sub_cancel_left, norm_smul,
+    Real.norm_of_nonneg (by positivity)]
+  calc min 1 (ρ / R) * ‖z‖ ≤ ρ / R * ‖z‖ := by gcongr; exact min_le_right _ _
+    _ < ρ / R * R := by gcongr; exact hKR z hz
+    _ = ρ := by field_simp
 
-theorem isSelfAdjoint_smul_id {n : ℕ} (c : ℝ) :
-    IsSelfAdjoint (c • ContinuousLinearMap.id ℝ (EuclideanSpace ℝ (Fin n))) := by
-  refine (IsSelfAdjoint.all c).smul ?_
-  show star (ContinuousLinearMap.id ℝ (EuclideanSpace ℝ (Fin n))) = _
-  rw [ContinuousLinearMap.star_eq_adjoint, ContinuousLinearMap.adjoint_id]
+/-! ### The supports of `W` and `∂ₛW` -/
 
-variable {n : ℕ} {Ω : Set (EuclideanSpace ℝ (Fin (n + 1)))} (D : Cutoffs) (P : DomParams n Ω)
+variable (D : Cutoffs) {n : ℕ} {χ : EuclideanSpace ℝ (Fin n) → ℝ}
 
-/-! ### The coefficient -/
+theorem uV_eq_zero_of_time (ε : ℝ) {t : ℝ} (ht : t ∉ Ioo (1 / 8 : ℝ) (7 / 8)) :
+    uV D ε t = 0 := by
+  have hρ : D.ρ t = 0 := by
+    by_contra h; exact ht (D.ρ_supp t h)
+  have : ∀ j, vV D ε j t = 0 := fun j =>
+    vV_eq_zero D ε (ηj_eq_zero_of_notMem D (notMem_I_of_time ht j))
+  rw [uV, hρ, zero_smul, zero_add]
+  simp [this]
 
-theorem continuous_dB_x (t : ℝ) : Continuous (dB D P t) := by
-  have h := (continuous_domB D P.ε P.p (r := P.r)).comp (Continuous.prodMk_right (X := ℝ)
-    (Y := EuclideanSpace ℝ (Fin (n + 1))) t)
-  simp only [Function.comp_def, Function.uncurry] at h
-  exact h
+theorem utH_eq_zero_of_time (ε : ℝ) {t : ℝ} (ht : t ∉ Ioo (1 / 8 : ℝ) (7 / 8)) :
+    utH D ε t = 0 := by
+  rw [Lp.eq_zero_iff_ae_eq_zero]
+  filter_upwards [coe_toL2c (continuous_ut_x D ε t)] with x hx
+  rw [utH, hx, ut_eq_zero_of_time D ε ht, Complex.ofReal_zero]; rfl
 
-theorem dB_bounds (t : ℝ) (x : EuclideanSpace ℝ (Fin (n + 1))) :
-    479 / 480 ≤ dB D P t x ∧ dB D P t x ≤ 481 / 480 :=
-  ⟨a_ge D P.hε0 P.hε1 _ _, a_le D P.hε0 P.hε1 _ _⟩
+/-- `E₀h ⊗ X` is supported in `K = [0,π] × [-1,1]^n` if `X` vanishes off `[-1,1]^n`. -/
+theorem tensL_E0_eq_zero {G : Type*} [NormedAddCommGroup G] [NormedSpace ℂ G]
+    {X : EuclideanSpace ℝ (Fin n) → G} (hX : MemLp X 2)
+    (h0 : ∀ y, (¬ ∀ j, y j ∈ Icc (-1 : ℝ) 1) → X y = 0) (h : L2 Iπ) :
+    ∀ᵐ z ∂(volume.restrict (univ : Set (EuclideanSpace ℝ (Fin (n + 1))))),
+      z ∉ boxK n → (tensL hX (E0 h) :
+        Lp G 2 (volume.restrict (univ : Set (EuclideanSpace ℝ (Fin (n + 1)))))) z = 0 := by
+  filter_upwards [coe_tensL_of_ae hX (coe_E0_of_ae (ae_eq_refl h))] with z hz hzK
+  rw [hz, tensF]
+  by_cases h1 : z 0 ∈ Iπ
+  · rw [h0 _ fun h2 => hzK ⟨Ioo_subset_Icc_self h1, h2⟩, smul_zero]
+  · rw [indicator_of_notMem h1, zero_smul]
 
-theorem isBoundedCoeffΩ_dB (t : ℝ) : IsBoundedCoeffΩ (dB D P) t (481 / 480) where
-  measurable := (continuous_dB_x D P t).measurable
-  bound _ := abs_a_le D P.hε0 P.hε1 _ _
+/-- `W(s)`, `∇W(s)` and `∂ₛW(s)` are supported in `K` for every `s`, and vanish for
+`s ∉ (1/8,7/8)`. -/
+theorem isLocalised_full (hχ : IsBumpFn χ)
+    (hs : tsupport χ ⊆ {y | ∀ j, y j ∈ Ioo (-1 : ℝ) 1}) (ε : ℝ) :
+    IsLocalised (boxK n) (uT D hχ ε) (utT D hχ ε) := by
+  have hout : ∀ y, (¬ ∀ j, y j ∈ Icc (-1 : ℝ) 1) → y ∉ tsupport χ := fun y hy h =>
+    hy fun j => Ioo_subset_Icc_self (hs h j)
+  have h1 : ∀ y, (¬ ∀ j, y j ∈ Icc (-1 : ℝ) 1) → χ y = 0 := fun y hy =>
+    image_eq_zero_of_notMem_tsupport (hout y hy)
+  have h2 : ∀ y, (¬ ∀ j, y j ∈ Icc (-1 : ℝ) 1) → fderiv ℝ χ y = 0 := fun y hy =>
+    image_eq_zero_of_notMem_tsupport fun h => hout y hy (tsupport_fderiv_subset ℝ h)
+  have k1 : ∀ y, (¬ ∀ j, y j ∈ Icc (-1 : ℝ) 1) → cplxQ χ y = 0 := fun y hy => by
+    rw [cplxQ, h1 y hy, Complex.ofReal_zero]
+  refine ⟨fun s hs => ?_, fun s hs => ?_, fun s => tensL_E0_eq_zero hχ.memLp_cplx k1 _,
+    fun s => ?_, fun s => tensL_E0_eq_zero hχ.memLp_cplx k1 _⟩
+  · rw [uT, uL, uV_eq_zero_of_time D ε hs, map_zero, map_zero]
+  · rw [utT, utH_eq_zero_of_time D ε hs, map_zero, map_zero]
+  · rw [uT, gradΩ_tensV, uL, val_E0V, dx_E0V]
+    have k2 : ∀ y, (¬ ∀ j, y j ∈ Icc (-1 : ℝ) 1) → tailQ χ y = 0 := fun y hy => by
+      ext i
+      refine Fin.cases ?_ (fun j => ?_) i <;> simp [tailQ, dQ, h2 y hy]
+    have k3 : ∀ y, (¬ ∀ j, y j ∈ Icc (-1 : ℝ) 1) → headQ χ y = 0 := fun y hy => by
+      ext i
+      refine Fin.cases ?_ (fun j => ?_) i <;> simp [headQ, h1 y hy]
+    filter_upwards [Lp.coeFn_add (tensL hχ.memLp_tail (E0 (val Iπ (uV D ε s))))
+        (tensL hχ.memLp_head (E0 (dx Iπ (uV D ε s)))),
+      tensL_E0_eq_zero hχ.memLp_tail k2 (val Iπ (uV D ε s)),
+      tensL_E0_eq_zero hχ.memLp_head k3 (dx Iπ (uV D ε s))] with z z1 z2 z3 hz
+    rw [z1, Pi.add_apply, z2 hz, z3 hz, add_zero]
 
-theorem isoCoeff_sub (𝔟 : ℝ → EuclideanSpace ℝ (Fin (n + 1)) → ℝ) (s t : ℝ)
-    (x : EuclideanSpace ℝ (Fin (n + 1))) :
-    isoCoeff 𝔟 t x - isoCoeff 𝔟 s x
-      = (𝔟 t x - 𝔟 s x) • ContinuousLinearMap.id ℝ (EuclideanSpace ℝ (Fin (n + 1))) := by
-  refine ContinuousLinearMap.ext fun v => ?_
-  simp [isoCoeff, sub_smul]
+theorem tsupport_bumpE_subset (n : ℕ) :
+    tsupport (bumpE n) ⊆ {y | ∀ j, y j ∈ Ioo (-1 : ℝ) 1} := by
+  intro y hy j
+  rw [(bumpE n).tsupport_eq, mem_closedBall_zero_iff] at hy
+  have h1 : |y j| ≤ ‖y‖ := PiLp.norm_apply_le y j
+  have h2 : ‖y‖ ≤ 1 / 2 := hy
+  exact abs_lt.1 (by linarith)
 
-theorem isoCoeff_sub_id (𝔟 : ℝ → EuclideanSpace ℝ (Fin (n + 1)) → ℝ) (t : ℝ)
-    (x : EuclideanSpace ℝ (Fin (n + 1))) :
-    isoCoeff 𝔟 t x - ContinuousLinearMap.id ℝ _
-      = (𝔟 t x - 1) • ContinuousLinearMap.id ℝ (EuclideanSpace ℝ (Fin (n + 1))) := by
-  refine ContinuousLinearMap.ext fun v => ?_
-  simp [isoCoeff, sub_smul]
+/-! ### Real-valuedness -/
 
-theorem aestronglyMeasurable_isoCoeff_sub (s t : ℝ) :
-    AEStronglyMeasurable (fun x => isoCoeff (dB D P) t x - isoCoeff (dB D P) s x)
-      (volume.restrict Ω) := by
-  refine Continuous.aestronglyMeasurable ?_
-  simp only [isoCoeff_sub]
-  exact ((continuous_dB_x D P t).sub (continuous_dB_x D P s)).smul continuous_const
+theorem im_pullL {d : ℕ} {r : ℝ} (hr : 0 < r) (x₀ : EuclideanSpace ℝ (Fin d))
+    (Ω : Set (EuclideanSpace ℝ (Fin d))) {h : L2Ω d univ}
+    (hh : ∀ᵐ z ∂(volume.restrict univ), (h z).im = 0) :
+    ∀ᵐ x ∂(volume.restrict Ω), ((pullL hr x₀ Ω h : L2Ω d Ω) x).im = 0 := by
+  filter_upwards [coe_pullL_of_ae hr x₀ Ω (ae_eq_ofReal hh)] with x hx
+  rw [hx, Complex.ofReal_im]
 
-theorem eLpNorm_isoCoeff_sub_id_le (t : ℝ) :
-    eLpNorm (fun x => isoCoeff (dB D P) t x - ContinuousLinearMap.id ℝ _) ∞ (volume.restrict Ω)
-      ≤ ENNReal.ofReal (P.ε / 480) := by
-  have hm : AEStronglyMeasurable (fun x => isoCoeff (dB D P) t x - ContinuousLinearMap.id ℝ _)
-      (volume.restrict Ω) := by
-    refine Continuous.aestronglyMeasurable ?_
-    simp only [isoCoeff_sub_id]
-    exact ((continuous_dB_x D P t).sub continuous_const).smul continuous_const
-  rw [eLpNorm_exponent_top hm]
-  refine eLpNormEssSup_le_of_ae_bound (Eventually.of_forall fun x => ?_)
-  rw [isoCoeff_sub_id, norm_smul_id]
-  exact abs_bR_sub_one_le D P.hε0 _ _ _ _
+theorem im_pullT {d : ℕ} {r : ℝ} (hr : 0 < r) (x₀ : EuclideanSpace ℝ (Fin d))
+    (Ω : Set (EuclideanSpace ℝ (Fin d))) {h : ℝ → L2Ω d univ}
+    (hh : ∀ t, ∀ᵐ z ∂(volume.restrict univ), (h t z).im = 0) (t : ℝ) :
+    ∀ᵐ x ∂(volume.restrict Ω), (pullT hr x₀ Ω h t x).im = 0 := by
+  filter_upwards [im_pullL hr x₀ Ω (hh (t / r ^ 2)),
+    Lp.coeFn_smul ((r : ℂ) ^ 2)⁻¹ (pullL hr x₀ Ω (h (t / r ^ 2)))] with x h1 h2
+  rw [pullT, h2, Pi.smul_apply, smul_eq_mul, ← Complex.ofReal_pow, ← Complex.ofReal_inv,
+    Complex.im_ofReal_mul, h1, mul_zero]
 
-theorem eLpNorm_isoCoeff_sub_le (s t : ℝ) :
-    eLpNorm (fun x => isoCoeff (dB D P) t x - isoCoeff (dB D P) s x) ∞ (volume.restrict Ω)
-      ≤ ENNReal.ofReal (2 * |P.ε| * Cβ D / P.r * |t - s| ^ (1 / 2 : ℝ)) := by
-  rw [eLpNorm_exponent_top (aestronglyMeasurable_isoCoeff_sub D P s t)]
-  refine eLpNormEssSup_le_of_ae_bound (Eventually.of_forall fun x => ?_)
-  rw [isoCoeff_sub, norm_smul_id, ← Real.sqrt_eq_rpow]
-  exact abs_bR_sub_le D P.ε P.hr _ _ _ _
+/-! ### The clauses of Corollary 1.2 -/
 
-/-- The points `p + r x₁ e₁`, `x₁ ∈ [0,π]`, lie in `K ⊆ Ω`. -/
-theorem add_smul_e1_mem {x₁ : ℝ} (hx₁ : x₁ ∈ Icc 0 π) :
-    P.p + (P.r * x₁) • EuclideanSpace.single 0 1 ∈ Ω := by
-  refine P.hK ?_
-  rw [domK, Metric.mem_closedBall, dist_eq_norm, add_sub_cancel_left, norm_smul,
-    PiLp.norm_single, norm_one, mul_one, Real.norm_eq_abs,
-    abs_of_nonneg (mul_nonneg P.hr.le hx₁.1)]
-  exact mul_le_mul_of_nonneg_left (by linarith [hx₁.2]) P.hr.le
+/-- The clauses of Corollary 1.2 (verbatim from `LionsC12Challenge.lions_counterexample_domain`)
+for given `𝔟`, `F`, `U`, `U'`. -/
+def DomainClauses (d : ℕ) (Ω : Set (EuclideanSpace ℝ (Fin d))) (δ : ℝ)
+    (𝔟 : ℝ → EuclideanSpace ℝ (Fin d) → ℝ) (F : ℝ → L2Ω d Ω) (U : ℝ → H10Ω d Ω)
+    (U' : ℝ → Hm1Ω d Ω) : Prop :=
+      Measurable (Function.uncurry 𝔟) ∧
+      (∃ lam Λ : ℝ, 0 < lam ∧ ∀ t x, lam ≤ 𝔟 t x ∧ 𝔟 t x ≤ Λ) ∧
+      (∀ t x, IsSelfAdjoint (isoCoeff 𝔟 t x)) ∧
+      (∃ lam : ℝ, 0 < lam ∧ ∀ t x (ξ : EuclideanSpace ℝ (Fin d)),
+        lam * ‖ξ‖ ^ 2 ≤ ⟪isoCoeff 𝔟 t x ξ, ξ⟫_ℝ) ∧
+      (∃ A B : ℝ, 0 ≤ A ∧ 0 ≤ B ∧ A + B < δ ∧
+        (∀ t ∈ Icc (0 : ℝ) 1,
+          eLpNorm (fun x => isoCoeff 𝔟 t x - ContinuousLinearMap.id ℝ _) ∞ (volume.restrict Ω)
+            ≤ ENNReal.ofReal A) ∧
+        ∀ s ∈ Icc (0 : ℝ) 1, ∀ t ∈ Icc (0 : ℝ) 1,
+          eLpNorm (fun x => isoCoeff 𝔟 t x - isoCoeff 𝔟 s x) ∞ (volume.restrict Ω)
+            ≤ ENNReal.ofReal (B * |t - s| ^ (1 / 2 : ℝ))) ∧
+      (∀ α : ℝ, 1 / 2 < α → α < 1 → ¬ ∃ C : ℝ, ∀ s ∈ Icc (0 : ℝ) 1, ∀ t ∈ Icc (0 : ℝ) 1,
+          eLpNorm (fun x => isoCoeff 𝔟 t x - isoCoeff 𝔟 s x) ∞ (volume.restrict Ω)
+            ≤ ENNReal.ofReal (C * |t - s| ^ α)) ∧
+      ContinuousOn F (Icc 0 1) ∧ MemLp F 2 (volume.restrict (Ioo 0 1)) ∧
+      (∀ t, ∀ᵐ x ∂(volume.restrict Ω), (F t x).im = 0) ∧
+      ContinuousOn U (Icc 0 1) ∧
+      (∀ t ∈ Icc (0 : ℝ) 1, HasDerivWithinAt (fun s => ofH10Ω d Ω (U s)) (U' t) (Icc 0 1) t) ∧
+      ContinuousOn U' (Icc 0 1) ∧
+      IntegrableOn (fun t => valΩ d Ω (U t)) (Ioo 0 1) ∧
+      (∃ g : ℝ → L2Ω d Ω, IntegrableOn g (Ioo 0 1) ∧
+        HasWeakDeriv (fun t => valΩ d Ω (U t)) g) ∧
+      (∀ t, ∀ᵐ x ∂(volume.restrict Ω), (valΩ d Ω (U t) x).im = 0) ∧
+      U 0 = 0 ∧
+      (∀ t ∈ Icc (0 : ℝ) 1, ∀ w : H10Ω d Ω,
+        U' t w + formΩ d Ω 𝔟 t (U t) w = ofL2Ω d Ω (F t) w) ∧
+      IsLionsSolutionΩ d Ω 𝔟 F U ∧
+      (∀ W : ℝ → H10Ω d Ω, IsLionsSolutionΩ d Ω 𝔟 F W →
+        ∀ᵐ t ∂(volume.restrict (Ioo 0 1)), W t = U t) ∧
+      (¬ ∃ g : ℝ → L2Ω d Ω, MemLp g 2 (volume.restrict (Ioo 0 1)) ∧
+        ∀ᵐ t ∂(volume.restrict (Ioo 0 1)), U' t = ofL2Ω d Ω (g t)) ∧
+      ¬ ∃ g : ℝ → L2Ω d Ω, MemLp g 2 (volume.restrict (Ioo 0 1)) ∧
+        ∀ᵐ t ∂(volume.restrict (Ioo 0 1)), ∀ w : H10Ω d Ω,
+          formΩ d Ω 𝔟 t (U t) w = ofL2Ω d Ω (g t) w
 
-/-- **The increments of `𝔅` on `Ω` dominate those of `𝔞` on `(0,π)`**: since `p + rK ⊆ Ω`,
-`‖𝔅(r²σ) - 𝔅(r²τ)‖_{L^∞(Ω)} ≥ ‖𝔞(σ) - 𝔞(τ)‖_{L^∞(0,π)}`. -/
-theorem eLpNorm_a_sub_le_isoCoeff (hΩ : IsOpen Ω) (σ τ : ℝ) :
-    eLpNorm (fun x => a D P.ε σ x - a D P.ε τ x) ∞ (volume.restrict (Ioo 0 π))
-      ≤ eLpNorm (fun x => isoCoeff (dB D P) (P.r ^ 2 * σ) x - isoCoeff (dB D P) (P.r ^ 2 * τ) x) ∞
-          (volume.restrict Ω) := by
-  set N := eLpNorm (fun x => isoCoeff (dB D P) (P.r ^ 2 * σ) x
-    - isoCoeff (dB D P) (P.r ^ 2 * τ) x) ∞ (volume.restrict Ω) with hN
-  rcases eq_or_ne N ⊤ with htop | htop
-  · rw [htop]; exact le_top
-  have hr2 : P.r ^ 2 ≠ 0 := (pow_pos P.hr 2).ne'
-  rw [eLpNorm_exponent_top (aestronglyMeasurable_a_sub D P.ε σ τ _), ← ENNReal.ofReal_toReal htop]
-  refine eLpNormEssSup_le_of_ae_bound ((ae_restrict_iff' measurableSet_Ioo).2
-    (Eventually.of_forall fun x₁ hx₁ => ?_))
-  have key := abs_le_of_eLpNorm_top_le hΩ
-    (aestronglyMeasurable_isoCoeff_sub D P (P.r ^ 2 * τ) (P.r ^ 2 * σ))
-    ((continuous_dB_x D P _).sub (continuous_dB_x D P _))
-    (fun x => by rw [isoCoeff_sub, norm_smul_id]; rfl) ENNReal.toReal_nonneg
-    (ENNReal.ofReal_toReal htop).ge (add_smul_e1_mem P (Ioo_subset_Icc_self hx₁))
-  have hval : ∀ w, dB D P (P.r ^ 2 * w) (P.p + (P.r * x₁) • EuclideanSpace.single 0 1)
-      = a D P.ε w x₁ := fun w => by
-    have e : ((P.p + (P.r * x₁) • EuclideanSpace.single 0 1 :
-        EuclideanSpace ℝ (Fin (n + 1))) 0 - P.p 0) / P.r = x₁ := by
-      have := P.hr.ne'
-      simp [this]
-    rw [dB, domB, bR, e, mul_div_cancel_left₀ _ hr2]
-  rw [Real.norm_eq_abs, ← hval σ, ← hval τ]
-  exact key
-
-theorem not_holder_dB (hΩ : IsOpen Ω) (hr1 : P.r ≤ 1) (hε : 0 < P.ε) {α : ℝ}
-    (hα : 1 / 2 < α) (hα1 : α < 1) :
-    ¬ ∃ C : ℝ, ∀ s ∈ Icc (0 : ℝ) 1, ∀ t ∈ Icc (0 : ℝ) 1,
-      eLpNorm (fun x => isoCoeff (dB D P) t x - isoCoeff (dB D P) s x) ∞ (volume.restrict Ω)
-        ≤ ENNReal.ofReal (C * |t - s| ^ α) := by
-  rintro ⟨C, hC⟩
-  have hr2 : 0 < P.r ^ 2 := pow_pos P.hr 2
-  have hr2' : P.r ^ 2 ≤ 1 := pow_le_one₀ P.hr.le hr1
-  have hmem : ∀ w ∈ Icc (0 : ℝ) 1, P.r ^ 2 * w ∈ Icc (0 : ℝ) 1 := fun w hw =>
-    ⟨mul_nonneg hr2.le hw.1, (mul_le_of_le_one_left hw.1 hr2').trans hw.2⟩
-  refine not_holder_Linfty D hε hα hα1 ⟨C * (P.r ^ 2) ^ α, fun τ hτ σ hσ => ?_⟩
-  refine (eLpNorm_a_sub_le_isoCoeff D P hΩ σ τ).trans
-    ((hC _ (hmem τ hτ) _ (hmem σ hσ)).trans_eq ?_)
-  rw [← mul_sub, abs_mul, abs_of_pos hr2, Real.mul_rpow hr2.le (abs_nonneg _), mul_assoc]
-
-/-! ### The time derivative in `L²(Ω)` -/
-
-theorem continuousAt_dG {t₀ : ℝ} (ht : t₀ ≠ 5 * P.r ^ 2 / 16) : ContinuousAt (dG D P) t₀ := by
-  have hr2 : 0 < P.r ^ 2 := by have := P.hr; positivity
-  set δ := |t₀ - 5 * P.r ^ 2 / 16| / 2 with hδ
-  have hδ0 : 0 < δ := by
-    have : t₀ - 5 * P.r ^ 2 / 16 ≠ 0 := sub_ne_zero.2 ht
-    positivity
-  have hT : ∀ t ∈ Icc (t₀ - δ) (t₀ + δ), t / P.r ^ 2 ≠ 5 / 16 := by
-    intro t htI h
-    have ht' : t = 5 * P.r ^ 2 / 16 := by
-      rw [div_eq_iff hr2.ne'] at h; linarith
-    have h1 : |t₀ - t| ≤ δ := by
-      rw [abs_le]; constructor <;> linarith [htI.1, htI.2]
-    rw [ht'] at h1
-    have : 0 < |t₀ - 5 * P.r ^ 2 / 16| := by positivity
-    linarith
-  exact continuousAt_toLp (G := fun t x => (domWt D P.ε P.r P.p t x : ℂ))
-    (fun t => memLp_domWt D P.ε P.p Ω P.hr t) (measurableSet_domK P.r P.p) (domK_meas P)
-    (fun t x hx => by rw [domWt_eq_zero D P.ε P.p P.hr t hx, Complex.ofReal_zero])
-    (eventually_norm_sub_le_of_continuousOn (isCompact_domK P.r P.p) hδ0
-      ((continuousOn_domWt D P.ε P.p P.hr hT).mono (prod_mono le_rfl (subset_univ _))))
-
-theorem aestronglyMeasurable_dG : AEStronglyMeasurable (dG D P) (volume.restrict (Ioo 0 1)) := by
-  have hc : ContinuousOn (dG D P) (Ioo 0 1 \ {5 * P.r ^ 2 / 16}) :=
-    fun t ht => (continuousAt_dG D P ht.2).continuousWithinAt
-  have h := hc.aestronglyMeasurable (μ := volume)
-    (measurableSet_Ioo.diff (measurableSet_singleton _))
-  rwa [Measure.restrict_congr_set (sdiff_null_ae_eq_self (measure_singleton _))] at h
-
-theorem norm_dG (t : ℝ) :
-    ‖dG D P t‖ = Real.sqrt (cQ P * P.r⁻¹ ^ 3) * Real.sqrt (utNormSq D P.ε (t / P.r ^ 2)) := by
-  rw [← Real.sqrt_mul (by have := cQ_pos P; have := P.hr; positivity), mul_assoc,
-    ← norm_dG_sq D P t, Real.sqrt_sq (norm_nonneg _)]
-
-theorem utNormSq_eq_zero_of_time (ε : ℝ) {s : ℝ} (hs : s ∉ Ioo (1 / 8 : ℝ) (7 / 8)) :
-    utNormSq D ε s = 0 := by
-  rw [utNormSq, normSq]
-  simp [ut_eq_zero_of_time D ε hs]
-
-theorem integrable_sqrt_utNormSq (ε : ℝ) : Integrable (fun s => Real.sqrt (utNormSq D ε s)) := by
-  have h := (integrableOn_sqrt_utNormSq' D ε)
-  rw [← integrable_indicator_iff measurableSet_Icc] at h
-  refine h.congr (Eventually.of_forall fun s => ?_)
-  by_cases hs : s ∈ Icc (0 : ℝ) 1
-  · rw [indicator_of_mem hs]
-  · have hs' : s ∉ Ioo (1 / 8 : ℝ) (7 / 8) := by
-      intro h'
-      have h1 := h'.1
-      have h2 := h'.2
-      exact hs ⟨by linarith, by linarith⟩
-    rw [indicator_of_notMem hs]
-    show (0 : ℝ) = Real.sqrt (utNormSq D ε s)
-    rw [utNormSq_eq_zero_of_time D ε hs', Real.sqrt_zero]
-
-theorem integrableOn_dG : IntegrableOn (dG D P) (Ioo 0 1) := by
-  have hr2 : P.r ^ 2 ≠ 0 := by have := P.hr; positivity
-  have hi : Integrable (fun t => Real.sqrt (cQ P * P.r⁻¹ ^ 3)
-      * Real.sqrt (utNormSq D P.ε (t / P.r ^ 2))) :=
-    ((integrable_sqrt_utNormSq D P.ε).comp_div hr2).const_mul _
-  exact hi.integrableOn.mono' (aestronglyMeasurable_dG D P)
-    (Eventually.of_forall fun t => (norm_dG D P t).le)
-
-theorem hasWeakDeriv_val_dU :
-    HasWeakDeriv (fun t => valΩ (n + 1) Ω (dU D P t)) (dG D P) :=
-  hasWeakDeriv_of_hasDerivAt_off_countable (Set.countable_singleton (5 * P.r ^ 2 / 16))
-    (continuous_val_dU D P).continuousOn (fun _ ht => hasDerivAt_val_dU D P ht.2)
-    (integrableOn_dG D P)
-
-theorem not_memLp_dG (hr1 : P.r ≤ 1) (hε : 0 < P.ε) :
-    ¬ MemLp (dG D P) 2 (volume.restrict (Ioo 0 1)) := by
-  intro h
-  have h1 : IntegrableOn (fun t => ‖dG D P t‖ ^ 2) (Ioo 0 1) := h.norm.integrable_sq
-  have hc := cQ_pos P
-  have h2 : IntegrableOn (fun t => ∫ x, (P.r⁻¹ ^ 2 * utZ D P.ε (t / P.r ^ 2)
-      ((x - P.p 0) / P.r)) ^ 2) (Icc 0 1) := by
-    rw [integrableOn_Icc_iff_integrableOn_Ioo]
-    refine IntegrableOn.congr_fun (f := fun t => (cQ P)⁻¹ * ‖dG D P t‖ ^ 2)
-      (h1.const_mul (cQ P)⁻¹) (fun t _ => ?_) measurableSet_Ioo
-    show (cQ P)⁻¹ * ‖dG D P t‖ ^ 2 = _
-    rw [norm_dG_sq, integral_sq_URt D P.ε P.hr, ← mul_assoc, inv_mul_cancel₀ hc.ne', one_mul]
-  exact not_integrableOn_URt D hε.ne' P.hr hr1 (P.p 0) h2
-
-/-! ### The Lions solution -/
-
-theorem ofH10Ω_zero' : ofH10Ω (n + 1) Ω 0 = 0 := by
-  rw [ofH10Ω_eq, map_zero, map_zero]
-
-theorem isLionsSolutionΩ_dU : IsLionsSolutionΩ (n + 1) Ω (dB D P) (dF D P) (dU D P) := by
-  have hc : Continuous fun s => ofH10Ω (n + 1) Ω (dU D P s) :=
-    (ofHL (valΩ (n + 1) Ω)).continuous.comp ((valΩ (n + 1) Ω).continuous.comp (continuous_dU D P))
-  refine ⟨memLp_Ioo01_of_continuous (continuous_dU D P), dU' D P,
-    memLp_Ioo01_of_continuous (continuous_dU' D P), ?_, Eventually.of_forall fun t w =>
-      equation_dU D P t w, fun t => ofH10Ω (n + 1) Ω (dU D P t), hc.continuousOn,
-      Eventually.of_forall fun _ => rfl, by
-        show ofH10Ω (n + 1) Ω (dU D P 0) = 0
-        rw [dU_zero, ofH10Ω_zero']⟩
-  exact hasWeakDeriv_of_hasDerivAt_off_countable Set.countable_empty hc.continuousOn
-    (fun t _ => hasDerivAt_ofH10_dU D P t) (integrableOn_Ioo01_of_continuous (continuous_dU' D P))
-
-theorem not_exists_L2_dU' (hΩ : IsOpen Ω) (hr1 : P.r ≤ 1) (hε : 0 < P.ε) :
-    ¬ ∃ g : ℝ → L2Ω (n + 1) Ω, MemLp g 2 (volume.restrict (Ioo 0 1)) ∧
-      ∀ᵐ t ∂(volume.restrict (Ioo 0 1)), dU' D P t = ofL2Ω (n + 1) Ω (g t) := by
-  rintro ⟨g, hg, hae⟩
-  refine not_memLp_dG D P hr1 hε (hg.ae_eq ?_)
-  filter_upwards [hae] with t ht
-  apply ofL2Ω_injective hΩ
-  rw [← ht, dU'_eq, ofL2Ω_eq_ofHL]
-
-theorem not_exists_L2_form (hΩ : IsOpen Ω) (hr1 : P.r ≤ 1) (hε : 0 < P.ε) :
-    ¬ ∃ g : ℝ → L2Ω (n + 1) Ω, MemLp g 2 (volume.restrict (Ioo 0 1)) ∧
-      ∀ᵐ t ∂(volume.restrict (Ioo 0 1)), ∀ w : H10Ω (n + 1) Ω,
-        formΩ (n + 1) Ω (dB D P) t (dU D P t) w = ofL2Ω (n + 1) Ω (g t) w := by
-  rintro ⟨g, hg, hae⟩
-  refine not_exists_L2_dU' D P hΩ hr1 hε ⟨fun t => dF D P t - g t,
-    (memLp_Ioo01_of_continuous (continuous_dF D P)).sub hg, ?_⟩
-  filter_upwards [hae] with t ht
-  ext w
-  have e := equation_dU D P t w
-  rw [ht w] at e
-  rw [ofL2Ω_eq_ofHL, map_sub, sub_apply, ← ofL2Ω_eq_ofHL,
-    ← ofL2Ω_eq_ofHL]
-  linear_combination e
+/-- **Corollary 1.2 for given parameters.**  Let `x₀ + rK ⊂ Ω`, `0 < r ≤ 1`, `0 < ε ≤ 1` and
+`ε/480 + 2εC_β/r < δ`.  Then `𝔟(t,x) = 𝔞(r⁻²t, z₁)`, `F(t,x) = r⁻²G(r⁻²t, z)` and
+`U(t,x) = W(r⁻²t, z)`, `z = r⁻¹(x - x₀)`, satisfy all clauses of Corollary 1.2. -/
+theorem domainClauses_of_params (hχ : IsBumpFn χ) (h0 : χ ≠ 0)
+    (hs : tsupport χ ⊆ {y | ∀ j, y j ∈ Ioo (-1 : ℝ) 1})
+    {Ω : Set (EuclideanSpace ℝ (Fin (n + 1)))} (hΩ : IsOpen Ω) {ε r : ℝ} (hε : 0 < ε)
+    (hε1 : ε ≤ 1) (hr : 0 < r) (hr1 : r ≤ 1) {x₀ : EuclideanSpace ℝ (Fin (n + 1))}
+    (hK : ∀ z ∈ boxK n, x₀ + r • z ∈ Ω) {δ : ℝ} (hδ : ε / 480 + 2 * |ε| * Cβ D / r < δ) :
+    ∃ U : ℝ → H10Ω (n + 1) Ω,
+      (∀ t, valΩ (n + 1) Ω (U t)
+        = pullL hr x₀ Ω (valΩ (n + 1) univ (uT D hχ ε (t / r ^ 2)))) ∧
+      DomainClauses (n + 1) Ω δ (dB D ε r x₀) (pullT hr x₀ Ω (fT D hχ ε)) U
+        (dualΩ (pullT hr x₀ Ω (fT D hχ ε))
+          fun t => (r : ℂ)⁻¹ • pullL hr x₀ Ω (qT D hχ ε (t / r ^ 2))) := by
+  have hW := isWeakSol_full D hχ hε.le hε1
+  have hl := isLocalised_full D hχ hs ε
+  have hG := not_memLp_pull hl hr hr1 x₀ hK hW.integrableOn (not_memLp_utT D hχ h0 hε)
+  obtain ⟨U, hU, hval⟩ := hW.localise hl hr x₀ hΩ (isCompact_boxK n) hK
+  refine ⟨U, hval, measurable_dB D x₀ ε r,
+    ⟨479 / 480, 481 / 480, by norm_num, dB_bounds D x₀ hε.le hε1⟩,
+    fun t x => isSelfAdjoint_smul_id _,
+    ⟨479 / 480, by norm_num, fun t x ξ => ?_⟩,
+    ⟨ε / 480, 2 * |ε| * Cβ D / r, by positivity,
+      div_nonneg (mul_nonneg (mul_nonneg zero_le_two (abs_nonneg _)) (Cβ_nonneg D)) hr.le, hδ,
+      fun t _ => eLpNorm_isoCoeff_sub_id_le D x₀ Ω hε.le t,
+      fun s _ t _ => eLpNorm_isoCoeff_sub_le D x₀ Ω ε hr s t⟩,
+    fun α hα hα1 => not_holder_dB D x₀ hΩ hr hr1
+      (fun z₁ hz₁ => hK _ (single_mem_boxK hz₁)) hε hα hα1,
+    hU.continuous_F.continuousOn, memLp_of_continuousOn_Icc hU.continuous_F.continuousOn,
+    im_pullT hr x₀ Ω (im_fT D hχ ε), hU.continuous_U.continuousOn,
+    fun t ht => hU.hasDerivWithinAt ht, hU.continuous_dual.continuousOn,
+    integrableOn_of_continuousOn_Icc hU.continuous_val.continuousOn,
+    ⟨_, hU.integrableOn, hU.hasWeakDeriv⟩, fun t => ?_, hU.zero, fun t _ w => hU.equation t w,
+    hU.isLionsSolutionΩ,
+    fun W hW => isLionsSolutionΩ_unique hΩ (isBoundedCoeffΩ_dB D x₀ hε.le hε1)
+      (fun t x => le_trans (by norm_num) (dB_bounds D x₀ hε.le hε1 t x).1) hW hU.isLionsSolutionΩ,
+    hU.not_exists_L2_dual hΩ hG, hU.not_exists_L2_form hΩ hG⟩
+  · rw [inner_isoCoeff]
+    exact mul_le_mul_of_nonneg_right (dB_bounds D x₀ hε.le hε1 t x).1 (sq_nonneg _)
+  · rw [hval]
+    exact im_pullL hr x₀ Ω (im_uT D hχ ε _)
 
 end LionsC12
