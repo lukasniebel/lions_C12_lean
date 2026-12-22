@@ -30,7 +30,7 @@ continuous, `0 < m ≤ c ≤ Λ`, `|∂ₓc| ≤ L`; no time regularity beyond c
   `g ∈ L²(0,1;H)` has a Lions solution with `∂ₜw, A_{N,H}w ∈ L²(0,1;H)` and the estimate;
 * `truncation_maxReg_growth` — existence and the lower bound together: the truncations have
   finite maximal-regularity constants, and every such constant `C_N` satisfies
-  `√((πε²/1536)(log(N+2) - 1)) ≤ C_N √π C_f`;
+  `C_N ≥ c ε √(log(N+1))` with `c > 0` depending only on the cutoffs;
 * `optimalMaxRegConstant`, `truncation_optimalMaxRegConstant` — the optimal constant `C_N` of
   `𝔞_N` is attained, and satisfies the same lower bound.
 
@@ -358,15 +358,34 @@ theorem truncation_maximal_regularity (D : Cutoffs) {ε : ℝ} (hε0 : 0 ≤ ε)
   isMaxRegConstant_of_C1 (isC1Coeff_aN D hε0 hε1 N)
 
 /-- **The remark on the growth of the maximal-regularity constant**, existence and lower bound
-together: for `0 ≤ ε ≤ 1` and every `N`, the truncated problem has a finite maximal-regularity
-constant, and every maximal-regularity constant `C ≥ 0` of `𝔞_N` satisfies
-`√((πε²/1536)(log(N+2) - 1)) ≤ C √π C_f`, i.e. `C_N ≳ ε √(log N)`. -/
-theorem truncation_maxReg_growth (D : Cutoffs) {ε : ℝ} (hε0 : 0 ≤ ε) (hε1 : ε ≤ 1) (N : ℕ) :
-    (∃ C : ℝ, 0 ≤ C ∧ IsMaxRegConstant (aN D N ε) C) ∧
-    ∀ C : ℝ, 0 ≤ C → IsMaxRegConstant (aN D N ε) C →
-      Real.sqrt (π * ε ^ 2 / 1536 * (Real.log ((N : ℝ) + 2) - 1)) ≤ C * (Real.sqrt π * Cf D) :=
-  ⟨let ⟨C, hC, hmax, _⟩ := truncation_maximal_regularity D hε0 hε1 N; ⟨C, hC, hmax⟩,
-    (maxRegConstant_growth D hε0 hε1 N).2.2.2.2.2.2.2.2.2⟩
+together: there is `c > 0`, which depends only on the cutoffs, such that for `0 ≤ ε ≤ 1` and every
+`N` the truncated problem has a finite maximal-regularity constant, and every maximal-regularity
+constant `C ≥ 0` of `𝔞_N` satisfies `C ≥ c ε √(log(N+1))`. -/
+theorem truncation_maxReg_growth (D : Cutoffs) :
+    ∃ c : ℝ, 0 < c ∧ ∀ ε : ℝ, 0 ≤ ε → ε ≤ 1 → ∀ N : ℕ,
+      (∃ C : ℝ, 0 ≤ C ∧ IsMaxRegConstant (aN D N ε) C) ∧
+      ∀ C : ℝ, 0 ≤ C → IsMaxRegConstant (aN D N ε) C →
+        c * ε * Real.sqrt (Real.log ((N : ℝ) + 1)) ≤ C := by
+  have hCf : 0 < Cf D := by
+    unfold Cf
+    have := D.Cρ_nonneg
+    have := D.Cη_nonneg
+    positivity
+  refine ⟨Real.sqrt (1 / 3072) / Cf D, by positivity, fun ε hε0 hε1 N => ⟨?_, fun C hC hmax => ?_⟩⟩
+  · obtain ⟨C, hC, hmax, _⟩ := truncation_maximal_regularity D hε0 hε1 N
+    exact ⟨C, hC, hmax⟩
+  · have h := (maxRegConstant_growth D hε0 hε1 N).2.2.2.2.2.2.2.2.2 C hC hmax
+    have hπ : 0 < Real.sqrt π := Real.sqrt_pos.2 pi_pos
+    have e : Real.sqrt (π * ε ^ 2 / 1536 * (Real.log ((N : ℝ) + 1) / 2))
+        = Real.sqrt π * (Real.sqrt (1 / 3072) * ε * Real.sqrt (Real.log ((N : ℝ) + 1))) := by
+      rw [show π * ε ^ 2 / 1536 * (Real.log ((N : ℝ) + 1) / 2)
+          = π * (1 / 3072 * ε ^ 2 * Real.log ((N : ℝ) + 1)) by ring,
+        Real.sqrt_mul pi_pos.le, Real.sqrt_mul (by positivity), Real.sqrt_mul (by positivity),
+        Real.sqrt_sq hε0]
+    rw [e, show C * (Real.sqrt π * Cf D) = Real.sqrt π * (C * Cf D) by ring] at h
+    have h2 := le_of_mul_le_mul_left h hπ
+    rw [div_mul_eq_mul_div, div_mul_eq_mul_div, div_le_iff₀ hCf]
+    exact h2
 
 /-! ### The optimal constant -/
 
@@ -394,17 +413,19 @@ theorem isMaxRegConstant_optimal {𝔞 : ℝ → ℝ → ℝ} (h : ∃ C : ℝ, 
       le_csInf h fun C hC => (div_le_iff₀ hpos).2 (hX C hC)
     exact (div_le_iff₀ hpos).1 hle
 
-/-- **The optimal maximal-regularity constant of the truncated problems** grows like
-`√(log N)`: for `0 ≤ ε ≤ 1` and every `N`, the optimal constant `C_N` of `𝔞_N` is finite and is
-itself a maximal-regularity constant, and `√((πε²/1536)(log(N+2) - 1)) ≤ C_N √π C_f`. -/
-theorem truncation_optimalMaxRegConstant (D : Cutoffs) {ε : ℝ} (hε0 : 0 ≤ ε) (hε1 : ε ≤ 1)
-    (N : ℕ) :
-    0 ≤ optimalMaxRegConstant (aN D N ε) ∧
-    IsMaxRegConstant (aN D N ε) (optimalMaxRegConstant (aN D N ε)) ∧
-    (∀ C : ℝ, 0 ≤ C → IsMaxRegConstant (aN D N ε) C → optimalMaxRegConstant (aN D N ε) ≤ C) ∧
-    Real.sqrt (π * ε ^ 2 / 1536 * (Real.log ((N : ℝ) + 2) - 1))
-      ≤ optimalMaxRegConstant (aN D N ε) * (Real.sqrt π * Cf D) := by
-  obtain ⟨hex, hlow⟩ := truncation_maxReg_growth D hε0 hε1 N
+/-- **The best maximal-regularity constant of the truncated problems** grows at least like
+`√(log(N+1))`: for `0 ≤ ε ≤ 1` and every `N`, the best constant `C_N` of `𝔞_N` is finite and is
+itself a maximal-regularity constant, and `C_N ≥ c ε √(log(N+1))` with `c > 0` depending only on the
+cutoffs. -/
+theorem truncation_optimalMaxRegConstant (D : Cutoffs) :
+    ∃ c : ℝ, 0 < c ∧ ∀ ε : ℝ, 0 ≤ ε → ε ≤ 1 → ∀ N : ℕ,
+      0 ≤ optimalMaxRegConstant (aN D N ε) ∧
+      IsMaxRegConstant (aN D N ε) (optimalMaxRegConstant (aN D N ε)) ∧
+      (∀ C : ℝ, 0 ≤ C → IsMaxRegConstant (aN D N ε) C → optimalMaxRegConstant (aN D N ε) ≤ C) ∧
+      c * ε * Real.sqrt (Real.log ((N : ℝ) + 1)) ≤ optimalMaxRegConstant (aN D N ε) := by
+  obtain ⟨c, hc, h⟩ := truncation_maxReg_growth D
+  refine ⟨c, hc, fun ε hε0 hε1 N => ?_⟩
+  obtain ⟨hex, hlow⟩ := h ε hε0 hε1 N
   obtain ⟨h0, hmax, hleast⟩ := isMaxRegConstant_optimal hex
   exact ⟨h0, hmax, hleast, hlow _ h0 hmax⟩
 

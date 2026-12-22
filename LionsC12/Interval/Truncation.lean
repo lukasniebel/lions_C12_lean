@@ -12,12 +12,12 @@ The remark after the proof of Theorem 1.1: truncate the construction after `N` b
 * `isLionsSolution_uNV` — `u_N` is the (unique) Lions solution of `w' + 𝒜_N(t)w = f_N`,
   `w(0) = 0`, and it has maximal regularity: `∂ₜu_N, A_{N,H}u_N ∈ C([0,1];H) ⊂ L²(0,1;H)`;
 * the bounds uniform in `N`: `‖𝔞_N - 1‖_{C^{0,1/2}([0,1];L^∞)} ≤ ε/480 + 2εC_β` and
-  `‖f_N‖²_{L²(0,1;H)} ≤ π C_f²`, while `‖∂ₜu_N‖²_{L²(0,1;H)} ≥ (πε²/1536)(log(N+2) - 1)`;
+  `‖f_N‖²_{L²(0,1;H)} ≤ π C_f²`, while `‖∂ₜu_N‖²_{L²(0,1;H)} ≥ (πε²/3072) log(N+1)`;
 * `IsMaxRegConstant 𝔞 C` — `C` is a maximal-regularity constant for `𝔞`:
   `‖∂ₜw‖_{L²(H)} + ‖A_H w‖_{L²(H)} ≤ C ‖g‖_{L²(H)}` for every Lions solution `w` with zero
   initial value, forcing `g ∈ L²(0,1;H)` and `∂ₜw, A_H w ∈ L²(0,1;H)`;
 * `maxRegConstant_growth` — every such constant for `𝔞_N` satisfies
-  `C √π C_f ≥ √((πε²/1536)(log(N+2) - 1))`, i.e. `C_N ≳ ε √(log N)`.
+  `C √π C_f ≥ √((πε²/3072) log(N+1))`, i.e. `C_N ≳ ε √(log N)`.
 
 That the truncated problems do have a finite maximal-regularity constant (Lions' theorem for
 `C¹` families, invoked in the paper) is `LionsC12.truncation_maximal_regularity`, and the
@@ -299,8 +299,8 @@ theorem eLpNorm_toReal_eq_sqrt {F : ℝ → L2 Iπ} (hF : MemLp F 2 μ01) :
 /-- **The remark on the growth of the maximal-regularity constant.**  For `0 < ε ≤ 1` and every
 `N`: the truncated coefficient satisfies the `C^{0,1/2}` bounds uniformly in `N`; `u_N` is a Lions
 solution with `∂ₜu_N, A_{N,H}u_N ∈ C([0,1];H)`; `‖f_N‖²_{L²(0,1;H)} ≤ π C_f²`;
-`‖∂ₜu_N‖²_{L²(0,1;H)} ≥ (πε²/1536)(log(N+2) - 1)`; and every maximal-regularity constant
-`C ≥ 0` of `𝔞_N` satisfies `√((πε²/1536)(log(N+2) - 1)) ≤ C √π C_f`. -/
+`‖∂ₜu_N‖²_{L²(0,1;H)} ≥ (πε²/3072) log(N+1)`; and every maximal-regularity constant
+`C ≥ 0` of `𝔞_N` satisfies `√((πε²/3072) log(N+1)) ≤ C √π C_f`. -/
 theorem maxRegConstant_growth {ε : ℝ} (hε0 : 0 ≤ ε) (hε1 : ε ≤ 1) (N : ℕ) :
     (∀ t x, |aN D N ε t x - 1| ≤ ε / 480) ∧
     (∀ s t x, |aN D N ε t x - aN D N ε s x| ≤ 2 * |ε| * Cβ D * Real.sqrt |t - s|) ∧
@@ -310,13 +310,13 @@ theorem maxRegConstant_growth {ε : ℝ} (hε0 : 0 ≤ ε) (hε1 : ε ≤ 1) (N 
     (∀ t, ∀ z : H10 Iπ,
       form Iπ (aN D N ε) t (uNV D N ε t) z = ofL2 Iπ (AuNH D N ε t) z) ∧
     ∫ t in (0 : ℝ)..1, ‖fNH D N ε t‖ ^ 2 ≤ π * Cf D ^ 2 ∧
-    π * ε ^ 2 / 1536 * (Real.log ((N : ℝ) + 2) - 1) ≤ ∫ t in (0 : ℝ)..1, ‖utNH D N ε t‖ ^ 2 ∧
+    π * ε ^ 2 / 1536 * (Real.log ((N : ℝ) + 1) / 2) ≤ ∫ t in (0 : ℝ)..1, ‖utNH D N ε t‖ ^ 2 ∧
     ∀ C : ℝ, 0 ≤ C → IsMaxRegConstant (aN D N ε) C →
-      Real.sqrt (π * ε ^ 2 / 1536 * (Real.log ((N : ℝ) + 2) - 1)) ≤ C * (Real.sqrt π * Cf D) := by
+      Real.sqrt (π * ε ^ 2 / 1536 * (Real.log ((N : ℝ) + 1) / 2)) ≤ C * (Real.sqrt π * Cf D) := by
   have hf2 : ∫ t in (0 : ℝ)..1, ‖fNH D N ε t‖ ^ 2 ≤ π * Cf D ^ 2 := by
     refine le_trans (le_of_eq ?_) (integral_normSq_fN_le D hε0 hε1 N)
     congr 1; ext t; rw [fNH, norm_toL2c_sq]
-  have hu2 : π * ε ^ 2 / 1536 * (Real.log ((N : ℝ) + 2) - 1)
+  have hu2 : π * ε ^ 2 / 1536 * (Real.log ((N : ℝ) + 1) / 2)
       ≤ ∫ t in (0 : ℝ)..1, ‖utNH D N ε t‖ ^ 2 := by
     refine le_trans (maximal_regularity_constant_growth D ε N) (le_of_eq ?_)
     congr 1; ext t; rw [utNH, norm_toL2c_sq]
@@ -338,7 +338,7 @@ theorem maxRegConstant_growth {ε : ℝ} (hε0 : 0 ≤ ε) (hε1 : ε ≤ 1) (N 
     (isLionsSolution_uNV D N ε) hGm hw hAm
     (Eventually.of_forall fun t z => form_uNV D N ε t z)
   rw [eLpNorm_toReal_eq_sqrt hGm, eLpNorm_toReal_eq_sqrt hAm, eLpNorm_toReal_eq_sqrt hfm] at hineq
-  have h1 : Real.sqrt (π * ε ^ 2 / 1536 * (Real.log ((N : ℝ) + 2) - 1))
+  have h1 : Real.sqrt (π * ε ^ 2 / 1536 * (Real.log ((N : ℝ) + 1) / 2))
       ≤ Real.sqrt (∫ t in (0 : ℝ)..1, ‖utNH D N ε t‖ ^ 2) := Real.sqrt_le_sqrt hu2
   have h2 : Real.sqrt (∫ t in (0 : ℝ)..1, ‖fNH D N ε t‖ ^ 2) ≤ Real.sqrt π * Cf D := by
     have hCf : 0 ≤ Cf D := by

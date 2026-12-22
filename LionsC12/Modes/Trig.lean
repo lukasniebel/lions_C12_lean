@@ -15,9 +15,9 @@ profile `φ(x) = sin² x` and the modes
 
 The main results are
 
-* the derivative formulas `hasDerivAt_φ`, `hasDerivAt_p`, `hasDerivAt_p'`, `hasDerivAt_c`;
-* the pointwise bounds `abs_φ_le_one`, `abs_φ'_le_one`, `abs_φ''_le`, `abs_p_le_one`,
-  `abs_c_le_one`, `abs_p'_le`, `abs_p''_le`;
+* the derivative formulas `hasDerivAt_φ`, `hasDerivAt_p`, `hasDerivAt_p'`;
+* the pointwise bounds `abs_φ_le_one`, `abs_φ''_le`, `abs_p_le_one`, `abs_c_le_one`,
+  `abs_p'_le`, `abs_p''_le`;
 * the continuity of `φ`, `φ'`, `φ''` and of the modes and their derivatives;
 * the product-to-sum formulas `p_eq`, `c_eq`;
 * identity (2.4) in the form `hasDerivAt_coeff_profile`;

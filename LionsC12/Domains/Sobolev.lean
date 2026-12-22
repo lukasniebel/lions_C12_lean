@@ -12,7 +12,6 @@ closure of `C_c^∞(Ω)` in the Sobolev space `W^{1,2}(Ω)` defined by weak grad
 
 * `HasWeakGradL2 Ω v G` — `G ∈ L²(Ω;ℂ^d)` is the weak gradient of `v ∈ L²(Ω)` on `Ω`:
   `∫_Ω v ∂ᵢφ = -∫_Ω Gᵢ φ` for every real `φ ∈ C_c^∞(Ω)` and every `i`;
-  `hasWeakGradL2_iff_complex` — the same with complex test functions;
 * `W12ΩGraph d Ω` — `W^{1,2}(Ω)` with its norm `(‖v‖² + ‖G‖²)^{1/2}`, a closed subspace of
   `L²(Ω) × L²(Ω;ℂ^d)` (`isClosed_W12ΩGraph`); the weak gradient is unique on an open set
   (`hasWeakGradL2_unique`);

@@ -1,7 +1,6 @@
 module
 
 public import LionsC12.Spaces.Line
-public import LionsC12.Spaces.Line
 public import Mathlib.Analysis.Calculus.BumpFunction.Convolution
 public import Mathlib.Analysis.Calculus.ContDiff.Convolution
 public import Mathlib.Topology.Algebra.Module.LinearPMap
@@ -18,8 +17,7 @@ space: the closure of `C_c^∞(U)` in the Sobolev space `W^{1,2}(U)` defined by 
   with complex test functions (`integral_fderiv_mul_of_real`, real and imaginary parts);
 * `W12Graph U` — the subspace of `L²(U) × L²(U)` of the pairs `(v, v')`, that is `W^{1,2}(U)`
   with its norm `(‖v‖² + ‖v'‖²)^{1/2}`; it is closed (`isClosed_W12Graph`), and the weak
-  derivative is unique (`hasWeakDerivL2_unique`), so that `W12Graph U` is the graph of a closed
-  operator (`weakDerivOp`, `weakDerivOp_graph`, `weakDerivOp_isClosed`);
+  derivative is unique (`hasWeakDerivL2_unique`);
 * `hasWeakDerivL2_dx`, `H10Graph_le_W12Graph` — `∂ₓv` is the weak derivative of `v ∈ H¹₀(U)`;
 * `exists_smooth_approx` — mollification: a `C¹_c` function supported in an open set is the
   uniform limit, together with its derivative, of `C_c^∞` functions supported in a fixed compact

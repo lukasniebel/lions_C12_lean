@@ -68,8 +68,8 @@ theorem quasiMeasurePreserving_dilz {r : ℝ} (hr : 0 < r) (x₀ : EuclideanSpac
   (Measure.quasiMeasurePreserving_smul volume (inv_ne_zero hr.ne')).comp
     (measurePreserving_sub_right volume x₀).quasiMeasurePreserving
 
-theorem integrable_comp_dilz {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] {r : ℝ}
-    (hr : 0 < r) (x₀ : EuclideanSpace ℝ (Fin d)) {g : EuclideanSpace ℝ (Fin d) → F}
+theorem integrable_comp_dilz {F : Type*} [NormedAddCommGroup F] {r : ℝ} (hr : 0 < r)
+    (x₀ : EuclideanSpace ℝ (Fin d)) {g : EuclideanSpace ℝ (Fin d) → F}
     (hg : Integrable g) : Integrable fun x => g (dilz r x₀ x) :=
   (hg.comp_smul (inv_ne_zero hr.ne')).comp_sub_right x₀
 
