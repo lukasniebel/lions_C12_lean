@@ -9,35 +9,35 @@ A machine-checked **Lean 4** formalisation of the paper
 The two main results of the paper are proved in the paper's function spaces, with uniqueness of
 the Lions variational solution: **Theorem 1.1**, the counterexample to maximal `L²`-regularity on
 an interval, and **Corollary 1.2**, the counterexample on every bounded domain of every dimension.
-Lemma 2.1, Propositions 3.2–3.4, Lemma 4.1, Proposition 5.1, the remark on the growth of the
-maximal-regularity constant (Remark 5.2: the truncated problems have maximal `L²`-regularity, and
-every constant is at least `c ε √log N`), Lemma 6.1 and Propositions 6.2 and 6.3 are proved as
-stated.  One statement is formalised in part:
+Every other numbered statement is proved as well, by the argument of the paper: Lemma 2.1,
+Propositions 3.2–3.4, Lemma 4.1, Proposition 5.1, the remark on the growth of the maximal-regularity
+constant (Remark 5.2), Lemma 6.1, Propositions 6.2 and 6.3, and **Corollary 7.1**.  Two remarks:
 
-- **Corollary 7.1**: the failure of each of the four endpoint hypotheses is proved directly from
-  the construction, with the form part of the side conditions of Achache–Ouhabaz; the cited
-  sufficiency theorems and the operator-theoretic part of those side conditions (self-adjoint
-  realisations, square roots, the Kato property) are not formalised.
+- **Corollary 7.1** rests, in the paper, on four theorems of the literature (Dier, Haak–Ouhabaz,
+  Achache–Ouhabaz, Auscher–Egert).  These are stated in Lean and *not* proved.  There are two Lean
+  theorems with the conclusion of the corollary: one follows the paper and has the four cited theorems
+  as explicit hypotheses; the other has no such hypothesis and is proved directly from the
+  construction.
+- **Remark 3.1**, a comment without a claim, has no Lean counterpart.
 
-Remark 3.1, a comment without a claim, has no Lean counterpart.  The development is built on
-[mathlib](https://github.com/leanprover-community/mathlib4) alone: the Sobolev spaces `H¹₀`, their
-anti-duals, the Lions solutions and the uniqueness theorem are constructed and proved here.  Where
-the formal statements or arguments are not literally those of the paper, the difference is
-recorded: in summary [below](#deviations-from-the-paper), and completely in
+The development is built on [mathlib](https://github.com/leanprover-community/mathlib4) alone: the
+Sobolev spaces `H¹₀`, their anti-duals, the Lions solutions and the uniqueness theorem are constructed
+and proved here.  Where the formal statements or arguments are not literally those of the paper, the
+difference is recorded: in summary [below](#deviations-from-the-paper), and completely in
 [`DEVIATIONS.md`](DEVIATIONS.md).
 
-- **About 21,000 lines of Lean** in 61 modules.
+- **About 21,000 lines of Lean** in 69 modules.
 - **No `sorry`** and no `admit` in the library or in `Solution.lean`; `Challenge.lean`, the
   specification, ends in two deliberate `sorry`s, which `Solution.lean` replaces.
 - **No custom axiom.** Every theorem of the library depends only on `propext`,
   `Classical.choice` and `Quot.sound`, and so do the two compared theorems of `Solution.lean`.
-  The release gate checks this for each of the 1339 public theorems of the `LionsC12` namespace
+  The release gate checks this for each of the 1348 public theorems of the `LionsC12` namespace
   (private declarations, instances and generated lemmas excluded) through
   [`LionsC12/AxiomAudit.lean`](LionsC12/AxiomAudit.lean), whose inventory it compares with a
   fresh enumeration of the built library.
 - **Comparator.** `Solution.lean` is checked against `Challenge.lean` by
   [Comparator](https://github.com/leanprover/comparator) with the Lean kernel and the independent
-  kernels NanoDa and con-ron (`scripts/verify-comparator.sh`, also run in CI on every push).
+  kernels NanoDa and con-ron (`scripts/verify-comparator.sh`, also run in CI on `main` and on pull requests).
 - **The Challenge statement.** [`Challenge.lean`](Challenge.lean) states Theorem 1.1 and
   Corollary 1.2 with mathlib notions and the short definitions of the statement layer, and
   [`Solution.lean`](Solution.lean) proves both from the library.
@@ -59,17 +59,21 @@ same on every bounded open `Ω ⊆ ℝ^d`, `d ≥ 1`, with the isotropic coeffic
 `𝔅 = 𝔟 Id_d` and the spaces `L²(Ω;ℂ)`, `H¹₀(Ω;ℂ)`, `H⁻¹(Ω;ℂ)`; the proof does not use boundedness
 or connectedness, and `LionsC12.lions_counterexample_open` states it for every non-empty open set.
 
-**The other statements.**  Lemma 2.1 (`lemma_2_1`); Propositions 3.2–3.4 (`abs_a_sub_le`,
-`not_holder_Linfty`, `domain_eq_H2`, `not_uniform_bound_on_D₀`); Lemma 4.1 and Proposition 5.1
-(`LionsC12/Interval/Solution.lean`, `LionsC12/Interval/Theorem.lean`); the growth of the
-maximal-regularity constant of the truncations: they have maximal regularity, and
-`C_N ≥ cε√log N` (`truncation_maximal_regularity`, `truncation_maxReg_growth`);
-Lemma 6.1 (`zero_extension_flux`); Propositions 6.2 and 6.3 in the paper's spaces
-(`lions_counterexample_fullspace`); and Corollary 7.1 (`endpoint_hypotheses_fail`): the coefficient
-path has infinite variation in `L^∞`, there is no Dini modulus, neither the coefficient nor the
-form path is piecewise `H^{1/2}`, and the Auscher–Egert square condition fails.  The paper deduces
-Corollary 7.1 from the theorems of Dier, Haak–Ouhabaz, Achache–Ouhabaz and Auscher–Egert; the
-formalisation proves the failure of each hypothesis directly, without them.
+**The other statements.**
+
+| Paper | Lean |
+|---|---|
+| Lemma 2.1 | `lemma_2_1` |
+| Proposition 3.2 | `abs_a_sub_one_le`, `abs_a_sub_le` |
+| Proposition 3.3 | `exists_holder_quotient_ge`, `not_holder_Linfty` |
+| Proposition 3.4 | `domain_eq_H2`, `not_uniform_bound_on_D₀` |
+| Lemma 4.1 | `continuous_uV`, `hasDerivAt_ofH10_uV`, `integrableOn_utH`, `not_exists_L2_rep_uV'` |
+| Proposition 5.1 | `continuous_fH`, `equation_uV` |
+| Remark 5.2 | `truncation_maximal_regularity`, `truncation_optimalMaxRegConstant` |
+| Lemma 6.1 | `zero_extension_flux` |
+| Proposition 6.2 | `line_counterexample` |
+| Proposition 6.3 | `fullspace_counterexample` |
+| Corollary 7.1 | `endpoint_exclusions_of_cited_theorems`, `endpoint_exclusions` |
 
 **Lions' theorem.**  The paper cites Lions' theorem for uniqueness.  The formalisation proves it:
 on real Gelfand triples (existence by Lions' projection theorem, the Lions–Magenes energy identity,
@@ -114,14 +118,18 @@ The complete list is [`DEVIATIONS.md`](DEVIATIONS.md).  In summary:
 - **Uniqueness** is proved under weaker hypotheses than the paper's (non-negativity of the form in
   place of coercivity).  `D(A_{0,H})` is the domain of the realisation of the form, which is
   `H² ∩ H¹₀` (`domain_one_eq_H2`).
-- **Explicit constants** in place of `C`: `‖p_K‖_{V'} ≤ 6/K`, `|𝔞 − 1| ≤ ε/480`, the constant
-  `π/1536` in the growth of the maximal-regularity constant.  Maximal regularity of the truncations
-  is proved by Lions' theorem in the triple `H² ∩ H¹₀ ⊂ H¹₀ ⊂ (H² ∩ H¹₀)'` rather than from
-  smoothness of the truncated coefficient.
-- **Routes.** Propositions 3.3 and the lower bounds of Section 7 evaluate at `x = 0` instead of
-  testing against a Fourier coefficient; `U ∈ C¹([0,1];V_Ω')` in Corollary 1.2 is proved without
-  dilation estimates in `H⁻¹`; Corollary 7.1 is proved directly, and the cited sufficiency theorems
-  are not formalised.
+- **Explicit constants** in place of `C`: `‖p_K‖_{V'} ≤ 6/K`, `|𝔞 − 1| ≤ ε/480`,
+  `‖∂ₜu_N‖² ≥ (πε²/3072) log(N+1)`.
+- **Theorems of the literature.**  Lions' uniqueness theorem and the maximal regularity of the truncated
+  problems, which the paper cites, are proved.  The four theorems cited in Section 7 are stated and
+  enter the paper's proof of Corollary 7.1 as hypotheses.
+- **Additions.** Corollary 1.2 on every non-empty open set; Corollary 7.1 without the cited theorems;
+  the exact operator norm of a form increment.
+- **Routes.** The proofs follow the paper.  Two steps differ in form: in Corollary 1.2,
+  `U ∈ C¹([0,1];V_Ω')` is read off from `∂ₜU = F + div(𝔟∇U)` on `Ω`, after the change of variables,
+  rather than on `ℝ^d` before it; and in Section 7 the square root of `A_H(t)` comes from the
+  functional calculus of the bounded operator `A_H(t)⁻¹`, since mathlib has no spectral theorem for
+  unbounded operators.
 
 ## Guarantees
 
@@ -180,7 +188,7 @@ no elan.  On Linux x86-64, [`scripts/bootstrap-lean.sh`](scripts/bootstrap-lean.
 official Lean `v4.35.0` release into `.toolchains/` and verifies its checksum, compiles a small
 `LD_PRELOAD` library from [`scripts/proc_exe_shim.c`](scripts/proc_exe_shim.c) (for environments
 without procfs), fetches the dependencies pinned in `lake-manifest.json` and downloads the mathlib
-cache.  [`scripts/lake`](scripts/lake) and [`scripts/lean`](scripts/lean) run `lake` and `lean` of
+cache.  It needs `curl`, `git`, `zstd`, `flock` and a C compiler.  [`scripts/lake`](scripts/lake) and [`scripts/lean`](scripts/lean) run `lake` and `lean` of
 that installation.
 
 ```bash
@@ -200,14 +208,15 @@ LEAN_NUM_THREADS=4 bash scripts/audit.sh
 LionsC12/               the library
   Paper/                the statement layer (the definitions of Challenge.lean)
   Spaces/               L², H¹₀, H⁻¹ and W^{1,2} on the line; the forms; time derivatives
-  Lions/                Lions' theorem: real Gelfand triples, complex realification
+  Lions/                Lions' theorem: real Gelfand triples, complex realification; the
+                        square root of the realisation of a symmetric form
   Construction/         the definitions of the construction; existence of the cutoffs
   Modes/, Coefficient/, Solution/, Forcing/
                         §§2–5 for the explicit functions (classical derivatives)
   Interval/             §§1–5 in the paper's spaces: Theorem 1.1, Lemma 2.1, Prop. 3.4,
                         Lemma 4.1, Prop. 5.1, the growth of the maximal-regularity constant
-  Transfer/             §6: zero extension and parabolic rescaling; Lemma 6.1
-  Domains/              §6 and Corollary 1.2 in the paper's spaces
+  Transfer/             §6: zero extension, Lemma 6.1 and Prop. 6.2
+  Domains/              §6: Prop. 6.3, the localisation and Corollary 1.2
   Endpoint/             §7: Corollary 7.1
   AxiomAudit.lean       the axiom report (generated)
 LionsC12.lean           the root module, importing the whole library
@@ -219,7 +228,7 @@ Check.lean              the release surface
 CheckDecls.lean         the check that every declaration cited in the blueprint exists
 CORRESPONDENCE.md       paper ↔ Lean, statement by statement
 DEVIATIONS.md           every deviation from the paper
-docs/MODULE_MAP.md      every module, with its content and imports
+docs/MODULE_MAP.md      every module, with its content and imports (generated)
 blueprint/              the Lean blueprint
 home_page/              the landing page of the documentation site
 scripts/                the release gate, the pinned toolchain and the Comparator check
@@ -231,7 +240,8 @@ scripts/                the release gate, the pinned toolchain and the Comparato
 [leanblueprint](https://github.com/PatrickMassot/leanblueprint), with one chapter per section of the
 paper and one for Lions' theorem.  Each node carries the statement, the Lean declarations that
 formalise it, and its dependencies; where the Lean statement or proof differs from the paper, a
-paragraph **Lean form** after the node says how.  Every node is formalised.
+paragraph **Lean form** after the node says how.  Every node has a Lean counterpart; the node of the
+four theorems cited in Section 7 consists of statements only.
 
 To build it, install `leanblueprint` (it needs a TeX distribution and Graphviz) and run
 `leanblueprint web` or `leanblueprint pdf` from the repository root.  The release gate checks that
@@ -246,9 +256,9 @@ The Lean code, the blueprint and the documentation were written by AI coding age
 Claude models, run through Claude Code); the author of the paper supplied the paper and directed and
 supervised the work.  Lean checks the proofs against the formal statements; the correspondence
 between those statements and the paper is documented in [`CORRESPONDENCE.md`](CORRESPONDENCE.md) and
-[`DEVIATIONS.md`](DEVIATIONS.md).  The author reviewed that the statements are the intended theorems;
-each public statement, the Challenge statement among them, was compared with the paper by
-independent AI review passes, and [Comparator](https://github.com/leanprover/comparator) checks
+[`DEVIATIONS.md`](DEVIATIONS.md).  The author reviewed that the two statements of
+[`Challenge.lean`](Challenge.lean) are the intended theorems.  The statements of Sections 2–7 and the
+proof routes were compared with the paper by AI review passes only.  [Comparator](https://github.com/leanprover/comparator) checks
 `Solution.lean` against `Challenge.lean` with the Lean kernel and the independent kernels NanoDa and
 con-ron.  This is not external peer review.
 

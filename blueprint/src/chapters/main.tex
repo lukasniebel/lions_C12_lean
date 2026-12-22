@@ -29,7 +29,24 @@ Sobolev space, anti-dual or Bochner space is assumed.
 \textbf{Lean form.}  \texttt{H10 U} is a type synonym of the closed submodule
 \texttt{H10Graph U}, with its Hilbert-space structure declared explicitly; this avoids a
 type-class search that does not terminate for the anti-dual of a submodule.  The inner product
-of $V$ is $\langle v,w\rangle_H+\langle\partial_xv,\partial_xw\rangle_H$.
+of $V$ is $\langle v,w\rangle_H+\langle\partial_xv,\partial_xw\rangle_H$.  The paper normalises
+$\norm{v}_V=\norm{\partial_xv}_H$ on $(0,\pi)$; the two norms are equivalent by
+Lemma~\ref{lem:poincare}.
+
+\begin{lemma}[Poincar\'e's inequality]
+  \label{lem:poincare}
+  \lean{LionsC12.norm_val_le_pi_mul_norm_dx, LionsC12.norm_sq_H10_le}
+  \leanok
+  \uses{def:spaces}
+  $\norm{v}_H\leq\pi\norm{\partial_xv}_H$ for $v\in V=\Sob_0^1((0,\pi);\CC)$; hence
+  $\norm{\partial_xv}_H^2\leq\norm{v}_H^2+\norm{\partial_xv}_H^2\leq(1+\pi^2)\norm{\partial_xv}_H^2$.
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  The fundamental theorem of calculus and the Cauchy--Schwarz inequality for $\C^1$ functions, and
+  density.
+\end{proof}
 
 \begin{definition}[The forms and the variational solutions]
   \label{def:lions-solution}

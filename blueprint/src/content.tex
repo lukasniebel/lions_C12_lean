@@ -11,7 +11,8 @@ Corollary~1.2), Section~2 (spatial oscillatory modes), Section~3 (time blocks, f
 the coefficient), Section~4 (the variational solution and its time derivative), Section~5
 (cancellation and the forcing), Section~6 (full-space and bounded-domain consequences) and
 Section~7 (comparison with endpoint hypotheses in the literature).  A last chapter records the
-part of Lions' theory that the formalisation proves, which the paper cites.  The paper is cited
+part of Lions' theory, and of the theory of symmetric forms, that the formalisation proves and the
+paper uses as known.  The paper is cited
 by its own statement numbers and LaTeX labels --- ``Theorem~1.1 of the paper'',
 ``\texttt{eq:reciprocal-sums}'' --- and a \texttt{\textbackslash ref} inside the blueprint
 prints the \emph{blueprint's} number, which is in general not the paper's.
@@ -24,7 +25,9 @@ this repository, elaborate, and together say what the statement says; for a
 \texttt{definition} node it means that the Lean definition exists and formalises the object
 described.  \texttt{\textbackslash leanok} inside a \emph{proof} means that the Lean proofs of
 those declarations are complete --- no \texttt{sorry}, and no hypothesis that the paper does not
-also have or discharge.  Every statement of the blueprint carries a \texttt{\textbackslash lean}
+also have or discharge.  One theorem, \texttt{endpoint\_exclusions\_of\_cited\_theorems}
+(Corollary~\ref{cor:endpoint}), has four theorems of the literature as hypotheses, exactly where the
+paper cites them; they are stated in Definition~\ref{def:cited-theorems} and not proved.  Every statement of the blueprint carries a \texttt{\textbackslash lean}
 list and \texttt{\textbackslash leanok}, and so does every proof.  This includes every numbered
 statement of the paper except Remark~3.1 (\emph{Choice of the frequencies}), which makes no
 claim used later and has no Lean counterpart.  Theorem~\ref{thm:main} is
@@ -60,5 +63,5 @@ the differences are recorded; a green statement with no such paragraph is formal
 \chapter{Comparison with endpoint hypotheses in the literature}
 \input{chapters/endpoint}
 
-\chapter{Lions' theorem}
+\chapter{Lions' theorem and symmetric forms}
 \input{chapters/lions}
