@@ -3,23 +3,30 @@ module
 public import LionsC12.Construction.Defs
 public import LionsC12.Coefficient.Blocks
 public import LionsC12.Coefficient.Support
+public import LionsC12.Coefficient.Holder
+public import LionsC12.Modes.Trig
+public import Mathlib.MeasureTheory.Function.LpSeminorm.Basic
 
 /-!
 # Proposition 3.3: sharpness within the Hölder scale
 
-We show that the coefficient `𝔞 = 1 + ε β` is not `α`-Hölder continuous in time for any
-`1/2 < α < 1`, by exhibiting, inside each block `I_j`, two times `t`, `t + h` in the middle
-third `J_j` with
+The coefficient `𝔞 = 1 + ε β` is not `α`-Hölder continuous in time with values in `L^∞(0,π)` for
+any `1/2 < α < 1`.  The proof is the paper's.
 
-* `h = π / (2 K_{j,1}²)`,
-* `|β(t + h, 0) - β(t, 0)| ≥ 13 / (15 K_{j,1})`.
+* The increments are tested against the Fourier coefficient
+  `Λ_K(ζ) = (2/π) ∫₀^π ζ(x) cos(Kx) dx` (`fourierCoeff`), which satisfies
+  `|Λ_K(ζ)| ≤ 2 ‖ζ‖_{L^∞(0,π)}` (`abs_fourierCoeff_le`).
+* On the middle third `J_j` the cutoff is `1`, and spatial orthogonality removes every mode except
+  the one that is tested: `Λ_{K_{j,m}}(𝔞(t) - 𝔞(s)) = ε K_{j,m}⁻¹ (sin θ_{j,m}(t) - sin θ_{j,m}(s))`
+  for `s, t ∈ J_j` (`fourierCoeff_a_sub`).
+* With `K = K_{j,1}`, `h_j = π/(2K²)` and `t_j = τ_j + n_j π/K²` such that `t_j, t_j + h_j ∈ J_j`
+  (`exists_time_pair`) this gives `|Λ_K(𝔞(t_j + h_j) - 𝔞(t_j))| = ε/K`, hence
+  `‖𝔞(t_j + h_j) - 𝔞(t_j)‖_{L^∞(0,π)} ≥ ε/(2K)` (`exists_increment_ge`).
+* The `α`-Hölder quotient is at least `2^{α-1} π^{-α} ε K^{2α-1}` (`exists_holder_quotient_ge`),
+  which is unbounded (`not_holder_Linfty`).
 
-Compared with the paper we evaluate at the single point `x = 0` (where `cos (K x) = 1` for all
-modes) instead of testing against the Fourier coefficient `Λ_K`; the lacunarity of the
-frequencies makes the higher modes a geometrically small perturbation of the first one.
-
-Since `h ^ α = (π / (2 K²)) ^ α`, the resulting Hölder quotient is bounded below by a constant
-times `K ^ (2α - 1) → ∞`, which gives `not_holder`.
+The paper takes `j` sufficiently large; for the frequencies of the construction every `j ≥ 1` will
+do.
 -/
 
 
@@ -29,7 +36,8 @@ noncomputable section
 
 namespace LionsC12
 
-open Real
+open MeasureTheory Set Real
+open scoped ENNReal
 
 variable (D : Cutoffs)
 
@@ -79,211 +87,216 @@ theorem exists_nat_step {X L : ℝ} (hX : 0 < X) (hL : 0 < L) (hXL : 9 * π ≤ 
     rw [h4] at h3
     linarith
 
-/-! ### The coefficient at `x = 0` -/
+theorem J_subset_Icc {j : ℕ} (hj : 1 ≤ j) : J j ⊆ Icc (0 : ℝ) 1 := fun _ hs => by
+  have h := I_subset hj (J_subset_I hj hs)
+  exact ⟨by linarith [h.1], by linarith [h.2]⟩
 
-/-- On the middle third of a block, `β(t, 0)` is the plain sum of the mode amplitudes:
-`cos (K_{j,m} · 0) = 1` and `η_j(t) = 1` there. -/
-theorem β_at_zero_of_mem_J {j : ℕ} (hj : 1 ≤ j) {t : ℝ} (ht : t ∈ J j) :
-    β D t 0 = ∑ m ∈ Finset.Icc 1 (M j), ((K j m : ℝ))⁻¹ * sin (θ j m t) := by
-  rw [β_eq_block D (J_subset_I hj ht) 0]
-  simp only [βblock, βmode, mul_zero, Real.cos_zero, mul_one,
-    ηj_eq_one_of_mem_J D hj ht, one_mul]
+/-! ### The Fourier coefficient `Λ_K` -/
 
-/-- The modes `m ≥ 2` of the block `j` carry at most `1/15` of the first amplitude. -/
-theorem sum_erase_K_inv_le {j : ℕ} (hj : 1 ≤ j) :
-    ∑ m ∈ (Finset.Icc 1 (M j)).erase 1, ((K j m : ℝ))⁻¹ ≤ ((K j 1 : ℝ))⁻¹ / 15 := by
-  have h1 : (1 : ℕ) ∈ Finset.Icc 1 (M j) := Finset.mem_Icc.mpr ⟨le_rfl, hj⟩
-  have hsum : (∑ m ∈ (Finset.Icc 1 (M j)).erase 1, ((K j m : ℝ))⁻¹) + ((K j 1 : ℝ))⁻¹
-      = ∑ m ∈ Finset.Icc 1 (M j), ((K j m : ℝ))⁻¹ :=
-    Finset.sum_erase_add _ _ h1
-  have hSdef : S j = ∑ m ∈ Finset.Icc 1 (M j), ((K j m : ℝ))⁻¹ := rfl
-  have hS : S j ≤ ℓ j / 15 := S_le hj
-  have hK1 : ((K j 1 : ℝ))⁻¹ = ℓ j / 16 := by
-    rw [K_inv_eq hj]
-    norm_num
-  linarith
+/-- The Fourier coefficient `Λ_K(ζ) = (2/π) ∫₀^π ζ(x) cos(Kx) dx`. -/
+def fourierCoeff (K : ℕ) (ζ : ℝ → ℝ) : ℝ := 2 / π * ∫ x in (0 : ℝ)..π, ζ x * cos (K * x)
 
-/-! ### The lower bound -/
+/-- `|Λ_K(ζ)| ≤ 2 ‖ζ‖_{L^∞(0,π)}`. -/
+theorem abs_fourierCoeff_le (K : ℕ) {ζ : ℝ → ℝ}
+    (hm : AEStronglyMeasurable ζ (volume.restrict (Ioo 0 π)))
+    (hζ : eLpNorm ζ ∞ (volume.restrict (Ioo 0 π)) ≠ ⊤) :
+    |fourierCoeff K ζ| ≤ 2 * (eLpNorm ζ ∞ (volume.restrict (Ioo 0 π))).toReal := by
+  set C := (eLpNorm ζ ∞ (volume.restrict (Ioo 0 π))).toReal with hC
+  have hae : ∀ᵐ x ∂(volume.restrict (Ioo 0 π)), |ζ x| ≤ C := by
+    have h := ae_le_eLpNormEssSup (f := ζ) (μ := volume.restrict (Ioo 0 π))
+    filter_upwards [h] with x hx
+    rw [← eLpNorm_exponent_top hm] at hx
+    have := ENNReal.toReal_mono hζ hx
+    rwa [toReal_enorm, Real.norm_eq_abs] at this
+  have hae' : ∀ᵐ x, x ∈ Set.uIoc 0 π → ‖ζ x * cos (K * x)‖ ≤ C := by
+    rw [uIoc_of_le pi_pos.le]
+    have h1 := (ae_restrict_iff' measurableSet_Ioo).1 hae
+    filter_upwards [h1, Measure.ae_ne volume π] with x hx hxπ hmem
+    rw [Real.norm_eq_abs, abs_mul]
+    exact (mul_le_of_le_one_right (abs_nonneg _) (abs_cos_le_one _)).trans
+      (hx ⟨hmem.1, lt_of_le_of_ne hmem.2 hxπ⟩)
+  have hI := intervalIntegral.norm_integral_le_of_norm_le_const_ae hae'
+  rw [sub_zero, abs_of_pos pi_pos, Real.norm_eq_abs] at hI
+  rw [fourierCoeff, abs_mul, abs_of_pos (div_pos two_pos pi_pos)]
+  calc 2 / π * |∫ x in (0 : ℝ)..π, ζ x * cos (K * x)| ≤ 2 / π * (C * π) := by gcongr
+    _ = 2 * C := by field_simp
 
-/-- Lower bound at `x = 0` on the middle third: for `j ≥ 1` there are `t, t + h ∈ J j` with
-`h = π / (2 K_{j,1}²)` and `|β(t+h,0) - β(t,0)| ≥ 13 / (15 K_{j,1})`. -/
-theorem exists_pair_lower_bound {j : ℕ} (hj : 1 ≤ j) :
-    ∃ t h : ℝ, 0 < h ∧ t ∈ J j ∧ t + h ∈ J j ∧ h = π / (2 * (K j 1 : ℝ) ^ 2) ∧
-      13 / (15 * (K j 1 : ℝ)) ≤ |β D (t + h) 0 - β D t 0| := by
+/-- `Λ_K` of a finite cosine sum is its `K`-th coefficient, by orthogonality of the cosines on
+`(0,π)`. -/
+theorem fourierCoeff_sum_cos (s : Finset ℕ) (Kf : ℕ → ℕ) (b : ℕ → ℝ) {n : ℕ} (hn : n ∈ s)
+    (hK : ∀ m ∈ s, Kf m ≠ 0) (hinj : ∀ m ∈ s, Kf m = Kf n → m = n) :
+    fourierCoeff (Kf n) (fun x => ∑ m ∈ s, b m * cos (Kf m * x)) = b n := by
+  have hterm : ∀ m ∈ s, (∫ x in (0 : ℝ)..π, b m * (cos (Kf m * x) * cos (Kf n * x)))
+      = if m = n then b n * (π / 2) else 0 := by
+    intro m hm
+    rw [intervalIntegral.integral_const_mul, integral_cos_mul_cos]
+    by_cases hmn : m = n
+    · subst hmn
+      simp [hK m hm]
+    · rw [ite_eq_right fun h => hmn (hinj m hm h), ite_eq_right hmn, mul_zero]
+  have hsum : (∫ x in (0 : ℝ)..π, (∑ m ∈ s, b m * cos (Kf m * x)) * cos (Kf n * x))
+      = b n * (π / 2) := by
+    simp_rw [Finset.sum_mul, mul_assoc]
+    rw [intervalIntegral.integral_finsetSum fun m _ => Continuous.intervalIntegrable
+      (by fun_prop) _ _, Finset.sum_congr rfl hterm, Finset.sum_ite_eq' s n, ite_eq_left hn]
+  rw [fourierCoeff, hsum]
+  field_simp
+
+/-! ### The increments of the coefficient on `J_j` -/
+
+/-- On the middle third of a block,
+`𝔞(t,x) - 𝔞(s,x) = ∑_m ε K_{j,m}⁻¹ (sin θ_{j,m}(t) - sin θ_{j,m}(s)) cos(K_{j,m} x)`. -/
+theorem a_sub_eq_sum_of_mem_J (ε : ℝ) {j : ℕ} (hj : 1 ≤ j) {s t : ℝ} (hs : s ∈ J j) (ht : t ∈ J j)
+    (x : ℝ) :
+    a D ε t x - a D ε s x = ∑ m ∈ Finset.Icc 1 (M j),
+      ε * ((K j m : ℝ))⁻¹ * (sin (θ j m t) - sin (θ j m s)) * cos (K j m * x) := by
+  rw [a, a, β_eq_block D (J_subset_I hj ht), β_eq_block D (J_subset_I hj hs), βblock, βblock,
+    add_sub_add_left_eq_sub, ← mul_sub, ← Finset.sum_sub_distrib, Finset.mul_sum]
+  refine Finset.sum_congr rfl fun m _ => ?_
+  rw [βmode, βmode, ηj_eq_one_of_mem_J D hj ht, ηj_eq_one_of_mem_J D hj hs]
+  ring
+
+/-- **Spatial orthogonality removes every mode except the tested one**: for `s, t ∈ J_j`,
+`Λ_{K_{j,m}}(𝔞(t) - 𝔞(s)) = ε K_{j,m}⁻¹ (sin θ_{j,m}(t) - sin θ_{j,m}(s))`. -/
+theorem fourierCoeff_a_sub (ε : ℝ) {j : ℕ} (hj : 1 ≤ j) {s t : ℝ} (hs : s ∈ J j) (ht : t ∈ J j)
+    {m : ℕ} (hm : m ∈ Finset.Icc 1 (M j)) :
+    fourierCoeff (K j m) (fun x => a D ε t x - a D ε s x)
+      = ε * ((K j m : ℝ))⁻¹ * (sin (θ j m t) - sin (θ j m s)) := by
+  rw [funext (a_sub_eq_sum_of_mem_J D ε hj hs ht)]
+  exact fourierCoeff_sum_cos _ (K j)
+    (fun m => ε * ((K j m : ℝ))⁻¹ * (sin (θ j m t) - sin (θ j m s))) hm
+    (fun m _ => (K_pos hj).ne') fun m' _ h => K_injOn hj h
+
+theorem aestronglyMeasurable_a_sub (ε t s : ℝ) (μ : Measure ℝ) :
+    AEStronglyMeasurable (fun x => a D ε t x - a D ε s x) μ :=
+  ((continuous_a_x D ε t).sub (continuous_a_x D ε s)).aestronglyMeasurable
+
+theorem eLpNorm_a_sub_ne_top (ε t s : ℝ) :
+    eLpNorm (fun x => a D ε t x - a D ε s x) ∞ (volume.restrict (Ioo 0 π)) ≠ ⊤ := by
+  have hb : ∀ r x, |a D ε r x| ≤ 1 + |ε| * (1 / 480) := fun r x => by
+    rw [a]
+    refine (abs_add_le _ _).trans ?_
+    rw [abs_one, abs_mul]
+    gcongr
+    exact abs_β_le D r x
+  rw [eLpNorm_exponent_top (aestronglyMeasurable_a_sub D ε t s _)]
+  refine (eLpNormEssSup_lt_top_of_ae_bound (C := 2 * (1 + |ε| * (1 / 480)))
+    (Filter.Eventually.of_forall fun x => ?_)).ne
+  rw [Real.norm_eq_abs]
+  linarith [abs_sub (a D ε t x) (a D ε s x), hb t x, hb s x]
+
+/-- For `s, t ∈ J_j` and every mode of the block,
+`ε K_{j,m}⁻¹ |sin θ_{j,m}(t) - sin θ_{j,m}(s)| ≤ 2 ‖𝔞(t) - 𝔞(s)‖_{L^∞(0,π)}`. -/
+theorem mul_abs_sin_sub_le_eLpNorm {ε : ℝ} (hε : 0 ≤ ε) {j : ℕ} (hj : 1 ≤ j) {s t : ℝ}
+    (hs : s ∈ J j) (ht : t ∈ J j) {m : ℕ} (hm : m ∈ Finset.Icc 1 (M j)) :
+    ε * ((K j m : ℝ))⁻¹ * |sin (θ j m t) - sin (θ j m s)| ≤
+      2 * (eLpNorm (fun x => a D ε t x - a D ε s x) ∞ (volume.restrict (Ioo 0 π))).toReal := by
+  have h := abs_fourierCoeff_le (K j m) (aestronglyMeasurable_a_sub D ε t s _)
+    (eLpNorm_a_sub_ne_top D ε t s)
+  rwa [fourierCoeff_a_sub D ε hj hs ht hm, abs_mul, abs_of_nonneg (by positivity)] at h
+
+/-! ### The choice of the times and the lower bound -/
+
+/-- The times `t_j = τ_j + n_j π/K²` and `t_j + h_j`, `h_j = π/(2K²)`, `K = K_{j,1}`, both in the
+middle third `J_j`; between them `sin θ_{j,1}` changes by `±1`. -/
+theorem exists_time_pair {j : ℕ} (hj : 1 ≤ j) :
+    ∃ t h : ℝ, 0 < h ∧ h = π / (2 * (K j 1 : ℝ) ^ 2) ∧ t ∈ J j ∧ t + h ∈ J j ∧
+      |sin (θ j 1 (t + h)) - sin (θ j 1 t)| = 1 := by
   have hπ : (0 : ℝ) < π := Real.pi_pos
   have hπ4 : π ≤ 4 := Real.pi_le_four
   have hx512 : (512 : ℝ) ≤ (K j 1 : ℝ) := by exact_mod_cast K_ge hj le_rfl
   have hx0 : (0 : ℝ) < (K j 1 : ℝ) := by linarith
-  have hxne : (K j 1 : ℝ) ≠ 0 := ne_of_gt hx0
   have hxsq : (0 : ℝ) < (K j 1 : ℝ) ^ 2 := pow_pos hx0 2
-  have hℓ0 : 0 < ℓ j := ℓ_pos hj
-  have hxℓ : (K j 1 : ℝ) * ℓ j = 16 := by
-    simpa using K_mul_ℓ (j := j) (m := 1) hj
+  have hxℓ : (K j 1 : ℝ) * ℓ j = 16 := by simpa using K_mul_ℓ (j := j) (m := 1) hj
   have hℓx2 : (K j 1 : ℝ) ^ 2 * ℓ j = 16 * (K j 1 : ℝ) := by
     linear_combination (K j 1 : ℝ) * hxℓ
-  -- choose the integer `n`
   obtain ⟨n, hn1, hn2⟩ :=
-    exists_nat_step (X := (K j 1 : ℝ) ^ 2) (L := ℓ j) hxsq hℓ0 (by linarith)
-  obtain ⟨t₀, ht₀⟩ : ∃ t : ℝ, t = τ j + (n : ℝ) * π / (K j 1 : ℝ) ^ 2 := ⟨_, rfl⟩
-  obtain ⟨h₀, hh₀⟩ : ∃ h : ℝ, h = π / (2 * (K j 1 : ℝ) ^ 2) := ⟨_, rfl⟩
-  have hhalf : (0 : ℝ) < π / (2 * (K j 1 : ℝ) ^ 2) := div_pos hπ (by linarith)
-  have hh0 : 0 < h₀ := by rw [hh₀]; exact hhalf
-  have hcancel : ∀ c : ℝ, (K j 1 : ℝ) ^ 2 * (c / (K j 1 : ℝ) ^ 2) = c := by
-    intro c
-    field_simp
-  -- both times lie in the middle third
-  have hJ1 : t₀ ∈ J j := by
-    have h1 : τ j + ℓ j / 3 ≤ t₀ := by rw [ht₀]; linarith
-    have h2 : t₀ ≤ τ j + 2 * ℓ j / 3 := by rw [ht₀]; linarith
-    exact Set.mem_Icc.mpr ⟨h1, h2⟩
-  have hJ2 : t₀ + h₀ ∈ J j := by
-    have h1 : τ j + ℓ j / 3 ≤ t₀ + h₀ := by rw [ht₀, hh₀]; linarith
-    have h2 : t₀ + h₀ ≤ τ j + 2 * ℓ j / 3 := by rw [ht₀, hh₀]; linarith
-    exact Set.mem_Icc.mpr ⟨h1, h2⟩
-  -- the two phases of the first mode
-  have hx2t : (K j 1 : ℝ) ^ 2 * (t₀ - τ j) = (n : ℝ) * π := by
-    rw [ht₀, show τ j + (n : ℝ) * π / (K j 1 : ℝ) ^ 2 - τ j
-        = (n : ℝ) * π / (K j 1 : ℝ) ^ 2 from by ring]
-    exact hcancel ((n : ℝ) * π)
-  have hx2h : (K j 1 : ℝ) ^ 2 * h₀ = π / 2 := by
-    rw [hh₀, ← div_div]
-    exact hcancel (π / 2)
-  have hθ1 : θ j 1 t₀ = (n : ℝ) * π := hx2t
-  have hθ2 : θ j 1 (t₀ + h₀) = (n : ℝ) * π + π / 2 := by
-    show (K j 1 : ℝ) ^ 2 * (t₀ + h₀ - τ j) = (n : ℝ) * π + π / 2
-    rw [show t₀ + h₀ - τ j = (t₀ - τ j) + h₀ from by ring, mul_add, hx2t, hx2h]
-  refine ⟨t₀, h₀, hh0, hJ1, hJ2, hh₀, ?_⟩
-  -- the difference is a single sum over the modes
-  have hsum : β D (t₀ + h₀) 0 - β D t₀ 0
-      = ∑ m ∈ Finset.Icc 1 (M j),
-          ((K j m : ℝ))⁻¹ * (sin (θ j m (t₀ + h₀)) - sin (θ j m t₀)) := by
-    rw [β_at_zero_of_mem_J D hj hJ2, β_at_zero_of_mem_J D hj hJ1, ← Finset.sum_sub_distrib]
-    exact Finset.sum_congr rfl fun m _ => by ring
-  have h1mem : (1 : ℕ) ∈ Finset.Icc 1 (M j) := Finset.mem_Icc.mpr ⟨le_rfl, hj⟩
-  have hsplit : ((K j 1 : ℝ))⁻¹ * (sin (θ j 1 (t₀ + h₀)) - sin (θ j 1 t₀))
-      + ∑ m ∈ (Finset.Icc 1 (M j)).erase 1,
-          ((K j m : ℝ))⁻¹ * (sin (θ j m (t₀ + h₀)) - sin (θ j m t₀))
-      = ∑ m ∈ Finset.Icc 1 (M j),
-          ((K j m : ℝ))⁻¹ * (sin (θ j m (t₀ + h₀)) - sin (θ j m t₀)) :=
-    Finset.add_sum_erase _
-      (fun m => ((K j m : ℝ))⁻¹ * (sin (θ j m (t₀ + h₀)) - sin (θ j m t₀))) h1mem
-  -- the first mode contributes exactly `K⁻¹`
-  have hfirst : |((K j 1 : ℝ))⁻¹ * (sin (θ j 1 (t₀ + h₀)) - sin (θ j 1 t₀))|
-      = ((K j 1 : ℝ))⁻¹ := by
-    rw [hθ1, hθ2, Real.sin_nat_mul_pi, Real.sin_add_pi_div_two, Real.cos_nat_mul_pi, sub_zero,
-      abs_mul, abs_of_nonneg (by positivity : (0 : ℝ) ≤ ((K j 1 : ℝ))⁻¹), abs_neg_one_pow,
-      mul_one]
-  -- the remaining modes are geometrically small
-  have htail : |∑ m ∈ (Finset.Icc 1 (M j)).erase 1,
-      ((K j m : ℝ))⁻¹ * (sin (θ j m (t₀ + h₀)) - sin (θ j m t₀))|
-      ≤ 2 * (((K j 1 : ℝ))⁻¹ / 15) := by
-    have hstep : ∀ m ∈ (Finset.Icc 1 (M j)).erase 1,
-        |((K j m : ℝ))⁻¹ * (sin (θ j m (t₀ + h₀)) - sin (θ j m t₀))|
-          ≤ 2 * ((K j m : ℝ))⁻¹ := by
-      intro m _
-      have hpos : (0 : ℝ) ≤ ((K j m : ℝ))⁻¹ := by positivity
-      rw [abs_mul, abs_of_nonneg hpos]
-      have hb : |sin (θ j m (t₀ + h₀)) - sin (θ j m t₀)| ≤ 2 := by
-        rw [abs_le]
-        constructor
-        · linarith [Real.neg_one_le_sin (θ j m (t₀ + h₀)), Real.sin_le_one (θ j m t₀)]
-        · linarith [Real.sin_le_one (θ j m (t₀ + h₀)), Real.neg_one_le_sin (θ j m t₀)]
-      have := mul_le_mul_of_nonneg_left hb hpos
-      linarith
-    calc |∑ m ∈ (Finset.Icc 1 (M j)).erase 1,
-            ((K j m : ℝ))⁻¹ * (sin (θ j m (t₀ + h₀)) - sin (θ j m t₀))|
-        ≤ ∑ m ∈ (Finset.Icc 1 (M j)).erase 1,
-            |((K j m : ℝ))⁻¹ * (sin (θ j m (t₀ + h₀)) - sin (θ j m t₀))| :=
-          Finset.abs_sum_le_sum_abs _ _
-      _ ≤ ∑ m ∈ (Finset.Icc 1 (M j)).erase 1, 2 * ((K j m : ℝ))⁻¹ :=
-          Finset.sum_le_sum hstep
-      _ = 2 * ∑ m ∈ (Finset.Icc 1 (M j)).erase 1, ((K j m : ℝ))⁻¹ := by
-          rw [Finset.mul_sum]
-      _ ≤ 2 * (((K j 1 : ℝ))⁻¹ / 15) := by
-          have := sum_erase_K_inv_le hj
-          linarith
-  -- combine the two contributions
-  have hlow : ((K j 1 : ℝ))⁻¹ - 2 * (((K j 1 : ℝ))⁻¹ / 15)
-      ≤ |β D (t₀ + h₀) 0 - β D t₀ 0| := by
-    rw [hsum, ← hsplit]
-    have habs := abs_sub_abs_le_abs_sub
-      (((K j 1 : ℝ))⁻¹ * (sin (θ j 1 (t₀ + h₀)) - sin (θ j 1 t₀)))
-      (-∑ m ∈ (Finset.Icc 1 (M j)).erase 1,
-        ((K j m : ℝ))⁻¹ * (sin (θ j m (t₀ + h₀)) - sin (θ j m t₀)))
-    rw [abs_neg, sub_neg_eq_add, hfirst] at habs
-    linarith
-  have hconv : 13 / (15 * (K j 1 : ℝ)) = ((K j 1 : ℝ))⁻¹ - 2 * (((K j 1 : ℝ))⁻¹ / 15) := by
-    have e : ((K j 1 : ℝ))⁻¹ - 2 * (((K j 1 : ℝ))⁻¹ / 15) = 13 / 15 * ((K j 1 : ℝ))⁻¹ := by
-      ring
-    rw [e, ← div_div, div_eq_mul_inv]
-  rw [hconv]
-  exact hlow
+    exists_nat_step (X := (K j 1 : ℝ) ^ 2) (L := ℓ j) hxsq (ℓ_pos hj) (by linarith)
+  have hh : (0 : ℝ) < π / (2 * (K j 1 : ℝ) ^ 2) := by positivity
+  refine ⟨τ j + n * π / (K j 1 : ℝ) ^ 2, π / (2 * (K j 1 : ℝ) ^ 2), hh, rfl,
+    ⟨by linarith, by linarith⟩, ⟨by linarith, by linarith⟩, ?_⟩
+  have hθ1 : θ j 1 (τ j + n * π / (K j 1 : ℝ) ^ 2) = n * π := by
+    rw [θ]; field_simp; ring
+  have hθ2 : θ j 1 (τ j + n * π / (K j 1 : ℝ) ^ 2 + π / (2 * (K j 1 : ℝ) ^ 2))
+      = n * π + π / 2 := by
+    rw [θ]; field_simp; ring
+  rw [hθ1, hθ2, Real.sin_nat_mul_pi, Real.sin_add_pi_div_two, Real.cos_nat_mul_pi, sub_zero,
+    abs_neg_one_pow]
+
+/-- For every `j ≥ 1` there are `t_j, t_j + h_j ∈ J_j`, `h_j = π/(2K²)`, `K = K_{j,1}`, with
+`‖𝔞(t_j + h_j) - 𝔞(t_j)‖_{L^∞(0,π)} ≥ ε/(2K)`. -/
+theorem exists_increment_ge {ε : ℝ} (hε : 0 ≤ ε) {j : ℕ} (hj : 1 ≤ j) :
+    ∃ t h : ℝ, 0 < h ∧ h = π / (2 * (K j 1 : ℝ) ^ 2) ∧ t ∈ J j ∧ t + h ∈ J j ∧
+      ε / (2 * (K j 1 : ℝ)) ≤
+        (eLpNorm (fun x => a D ε (t + h) x - a D ε t x) ∞ (volume.restrict (Ioo 0 π))).toReal := by
+  obtain ⟨t, h, hh, hheq, ht, hth, hsin⟩ := exists_time_pair hj
+  refine ⟨t, h, hh, hheq, ht, hth, ?_⟩
+  have h1 := mul_abs_sin_sub_le_eLpNorm D hε hj ht hth
+    (m := 1) (Finset.mem_Icc.2 ⟨le_rfl, hj⟩)
+  rw [hsin, mul_one] at h1
+  have hK : (0 : ℝ) < K j 1 := by exact_mod_cast K_pos hj
+  have e : ε / (2 * (K j 1 : ℝ)) = ε * ((K j 1 : ℝ))⁻¹ / 2 := by field_simp
+  rw [e]
+  linarith
 
 /-! ### Proposition 3.3 -/
 
-/-- Proposition 3.3: for every `1/2 < α < 1` and every `C` the `α`-Hölder quotient of
-`𝔞(·, 0)` is unbounded on `[0,1]`. -/
-theorem not_holder {ε : ℝ} (hε : 0 < ε) {α : ℝ} (hα : 1 / 2 < α) (hα1 : α < 1) (C : ℝ) :
-    ∃ s t : ℝ, s ∈ Set.Icc (0 : ℝ) 1 ∧ t ∈ Set.Icc (0 : ℝ) 1 ∧ s ≠ t ∧
-      C * |t - s| ^ α < |a D ε t 0 - a D ε s 0| := by
-  have hπ : (0 : ℝ) < π := Real.pi_pos
-  obtain ⟨δ, hδdef⟩ : ∃ d : ℝ, d = 2 * α - 1 := ⟨_, rfl⟩
-  have hδ : 0 < δ := by rw [hδdef]; linarith
-  have hδ2 : (2 : ℝ) * α = δ + 1 := by rw [hδdef]; ring
-  have hcoef : (0 : ℝ) < 13 * ε * 2 ^ α :=
-    mul_pos (by linarith : (0 : ℝ) < 13 * ε) (Real.rpow_pos_of_pos (by norm_num) α)
-  -- choose a block index with a very large first frequency
-  obtain ⟨N, hN⟩ := Filter.eventually_atTop.1
-    ((tendsto_rpow_atTop hδ).eventually_gt_atTop (15 * C * π ^ α / (13 * ε * 2 ^ α)))
-  obtain ⟨j, hjdef⟩ : ∃ j : ℕ, j = max 1 ⌈N⌉₊ := ⟨_, rfl⟩
-  have hj : 1 ≤ j := by rw [hjdef]; exact le_max_left _ _
-  have hjN : N ≤ (j : ℝ) := by
-    have h1 : ⌈N⌉₊ ≤ j := by rw [hjdef]; exact le_max_right _ _
-    exact (Nat.le_ceil N).trans (Nat.cast_le.mpr h1)
-  have hxδ : 15 * C * π ^ α / (13 * ε * 2 ^ α) < (K j 1 : ℝ) ^ δ :=
-    hN _ (hjN.trans (le_K_one j))
-  -- the pair of times supplied by the block construction
-  obtain ⟨t₀, h₀, hh0, hJ1, hJ2, hheq, hlb⟩ := exists_pair_lower_bound D hj
-  have hx512 : (512 : ℝ) ≤ (K j 1 : ℝ) := by exact_mod_cast K_ge hj le_rfl
-  have hx0 : (0 : ℝ) < (K j 1 : ℝ) := by linarith
-  have hmem : ∀ {s : ℝ}, s ∈ J j → s ∈ Set.Icc (0 : ℝ) 1 := by
-    intro s hs
-    have h := I_subset hj (J_subset_I hj hs)
-    rw [Set.mem_Icc] at h ⊢
-    exact ⟨by linarith [h.1, h.2], by linarith [h.1, h.2]⟩
-  refine ⟨t₀, t₀ + h₀, hmem hJ1, hmem hJ2, by intro hEq; linarith, ?_⟩
-  -- the increment
-  have hdist : |t₀ + h₀ - t₀| = h₀ := by
-    rw [show t₀ + h₀ - t₀ = h₀ by ring]
-    exact abs_of_pos hh0
-  rw [hdist]
-  -- the coefficient difference
-  have hRHS : |a D ε (t₀ + h₀) 0 - a D ε t₀ 0| = ε * |β D (t₀ + h₀) 0 - β D t₀ 0| := by
-    have e : a D ε (t₀ + h₀) 0 - a D ε t₀ 0 = ε * (β D (t₀ + h₀) 0 - β D t₀ 0) := by
-      simp only [a]; ring
-    rw [e, abs_mul, abs_of_pos hε]
-  rw [hRHS]
-  have hstep1 : ε * (13 / (15 * (K j 1 : ℝ))) ≤ ε * |β D (t₀ + h₀) 0 - β D t₀ 0| :=
-    mul_le_mul_of_nonneg_left hlb (le_of_lt hε)
-  refine lt_of_lt_of_le ?_ hstep1
-  -- rewrite the power of the increment
-  have hsqrpow : ((K j 1 : ℝ) ^ 2) ^ α = (K j 1 : ℝ) ^ δ * (K j 1 : ℝ) := by
-    rw [← Real.rpow_two (K j 1 : ℝ), ← Real.rpow_mul (le_of_lt hx0), hδ2, Real.rpow_add hx0,
-      Real.rpow_one]
-  have hpow : h₀ ^ α = π ^ α / (2 ^ α * ((K j 1 : ℝ) ^ δ * (K j 1 : ℝ))) := by
-    rw [hheq, Real.div_rpow Real.pi_nonneg (show (0 : ℝ) ≤ 2 * (K j 1 : ℝ) ^ 2 by positivity),
-      Real.mul_rpow (show (0 : ℝ) ≤ 2 by norm_num)
-        (show (0 : ℝ) ≤ (K j 1 : ℝ) ^ 2 by positivity), hsqrpow]
-  rw [hpow]
-  have hpos1 : (0 : ℝ) < 2 ^ α * ((K j 1 : ℝ) ^ δ * (K j 1 : ℝ)) :=
-    mul_pos (Real.rpow_pos_of_pos (by norm_num) α)
-      (mul_pos (Real.rpow_pos_of_pos hx0 δ) hx0)
-  have hpos2 : (0 : ℝ) < 15 * (K j 1 : ℝ) := by linarith
-  rw [← mul_div_assoc, ← mul_div_assoc, div_lt_div_iff₀ hpos1 hpos2]
-  -- what remains is `15 C π^α K < 13 ε 2^α K^δ K`
-  rw [div_lt_iff₀ hcoef] at hxδ
-  have hfin := mul_lt_mul_of_pos_right hxδ hx0
-  linarith
+/-- **The `α`-Hölder quotient.**  For every `j ≥ 1` there are `t_j, t_j + h_j ∈ J_j`, `h_j > 0`, with
+`‖𝔞(t_j + h_j) - 𝔞(t_j)‖_{L^∞(0,π)} / h_j^α ≥ 2^{α-1} π^{-α} ε K_{j,1}^{2α-1}`. -/
+theorem exists_holder_quotient_ge {ε : ℝ} (hε : 0 ≤ ε) (α : ℝ) {j : ℕ} (hj : 1 ≤ j) :
+    ∃ t h : ℝ, 0 < h ∧ t ∈ J j ∧ t + h ∈ J j ∧
+      2 ^ (α - 1) * π ^ (-α) * ε * (K j 1 : ℝ) ^ (2 * α - 1) ≤
+        (eLpNorm (fun x => a D ε (t + h) x - a D ε t x) ∞ (volume.restrict (Ioo 0 π))).toReal
+          / h ^ α := by
+  obtain ⟨t, h, hh, hheq, ht, hth, hge⟩ := exists_increment_ge D hε hj
+  refine ⟨t, h, hh, ht, hth, ?_⟩
+  have hK : (0 : ℝ) < K j 1 := by exact_mod_cast K_pos hj
+  have hπ := pi_pos
+  rw [le_div_iff₀ (rpow_pos_of_pos hh α)]
+  refine le_trans (le_of_eq ?_) hge
+  have e1 : h ^ α = π ^ α * (2 ^ α * (K j 1 : ℝ) ^ (2 * α))⁻¹ := by
+    rw [hheq, div_rpow hπ.le (by positivity), mul_rpow two_pos.le (by positivity),
+      ← rpow_natCast (K j 1 : ℝ) 2, ← rpow_mul hK.le, div_eq_mul_inv]
+    norm_num
+  have hπα : π ^ α ≠ 0 := (rpow_pos_of_pos hπ α).ne'
+  have h2α : (2 : ℝ) ^ α ≠ 0 := (rpow_pos_of_pos two_pos α).ne'
+  have hKα : (K j 1 : ℝ) ^ (2 * α) ≠ 0 := (rpow_pos_of_pos hK _).ne'
+  rw [e1, rpow_sub two_pos, rpow_one, rpow_neg hπ.le, rpow_sub hK, rpow_one]
+  field_simp
+
+/-- **Proposition 3.3**: for `1/2 < α < 1`, `𝔞 ∉ C^{0,α}([0,1];L^∞(0,π))`; no constant bounds the
+`α`-Hölder quotients on `[0,1]`. -/
+theorem not_holder {ε : ℝ} (hε : 0 < ε) {α : ℝ} (hα : 1 / 2 < α) (_hα1 : α < 1) (C : ℝ) :
+    ∃ s t : ℝ, s ∈ Icc (0 : ℝ) 1 ∧ t ∈ Icc (0 : ℝ) 1 ∧ s ≠ t ∧
+      C * |t - s| ^ α <
+        (eLpNorm (fun x => a D ε t x - a D ε s x) ∞ (volume.restrict (Ioo 0 π))).toReal := by
+  have hc : 0 < 2 ^ (α - 1) * π ^ (-α) * ε := by
+    have := pi_pos; positivity
+  -- `K_{j,1}^{2α-1} → ∞`
+  have hlim : Filter.Tendsto (fun j : ℕ => 2 ^ (α - 1) * π ^ (-α) * ε *
+      (K j 1 : ℝ) ^ (2 * α - 1)) Filter.atTop Filter.atTop :=
+    ((tendsto_rpow_atTop (by linarith)).comp (Filter.tendsto_atTop_mono le_K_one
+      tendsto_natCast_atTop_atTop)).const_mul_atTop hc
+  obtain ⟨j, hjC, hj⟩ :=
+    ((hlim.eventually_gt_atTop C).and (Filter.eventually_ge_atTop 1)).exists
+  obtain ⟨t, h, hh, ht, hth, hq⟩ := exists_holder_quotient_ge D hε.le α hj
+  refine ⟨t, t + h, J_subset_Icc hj ht, J_subset_Icc hj hth, by linarith, ?_⟩
+  rw [add_sub_cancel_left, abs_of_pos hh, ← lt_div_iff₀ (rpow_pos_of_pos hh α)]
+  exact hjC.trans_le hq
+
+/-- **Proposition 3.3**, in the form of the statement of Theorem 1.1. -/
+theorem not_holder_Linfty {ε : ℝ} (hε : 0 < ε) {α : ℝ} (hα : 1 / 2 < α) (hα1 : α < 1) :
+    ¬ ∃ C : ℝ, ∀ s ∈ Icc (0 : ℝ) 1, ∀ t ∈ Icc (0 : ℝ) 1,
+      eLpNorm (fun x => a D ε t x - a D ε s x) ∞ (volume.restrict (Ioo 0 π))
+        ≤ ENNReal.ofReal (C * |t - s| ^ α) := by
+  rintro ⟨C, hC⟩
+  obtain ⟨s, t, hs, ht, -, hlt⟩ := not_holder D hε hα hα1 (max C 0)
+  have h := ENNReal.toReal_mono ENNReal.ofReal_ne_top (hC s hs t ht)
+  rw [ENNReal.toReal_ofReal'] at h
+  have hr : 0 ≤ |t - s| ^ α := rpow_nonneg (abs_nonneg _) α
+  have h2 : max (C * |t - s| ^ α) 0 ≤ max C 0 * |t - s| ^ α :=
+    max_le (mul_le_mul_of_nonneg_right (le_max_left _ _) hr) (mul_nonneg (le_max_right _ _) hr)
+  exact absurd (h.trans h2) (not_le.2 hlt)
 
 end LionsC12
 

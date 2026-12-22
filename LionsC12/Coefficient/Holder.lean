@@ -12,14 +12,12 @@ This file contains the proof of Proposition 3.2 of the paper: the coefficient
 `𝔞 = 1 + ε β` is bounded, uniformly close to `1`, and `1/2`-Hölder continuous in
 time, uniformly in `x`.
 
-The heart of the matter is the *lacunary sum estimate* `lacunary_min_sum_le`:
-for a geometric sequence of frequencies with ratio `16`,
-`∑_m min (2 / K_m) (K_m h) ≤ (64/15) √h`,
-which is the origin of the exponent `1/2`.  It is proved via an elementary (private)
-"tent" estimate: for any `c > 0`,
-`∑_{m=1}^N min ((16^m c)⁻¹) (16^m c) ≤ 32/15`, obtained by an induction on `N`
-with the potential `16/15 * min 1 z - 1/15 * min 1 z⁻¹ + 1/15` evaluated at the
-top frequency `z = 16^N c`.
+The heart of the matter is the lacunary sum estimate `lacunary_min_sum_le`, the origin of the
+exponent `1/2`: for the frequencies `K_m = 16^m K₀` and `h > 0`,
+`∑_m min (2 / K_m) (K_m h) ≤ (16/15) h^{1/2} + (32/15) h^{1/2}`.
+As in the paper the sum is split at `K_h = h^{-1/2}`, and the two parts are bounded by the geometric
+sums `h ∑_{K_m ≤ K_h} K_m ≤ (16/15) h K_h` (`sum_le_of_le_split`) and
+`2 ∑_{K_m > K_h} K_m⁻¹ ≤ (32/15) K_h⁻¹` (`sum_inv_le_of_split_lt`).
 -/
 
 
@@ -73,156 +71,104 @@ theorem abs_a_sub_one_le {ε : ℝ} (hε0 : 0 ≤ ε) (t x : ℝ) : |a D ε t x 
 
 /-! ### The lacunary sum estimate -/
 
-/-- The elementary one-step estimate driving `lacunary_aux`:  with
-`F z = 16/15 * min 1 z - 1/15 * min 1 z⁻¹ + 1/15` one has `min (16z)⁻¹ (16z) + F z ≤ F (16 z)`. -/
-private lemma key_step {z : ℝ} (hz : 0 < z) :
-    min ((16 * z)⁻¹) (16 * z) + (16 / 15 * min 1 z - 1 / 15 * min 1 z⁻¹ + 1 / 15)
-      ≤ 16 / 15 * min 1 (16 * z) - 1 / 15 * min 1 ((16 * z)⁻¹) + 1 / 15 := by
-  have hz0 : z ≠ 0 := ne_of_gt hz
-  have hu : (0 : ℝ) < z⁻¹ := inv_pos.mpr hz
-  have hzu : z * z⁻¹ = 1 := mul_inv_cancel₀ hz0
-  have hmi : (16 * z)⁻¹ = z⁻¹ / 16 := by
-    rw [mul_inv]; ring
-  rw [hmi]
-  rcases le_total z (1 / 16) with hA | hA
-  · -- below the peak: all mins are attained by the "small" branch
-    have hA1 : 16 * z ≤ 1 := by linarith
-    have hA2 : z ≤ 1 := by linarith
-    have hA3 : (1 : ℝ) ≤ z⁻¹ := by
-      nlinarith [mul_nonneg hu.le (by linarith : (0:ℝ) ≤ 1 - z)]
-    have hA4 : (1 : ℝ) ≤ z⁻¹ / 16 := by
-      nlinarith [mul_nonneg (by linarith [hu.le] : (0:ℝ) ≤ z⁻¹ / 16)
-        (by linarith : (0:ℝ) ≤ 1 - 16 * z)]
-    rw [min_eq_right (by linarith : 16 * z ≤ z⁻¹ / 16), min_eq_right hA2, min_eq_left hA3,
-      min_eq_right hA1, min_eq_left hA4]
-    linarith
-  · rcases le_total z 1 with hB | hC
-    · -- at the peak
-      have hB1 : (1 : ℝ) ≤ 16 * z := by linarith
-      have hB3 : (1 : ℝ) ≤ z⁻¹ := by
-        nlinarith [mul_nonneg hu.le (by linarith : (0:ℝ) ≤ 1 - z)]
-      have hB4 : z⁻¹ / 16 ≤ 1 := by
-        nlinarith [mul_nonneg (by linarith [hu.le] : (0:ℝ) ≤ z⁻¹ / 16)
-          (by linarith : (0:ℝ) ≤ 16 * z - 1)]
-      have hkey : z⁻¹ + 16 * z ≤ 17 := by
-        have h1 : (0:ℝ) ≤ (1 - z) * (16 * z - 1) :=
-          mul_nonneg (by linarith) (by linarith)
-        have h2 : (z⁻¹ + 16 * z) * z ≤ 17 * z := by nlinarith [hzu, h1]
-        exact le_of_mul_le_mul_right h2 hz
-      rw [min_eq_left (by linarith : z⁻¹ / 16 ≤ 16 * z), min_eq_right hB, min_eq_left hB3,
-        min_eq_left hB1, min_eq_right hB4]
-      linarith
-    · -- above the peak
-      have hC1 : (1 : ℝ) ≤ 16 * z := by linarith
-      have hC2 : z⁻¹ ≤ 1 := by
-        nlinarith [mul_nonneg hu.le (by linarith : (0:ℝ) ≤ z - 1)]
-      have hC3 : z⁻¹ / 16 ≤ 1 := by linarith
-      rw [min_eq_left (by linarith : z⁻¹ / 16 ≤ 16 * z), min_eq_left hC, min_eq_right hC2,
-        min_eq_left hC1, min_eq_right hC3]
-      linarith
-
-/-- The "tent" estimate for a lacunary sequence with ratio `16`:  the sum of
-`min ((16^m c)⁻¹) (16^m c)` over `1 ≤ m ≤ N` is bounded by a constant.  The right-hand side is
-the potential `F` evaluated at the top frequency; it is `≤ 17/15 ≤ 32/15`. -/
-private lemma lacunary_aux (c : ℝ) (hc : 0 < c) (N : ℕ) :
-    ∑ m ∈ Finset.Icc 1 N, min (((16 : ℝ) ^ m * c)⁻¹) ((16 : ℝ) ^ m * c)
-      ≤ 16 / 15 * min 1 ((16 : ℝ) ^ N * c)
-        - 1 / 15 * min 1 (((16 : ℝ) ^ N * c)⁻¹) + 1 / 15 := by
+/-- The finite geometric sum with ratio `16`: `∑_{m=1}^{N} 16^m ≤ (16/15) 16^N`. -/
+theorem sum_Icc_pow_le (N : ℕ) : ∑ m ∈ Finset.Icc 1 N, (16 : ℝ) ^ m ≤ 16 / 15 * 16 ^ N := by
+  suffices h : ∑ m ∈ Finset.Icc 1 N, (16 : ℝ) ^ m = 16 / 15 * 16 ^ N - 16 / 15 by rw [h]; linarith
   induction N with
-  | zero =>
-      have hemp : Finset.Icc 1 0 = (∅ : Finset ℕ) := Finset.Icc_eq_empty (by omega)
-      rw [hemp, Finset.sum_empty, pow_zero, one_mul]
-      have h1 : (0:ℝ) ≤ min 1 c := le_min zero_le_one hc.le
-      have h2 : min 1 c⁻¹ ≤ 1 := min_le_left _ _
-      linarith
-  | succ n ih =>
-      have hsplit : ∑ m ∈ Finset.Icc 1 (n + 1), min (((16 : ℝ) ^ m * c)⁻¹) ((16 : ℝ) ^ m * c)
-          = (∑ m ∈ Finset.Icc 1 n, min (((16 : ℝ) ^ m * c)⁻¹) ((16 : ℝ) ^ m * c))
-            + min (((16 : ℝ) ^ (n + 1) * c)⁻¹) ((16 : ℝ) ^ (n + 1) * c) :=
-        Finset.sum_Icc_succ_top (by omega) _
-      have he : (16 : ℝ) ^ (n + 1) * c = 16 * ((16 : ℝ) ^ n * c) := by ring
-      have hz : (0 : ℝ) < (16 : ℝ) ^ n * c := mul_pos (by positivity) hc
-      rw [hsplit, he]
-      linarith [ih, key_step hz]
+  | zero => norm_num
+  | succ n ih => rw [Finset.sum_Icc_succ_top (by omega), ih, pow_succ]; ring
 
-/-- Lacunary sum estimate: for `K₀ > 0` and `h ≥ 0`,
-`∑_{m=1}^{N} min (2/(16^m K₀)) (16^m K₀ h) ≤ (64/15) √h`. -/
+/-- The geometric tail with ratio `1/16`: `∑_{m=n}^{N} 16^{-m} ≤ (16/15) 16^{-n}`. -/
+theorem sum_Icc_inv_pow_le {n N : ℕ} (hnN : n ≤ N) :
+    ∑ m ∈ Finset.Icc n N, ((16 : ℝ) ^ m)⁻¹ ≤ 16 / 15 * ((16 : ℝ) ^ n)⁻¹ := by
+  suffices h : ∑ m ∈ Finset.Icc n N, ((16 : ℝ) ^ m)⁻¹
+      = 16 / 15 * ((16 : ℝ) ^ n)⁻¹ - 1 / 15 * ((16 : ℝ) ^ N)⁻¹ by
+    have : (0 : ℝ) ≤ ((16 : ℝ) ^ N)⁻¹ := by positivity
+    rw [h]; linarith
+  induction N, hnN using Nat.le_induction with
+  | base => rw [Finset.Icc_self, Finset.sum_singleton]; ring
+  | succ N hN ih =>
+    rw [Finset.sum_Icc_succ_top (by omega), ih, pow_succ, mul_inv]
+    ring
+
+/-- The low frequencies: `∑_{K_m ≤ X} K_m ≤ (16/15) X` for `K_m = 16^m K₀`. -/
+theorem sum_le_of_le_split {K₀ X : ℝ} (hK₀ : 0 < K₀) (hX : 0 < X) (N : ℕ) :
+    ∑ m ∈ (Finset.Icc 1 N).filter (fun m => (16 : ℝ) ^ m * K₀ ≤ X), (16 : ℝ) ^ m * K₀
+      ≤ 16 / 15 * X := by
+  set s := (Finset.Icc 1 N).filter (fun m => (16 : ℝ) ^ m * K₀ ≤ X) with hs
+  rcases s.eq_empty_or_nonempty with he | hne
+  · rw [he, Finset.sum_empty]; positivity
+  · -- the largest index `n` with `K_n ≤ X`
+    have hn := Finset.mem_filter.1 (s.max'_mem hne)
+    set n := s.max' hne
+    have hsub : s ⊆ Finset.Icc 1 n := fun m hm =>
+      Finset.mem_Icc.2 ⟨(Finset.mem_Icc.1 (Finset.mem_filter.1 hm).1).1, s.le_max' m hm⟩
+    calc ∑ m ∈ s, (16 : ℝ) ^ m * K₀ ≤ ∑ m ∈ Finset.Icc 1 n, (16 : ℝ) ^ m * K₀ :=
+          Finset.sum_le_sum_of_subset_of_nonneg hsub fun _ _ _ => by positivity
+      _ = (∑ m ∈ Finset.Icc 1 n, (16 : ℝ) ^ m) * K₀ := (Finset.sum_mul _ _ _).symm
+      _ ≤ 16 / 15 * 16 ^ n * K₀ := by gcongr; exact sum_Icc_pow_le n
+      _ = 16 / 15 * (16 ^ n * K₀) := by ring
+      _ ≤ 16 / 15 * X := by gcongr; exact hn.2
+
+/-- The high frequencies: `∑_{K_m > X} K_m⁻¹ ≤ (16/15) X⁻¹` for `K_m = 16^m K₀`. -/
+theorem sum_inv_le_of_split_lt {K₀ X : ℝ} (hK₀ : 0 < K₀) (hX : 0 < X) (N : ℕ) :
+    ∑ m ∈ (Finset.Icc 1 N).filter (fun m => ¬ (16 : ℝ) ^ m * K₀ ≤ X), ((16 : ℝ) ^ m * K₀)⁻¹
+      ≤ 16 / 15 * X⁻¹ := by
+  set s := (Finset.Icc 1 N).filter (fun m => ¬ (16 : ℝ) ^ m * K₀ ≤ X) with hs
+  rcases s.eq_empty_or_nonempty with he | hne
+  · rw [he, Finset.sum_empty]; positivity
+  · -- the smallest index `n` with `K_n > X`
+    have hn := Finset.mem_filter.1 (s.min'_mem hne)
+    set n := s.min' hne
+    have hsub : s ⊆ Finset.Icc n N := fun m hm =>
+      Finset.mem_Icc.2 ⟨s.min'_le m hm, (Finset.mem_Icc.1 (Finset.mem_filter.1 hm).1).2⟩
+    calc ∑ m ∈ s, ((16 : ℝ) ^ m * K₀)⁻¹ ≤ ∑ m ∈ Finset.Icc n N, ((16 : ℝ) ^ m * K₀)⁻¹ :=
+          Finset.sum_le_sum_of_subset_of_nonneg hsub fun _ _ _ => by positivity
+      _ = (∑ m ∈ Finset.Icc n N, ((16 : ℝ) ^ m)⁻¹) * K₀⁻¹ := by
+          simp_rw [mul_inv]; exact (Finset.sum_mul _ _ _).symm
+      _ ≤ 16 / 15 * ((16 : ℝ) ^ n)⁻¹ * K₀⁻¹ := by
+          gcongr; exact sum_Icc_inv_pow_le (Finset.mem_Icc.1 hn.1).2
+      _ = 16 / 15 * ((16 : ℝ) ^ n * K₀)⁻¹ := by rw [mul_inv]; ring
+      _ ≤ 16 / 15 * X⁻¹ := by gcongr; exact (not_le.1 hn.2).le
+
+/-- **The lacunary sum estimate**: for `K_m = 16^m K₀`, `K₀ > 0`, and `h ≥ 0`,
+`∑_{m=1}^{N} min (2/K_m) (K_m h) ≤ (16/15 + 32/15) h^{1/2}`, by splitting at `K_h = h^{-1/2}`. -/
 theorem lacunary_min_sum_le (K₀ : ℝ) (hK₀ : 0 < K₀) (h : ℝ) (hh : 0 ≤ h) (N : ℕ) :
-    ∑ m ∈ Finset.Icc 1 N, min (2 / (16 ^ m * K₀)) (16 ^ m * K₀ * h) ≤ 64 / 15 * Real.sqrt h := by
-  rcases hh.eq_or_lt with hzero | hpos
-  · -- `h = 0`: every term vanishes
-    have hzero' : h = 0 := hzero.symm
-    subst hzero'
-    have hterm : ∀ m ∈ Finset.Icc 1 N,
-        min (2 / ((16 : ℝ) ^ m * K₀)) ((16 : ℝ) ^ m * K₀ * 0) = 0 := by
-      intro m _
-      rw [mul_zero, min_eq_right (le_of_lt (by positivity : (0:ℝ) < 2 / ((16 : ℝ) ^ m * K₀)))]
-    rw [Finset.sum_eq_zero hterm, Real.sqrt_zero]
-    norm_num
-  · have hs : 0 < Real.sqrt h := Real.sqrt_pos.mpr hpos
-    have hsq2 : Real.sqrt h * Real.sqrt h = h := Real.mul_self_sqrt hh
-    have hK0' : K₀ ≠ 0 := ne_of_gt hK₀
-    have hsne : Real.sqrt h ≠ 0 := ne_of_gt hs
-    have hc : 0 < K₀ * Real.sqrt h := mul_pos hK₀ hs
-    have hterm : ∀ m ∈ Finset.Icc 1 N,
-        min (2 / ((16 : ℝ) ^ m * K₀)) ((16 : ℝ) ^ m * K₀ * h)
-          ≤ 2 * Real.sqrt h *
-              min (((16 : ℝ) ^ m * (K₀ * Real.sqrt h))⁻¹) ((16 : ℝ) ^ m * (K₀ * Real.sqrt h)) := by
-      intro m _
-      have hp : (0 : ℝ) < (16 : ℝ) ^ m := by positivity
-      have hpne : ((16 : ℝ) ^ m) ≠ 0 := ne_of_gt hp
-      rcases le_total (((16 : ℝ) ^ m * (K₀ * Real.sqrt h))⁻¹)
-          ((16 : ℝ) ^ m * (K₀ * Real.sqrt h)) with hcase | hcase
-      · rw [min_eq_left hcase]
-        refine (min_le_left _ _).trans ?_
-        have e1 : ((16 : ℝ) ^ m * (K₀ * Real.sqrt h))⁻¹
-            = ((16 : ℝ) ^ m)⁻¹ * K₀⁻¹ * (Real.sqrt h)⁻¹ := by
-          rw [mul_inv, mul_inv]; ring
-        have e2 : (2 : ℝ) / ((16 : ℝ) ^ m * K₀) = 2 * (((16 : ℝ) ^ m)⁻¹ * K₀⁻¹) := by
-          rw [div_eq_mul_inv, mul_inv]
-        have hss : Real.sqrt h * (Real.sqrt h)⁻¹ = 1 := mul_inv_cancel₀ hsne
-        have e3 : 2 * Real.sqrt h * ((16 : ℝ) ^ m * (K₀ * Real.sqrt h))⁻¹
-            = 2 / ((16 : ℝ) ^ m * K₀) := by
-          calc 2 * Real.sqrt h * ((16 : ℝ) ^ m * (K₀ * Real.sqrt h))⁻¹
-              = (Real.sqrt h * (Real.sqrt h)⁻¹) * (2 * (((16 : ℝ) ^ m)⁻¹ * K₀⁻¹)) := by
-                rw [e1]; ring
-            _ = 2 * (((16 : ℝ) ^ m)⁻¹ * K₀⁻¹) := by rw [hss, one_mul]
-            _ = 2 / ((16 : ℝ) ^ m * K₀) := e2.symm
-        exact le_of_eq e3.symm
-      · rw [min_eq_right hcase]
-        refine (min_le_right _ _).trans ?_
-        have he : 2 * Real.sqrt h * ((16 : ℝ) ^ m * (K₀ * Real.sqrt h))
-            = 2 * ((16 : ℝ) ^ m * K₀ * h) := by
-          calc 2 * Real.sqrt h * ((16 : ℝ) ^ m * (K₀ * Real.sqrt h))
-              = 2 * (16 : ℝ) ^ m * K₀ * (Real.sqrt h * Real.sqrt h) := by ring
-            _ = 2 * ((16 : ℝ) ^ m * K₀ * h) := by rw [hsq2]; ring
-        rw [he]
-        have : (0:ℝ) ≤ (16 : ℝ) ^ m * K₀ * h :=
-          mul_nonneg (mul_nonneg hp.le hK₀.le) hh
-        linarith
-    have hb := lacunary_aux (K₀ * Real.sqrt h) hc N
-    have hb2 : ∑ m ∈ Finset.Icc 1 N,
-        min (((16 : ℝ) ^ m * (K₀ * Real.sqrt h))⁻¹) ((16 : ℝ) ^ m * (K₀ * Real.sqrt h))
-          ≤ 32 / 15 := by
-      have h1 : min 1 ((16 : ℝ) ^ N * (K₀ * Real.sqrt h)) ≤ 1 := min_le_left _ _
-      have h2 : (0:ℝ) ≤ min 1 (((16 : ℝ) ^ N * (K₀ * Real.sqrt h))⁻¹) :=
-        le_min zero_le_one (inv_nonneg.mpr (le_of_lt (mul_pos (by positivity) hc)))
-      linarith
-    calc ∑ m ∈ Finset.Icc 1 N, min (2 / (16 ^ m * K₀)) (16 ^ m * K₀ * h)
-        ≤ ∑ m ∈ Finset.Icc 1 N, 2 * Real.sqrt h *
-            min (((16 : ℝ) ^ m * (K₀ * Real.sqrt h))⁻¹) ((16 : ℝ) ^ m * (K₀ * Real.sqrt h)) :=
-          Finset.sum_le_sum hterm
-      _ = 2 * Real.sqrt h * ∑ m ∈ Finset.Icc 1 N,
-            min (((16 : ℝ) ^ m * (K₀ * Real.sqrt h))⁻¹) ((16 : ℝ) ^ m * (K₀ * Real.sqrt h)) :=
-          (Finset.mul_sum _ _ _).symm
-      _ ≤ 2 * Real.sqrt h * (32 / 15) :=
-          mul_le_mul_of_nonneg_left hb2 (mul_nonneg (by norm_num) hs.le)
-      _ = 64 / 15 * Real.sqrt h := by ring
+    ∑ m ∈ Finset.Icc 1 N, min (2 / (16 ^ m * K₀)) (16 ^ m * K₀ * h)
+      ≤ (16 / 15 + 32 / 15) * Real.sqrt h := by
+  rcases hh.eq_or_lt with rfl | hpos
+  · -- the case `h = 0`
+    refine (Finset.sum_nonpos fun m _ => (min_le_right _ _).trans ?_).trans (by simp)
+    rw [mul_zero]
+  have hs : 0 < Real.sqrt h := Real.sqrt_pos.mpr hpos
+  have hhs : h * (Real.sqrt h)⁻¹ = Real.sqrt h := by
+    rw [← div_eq_mul_inv, Real.div_sqrt]
+  -- `K_h = h^{-1/2}`
+  have hKh : 0 < (Real.sqrt h)⁻¹ := inv_pos.2 hs
+  rw [← Finset.sum_filter_add_sum_filter_not _ (fun m => (16 : ℝ) ^ m * K₀ ≤ (Real.sqrt h)⁻¹),
+    add_mul]
+  refine add_le_add ?_ ?_
+  · calc _ ≤ ∑ m ∈ (Finset.Icc 1 N).filter (fun m => (16 : ℝ) ^ m * K₀ ≤ (Real.sqrt h)⁻¹),
+            (16 : ℝ) ^ m * K₀ * h := Finset.sum_le_sum fun m _ => min_le_right _ _
+      _ = (∑ m ∈ (Finset.Icc 1 N).filter (fun m => (16 : ℝ) ^ m * K₀ ≤ (Real.sqrt h)⁻¹),
+            (16 : ℝ) ^ m * K₀) * h := (Finset.sum_mul _ _ _).symm
+      _ ≤ 16 / 15 * (Real.sqrt h)⁻¹ * h := by
+          gcongr; exact sum_le_of_le_split hK₀ hKh N
+      _ = 16 / 15 * Real.sqrt h := by rw [mul_assoc, mul_comm _ h, hhs]
+  · calc _ ≤ ∑ m ∈ (Finset.Icc 1 N).filter (fun m => ¬ (16 : ℝ) ^ m * K₀ ≤ (Real.sqrt h)⁻¹),
+            2 * ((16 : ℝ) ^ m * K₀)⁻¹ := Finset.sum_le_sum fun m _ => by
+          rw [← div_eq_mul_inv]; exact min_le_left _ _
+      _ = 2 * ∑ m ∈ (Finset.Icc 1 N).filter (fun m => ¬ (16 : ℝ) ^ m * K₀ ≤ (Real.sqrt h)⁻¹),
+            ((16 : ℝ) ^ m * K₀)⁻¹ := (Finset.mul_sum _ _ _).symm
+      _ ≤ 2 * (16 / 15 * ((Real.sqrt h)⁻¹)⁻¹) := by
+          gcongr; exact sum_inv_le_of_split_lt hK₀ hKh N
+      _ = 32 / 15 * Real.sqrt h := by rw [inv_inv]; ring
 
 /-! ### The `1/2`-Hölder estimate -/
 
-/-- The Hölder constant of one block. -/
-def Cβ : ℝ := D.Cη / 15 + 64 / 15 + 2 / 15
+/-- The Hölder constant of one block: `C_η/15` from the cutoff, `16/15 + 32/15` from the two parts of
+the lacunary sum, and `2/15` from the increments longer than the block. -/
+def Cβ : ℝ := D.Cη / 15 + (16 / 15 + 32 / 15) + 2 / 15
 
 theorem Cβ_nonneg : 0 ≤ Cβ D := by
   have := D.Cη_nonneg
@@ -368,10 +314,10 @@ theorem abs_βblock_sub_le {j : ℕ} (hj : 1 ≤ j) (s t x : ℝ) :
       linarith
     have hsecond : ∑ m ∈ Finset.Icc 1 (M j),
         min (2 / ((16 : ℝ) ^ m * (ℓ j)⁻¹)) ((16 : ℝ) ^ m * (ℓ j)⁻¹ * |t - s|)
-          ≤ 64 / 15 * Real.sqrt |t - s| :=
+          ≤ (16 / 15 + 32 / 15) * Real.sqrt |t - s| :=
       lacunary_min_sum_le ((ℓ j)⁻¹) hK₀ (|t - s|) hh (M j)
     have hCβ : Cβ D * Real.sqrt |t - s|
-        = D.Cη / 15 * Real.sqrt |t - s| + 64 / 15 * Real.sqrt |t - s|
+        = D.Cη / 15 * Real.sqrt |t - s| + (16 / 15 + 32 / 15) * Real.sqrt |t - s|
           + 2 / 15 * Real.sqrt |t - s| := by
       unfold Cβ; ring
     have hlast : (0:ℝ) ≤ 2 / 15 * Real.sqrt |t - s| := by linarith

@@ -8,7 +8,7 @@ public import LionsC12.Domains.Main
 * `DomainClauses` — the conjunction of the clauses of Corollary 1.2, verbatim from the statement
   of `LionsC12Challenge.lions_counterexample_domain`;
 * `domainClauses_of_params` — the construction of `LionsC12.Domains.Equation` satisfies them, for
-  every choice of parameters `0 < ε ≤ 1`, `0 < r ≤ 1`, `p ∈ Ω`, `closedBall p (r(π+1)) ⊆ Ω` with
+  every choice of parameters `0 < ε ≤ 1`, `0 < r ≤ 1`, `closedBall p (r(π+1)) ⊆ Ω` with
   `ε/480 + 2εC_β/r < δ`;
 * `lions_counterexample_open` — Corollary 1.2 on every nonempty open `Ω ⊆ ℝ^d`, `d ≥ 1`;
 * `lions_counterexample_domain` — **Corollary 1.2**, with the statement of
@@ -69,7 +69,7 @@ def DomainClauses (d : ℕ) (Ω : Set (EuclideanSpace ℝ (Fin d))) (δ : ℝ)
           formΩ d Ω 𝔟 t (U t) w = ofL2Ω d Ω (g t) w
 
 theorem domainClauses_of_params {n : ℕ} {Ω : Set (EuclideanSpace ℝ (Fin (n + 1)))}
-    (hΩ : IsOpen Ω) (D : Cutoffs) (P : DomParams n Ω) (hp : P.p ∈ Ω) (hr1 : P.r ≤ 1)
+    (hΩ : IsOpen Ω) (D : Cutoffs) (P : DomParams n Ω) (hr1 : P.r ≤ 1)
     (hε : 0 < P.ε) {δ : ℝ} (hδ : P.ε / 480 + 2 * |P.ε| * Cβ D / P.r < δ) :
     DomainClauses (n + 1) Ω δ (dB D P) (dF D P) (dU D P) (dU' D P) := by
   refine ⟨(continuous_domB D P.ε P.p).measurable, ⟨479 / 480, 481 / 480, by norm_num,
@@ -78,7 +78,7 @@ theorem domainClauses_of_params {n : ℕ} {Ω : Set (EuclideanSpace ℝ (Fin (n 
       div_nonneg (mul_nonneg (mul_nonneg zero_le_two (abs_nonneg _)) (Cβ_nonneg D)) P.hr.le, hδ,
       fun t _ => eLpNorm_isoCoeff_sub_id_le D P t,
       fun s _ t _ => eLpNorm_isoCoeff_sub_le D P s t⟩,
-    fun α hα hα1 => not_holder_dB D P hΩ hp hr1 hε hα hα1,
+    fun α hα hα1 => not_holder_dB D P hΩ hr1 hε hα hα1,
     (continuous_dF D P).continuousOn, memLp_Ioo01_of_continuous (continuous_dF D P),
     im_dF D P, (continuous_dU D P).continuousOn,
     fun t _ => (hasDerivAt_ofH10_dU D P t).hasDerivWithinAt, (continuous_dU' D P).continuousOn,
@@ -138,7 +138,7 @@ theorem lions_counterexample_open (d : ℕ) (hd : 1 ≤ d) (Ω : Set (EuclideanS
   obtain ⟨D⟩ := Cutoffs.nonempty
   obtain ⟨ε, hε, hε1, hεδ⟩ := exists_eps D hδ hr hr1
   let P : DomParams n Ω := ⟨ε, r, p, hε.le, hε1, hr, hK⟩
-  exact ⟨dB D P, dF D P, dU D P, dU' D P, domainClauses_of_params hΩ D P hp hr1 hε hεδ⟩
+  exact ⟨dB D P, dF D P, dU D P, dU' D P, domainClauses_of_params hΩ D P hr1 hε hεδ⟩
 
 /-- **Corollary 1.2 of Niebel, arXiv:2608.11194v2**, with the statement of
 `LionsC12Challenge.lions_counterexample_domain`. -/
@@ -215,7 +215,7 @@ theorem lions_counterexample_fullspace (n : ℕ) (δ : ℝ) (hδ : 0 < δ) :
   have hb : ∀ t x, dB D P t x = a D ε t (x 0) := fun t x => by
     simp [P, dB, domB, bR]
   refine ⟨D, ε, hε, hε1, dB D P, dF D P, dU D P, dU' D P,
-    domainClauses_of_params isOpen_univ D P (mem_univ _) le_rfl hε hεδ, hb, fun t => ?_,
+    domainClauses_of_params isOpen_univ D P le_rfl hε hεδ, hb, fun t => ?_,
     fun t => ?_⟩
   · have h := (ae_restrict_iff' MeasurableSet.univ).1 (coe_val_dU D P t)
     filter_upwards [h] with x hx

@@ -88,13 +88,6 @@ theorem continuous_vt_x (ε t : ℝ) : Continuous fun x => vt D ε t x := by
   · have e : (fun x => vt D ε t x) = fun _ => (0 : ℝ) := funext fun x => vt_eq_zero D ε h x
     rw [e]; exact continuous_const
 
-theorem continuous_β_x (t : ℝ) : Continuous fun x => β D t x :=
-  continuous_iff_continuousAt.mpr fun x => (hasDerivAt_β_x D t x).continuousAt
-
-theorem continuous_a_x (ε t : ℝ) : Continuous fun x => a D ε t x := by
-  show Continuous fun x : ℝ => 1 + ε * β D t x
-  exact continuous_const.add (continuous_const.mul (continuous_β_x D t))
-
 theorem continuous_ux_x (ε t : ℝ) : Continuous fun x => ux D ε t x :=
   continuous_iff_continuousAt.mpr fun x => (hasDerivAt_ux_x D ε t x).continuousAt
 

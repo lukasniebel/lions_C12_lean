@@ -219,6 +219,17 @@ theorem K_le_of_lt {j m m' : ℕ} (h : m < m') : 16 * K j m ≤ K j m' := by
     _ ≤ 16 ^ (m' + 1) * j * (j + 1) :=
         Nat.mul_le_mul (Nat.mul_le_mul hp le_rfl) le_rfl
 
+/-- The frequencies `K_{j,m}` of one block are distinct. -/
+theorem K_injOn {j : ℕ} (hj : 1 ≤ j) {m m' : ℕ} (h : K j m = K j m') : m = m' := by
+  rcases lt_trichotomy m m' with hlt | heq | hgt
+  · have := K_le_of_lt (j := j) hlt
+    have := K_pos (j := j) (m := m) hj
+    omega
+  · exact heq
+  · have := K_le_of_lt (j := j) hgt
+    have := K_pos (j := j) (m := m') hj
+    omega
+
 theorem K_inv_eq {j m : ℕ} (hj : 1 ≤ j) : ((K j m : ℝ))⁻¹ = ℓ j / 16 ^ m := by
   have hj0 : (j:ℝ) ≠ 0 := by
     have : 0 < j := by omega

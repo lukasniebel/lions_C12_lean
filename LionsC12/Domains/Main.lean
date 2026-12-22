@@ -11,8 +11,8 @@ For the construction of `LionsC12.Domains.Equation` (parameters `P : DomParams n
 * the coefficient: bounds `479/480 ≤ 𝔟 ≤ 481/480` (`dB_bounds`), the `L^∞`-bounds
   `‖𝔅(t) - Id‖ ≤ ε/480` and `‖𝔅(t) - 𝔅(s)‖ ≤ 2εC_β r⁻¹ |t-s|^{1/2}` in operator norm
   (`eLpNorm_isoCoeff_sub_id_le`, `eLpNorm_isoCoeff_sub_le`), and the failure of every Hölder
-  exponent `α > 1/2` (`not_holder_dB`: the essential supremum on the open set `Ω` dominates the
-  value at the point `p ∈ Ω`, `abs_le_of_eLpNorm_top_le`);
+  exponent `α > 1/2` (`not_holder_dB`, from Proposition 3.3 and
+  `‖𝔅(r²σ) - 𝔅(r²τ)‖_{L^∞(Ω)} ≥ ‖𝔞(σ) - 𝔞(τ)‖_{L^∞(0,π)}`, `eLpNorm_a_sub_le_isoCoeff`);
 * `U ∈ W^{1,1}(0,1;L²(Ω))` (`integrableOn_dG`, `hasWeakDeriv_val_dU`), but
   `∂ₜU ∉ L²(0,1;L²(Ω))` (`not_memLp_dG`);
 * `isLionsSolutionΩ_dU` — `U` is a Lions variational solution;
@@ -142,22 +142,58 @@ theorem eLpNorm_isoCoeff_sub_le (s t : ℝ) :
   rw [isoCoeff_sub, norm_smul_id, ← Real.sqrt_eq_rpow]
   exact abs_bR_sub_le D P.ε P.hr _ _ _ _
 
-theorem not_holder_dB (hΩ : IsOpen Ω) (hp : P.p ∈ Ω) (hr1 : P.r ≤ 1) (hε : 0 < P.ε) {α : ℝ}
+/-- The points `p + r x₁ e₁`, `x₁ ∈ [0,π]`, lie in `K ⊆ Ω`. -/
+theorem add_smul_e1_mem {x₁ : ℝ} (hx₁ : x₁ ∈ Icc 0 π) :
+    P.p + (P.r * x₁) • EuclideanSpace.single 0 1 ∈ Ω := by
+  refine P.hK ?_
+  rw [domK, Metric.mem_closedBall, dist_eq_norm, add_sub_cancel_left, norm_smul,
+    PiLp.norm_single, norm_one, mul_one, Real.norm_eq_abs,
+    abs_of_nonneg (mul_nonneg P.hr.le hx₁.1)]
+  exact mul_le_mul_of_nonneg_left (by linarith [hx₁.2]) P.hr.le
+
+/-- **The increments of `𝔅` on `Ω` dominate those of `𝔞` on `(0,π)`**: since `p + rK ⊆ Ω`,
+`‖𝔅(r²σ) - 𝔅(r²τ)‖_{L^∞(Ω)} ≥ ‖𝔞(σ) - 𝔞(τ)‖_{L^∞(0,π)}`. -/
+theorem eLpNorm_a_sub_le_isoCoeff (hΩ : IsOpen Ω) (σ τ : ℝ) :
+    eLpNorm (fun x => a D P.ε σ x - a D P.ε τ x) ∞ (volume.restrict (Ioo 0 π))
+      ≤ eLpNorm (fun x => isoCoeff (dB D P) (P.r ^ 2 * σ) x - isoCoeff (dB D P) (P.r ^ 2 * τ) x) ∞
+          (volume.restrict Ω) := by
+  set N := eLpNorm (fun x => isoCoeff (dB D P) (P.r ^ 2 * σ) x
+    - isoCoeff (dB D P) (P.r ^ 2 * τ) x) ∞ (volume.restrict Ω) with hN
+  rcases eq_or_ne N ⊤ with htop | htop
+  · rw [htop]; exact le_top
+  have hr2 : P.r ^ 2 ≠ 0 := (pow_pos P.hr 2).ne'
+  rw [eLpNorm_exponent_top (aestronglyMeasurable_a_sub D P.ε σ τ _), ← ENNReal.ofReal_toReal htop]
+  refine eLpNormEssSup_le_of_ae_bound ((ae_restrict_iff' measurableSet_Ioo).2
+    (Eventually.of_forall fun x₁ hx₁ => ?_))
+  have key := abs_le_of_eLpNorm_top_le hΩ
+    (aestronglyMeasurable_isoCoeff_sub D P (P.r ^ 2 * τ) (P.r ^ 2 * σ))
+    ((continuous_dB_x D P _).sub (continuous_dB_x D P _))
+    (fun x => by rw [isoCoeff_sub, norm_smul_id]; rfl) ENNReal.toReal_nonneg
+    (ENNReal.ofReal_toReal htop).ge (add_smul_e1_mem P (Ioo_subset_Icc_self hx₁))
+  have hval : ∀ w, dB D P (P.r ^ 2 * w) (P.p + (P.r * x₁) • EuclideanSpace.single 0 1)
+      = a D P.ε w x₁ := fun w => by
+    have e : ((P.p + (P.r * x₁) • EuclideanSpace.single 0 1 :
+        EuclideanSpace ℝ (Fin (n + 1))) 0 - P.p 0) / P.r = x₁ := by
+      have := P.hr.ne'
+      simp [this]
+    rw [dB, domB, bR, e, mul_div_cancel_left₀ _ hr2]
+  rw [Real.norm_eq_abs, ← hval σ, ← hval τ]
+  exact key
+
+theorem not_holder_dB (hΩ : IsOpen Ω) (hr1 : P.r ≤ 1) (hε : 0 < P.ε) {α : ℝ}
     (hα : 1 / 2 < α) (hα1 : α < 1) :
     ¬ ∃ C : ℝ, ∀ s ∈ Icc (0 : ℝ) 1, ∀ t ∈ Icc (0 : ℝ) 1,
       eLpNorm (fun x => isoCoeff (dB D P) t x - isoCoeff (dB D P) s x) ∞ (volume.restrict Ω)
         ≤ ENNReal.ofReal (C * |t - s| ^ α) := by
   rintro ⟨C, hC⟩
-  obtain ⟨s, t, hs, ht, -, hlt⟩ := bR_not_holder D hε P.hr hr1 (P.p 0) hα hα1 |C|
-  have hle := hC s hs t ht
-  have hle' : eLpNorm (fun x => isoCoeff (dB D P) t x - isoCoeff (dB D P) s x) ∞
-      (volume.restrict Ω) ≤ ENNReal.ofReal (|C| * |t - s| ^ α) :=
-    hle.trans (ENNReal.ofReal_le_ofReal (mul_le_mul_of_nonneg_right (le_abs_self C)
-      (Real.rpow_nonneg (abs_nonneg _) _)))
-  have key := abs_le_of_eLpNorm_top_le hΩ (aestronglyMeasurable_isoCoeff_sub D P s t)
-    ((continuous_dB_x D P t).sub (continuous_dB_x D P s))
-    (fun x => by rw [isoCoeff_sub, norm_smul_id]; rfl) (by positivity) hle' hp
-  exact absurd key (not_le.2 hlt)
+  have hr2 : 0 < P.r ^ 2 := pow_pos P.hr 2
+  have hr2' : P.r ^ 2 ≤ 1 := pow_le_one₀ P.hr.le hr1
+  have hmem : ∀ w ∈ Icc (0 : ℝ) 1, P.r ^ 2 * w ∈ Icc (0 : ℝ) 1 := fun w hw =>
+    ⟨mul_nonneg hr2.le hw.1, (mul_le_of_le_one_left hw.1 hr2').trans hw.2⟩
+  refine not_holder_Linfty D hε hα hα1 ⟨C * (P.r ^ 2) ^ α, fun τ hτ σ hσ => ?_⟩
+  refine (eLpNorm_a_sub_le_isoCoeff D P hΩ σ τ).trans
+    ((hC _ (hmem τ hτ) _ (hmem σ hσ)).trans_eq ?_)
+  rw [← mul_sub, abs_mul, abs_of_pos hr2, Real.mul_rpow hr2.le (abs_nonneg _), mul_assoc]
 
 /-! ### The time derivative in `L²(Ω)` -/
 

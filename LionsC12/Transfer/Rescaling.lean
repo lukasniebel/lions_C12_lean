@@ -25,8 +25,8 @@ The one-dimensional objects of Section 6 of the paper, as explicit functions:
   extensions `uZ`, `utZ`, `uxZ`, `fZ` of the solution, its derivatives and the forcing; `uZ(t,·)`
   is continuous because `u(t,·)` vanishes at `0` and `π`, and `‖∂ₜuZ(t)‖_{L²(ℝ)} = ‖∂ₜu(t)‖_H`;
 * the parabolic rescaling `(t,x) ↦ (t/r², (x - x₀)/r)` of the coefficient, the solution and
-  the forcing (`bR`, `UR`, `URx`, `FR`), with the ½-Hölder bound `C/r`, the failure of
-  `α`-Hölder continuity (`bR_not_holder`), and `∂ₜUR ∉ L²` (`not_integrableOn_URt`).
+  the forcing (`bR`, `UR`, `URx`, `FR`), with the ½-Hölder bound `C/r` (`abs_bR_sub_le`) and
+  `∂ₜUR ∉ L²` (`not_integrableOn_URt`).
 
 The Hilbert-space statements built on these functions are in `LionsC12/Domains/`.
 -/
@@ -177,36 +177,6 @@ theorem abs_bR_sub_le (ε : ℝ) {r : ℝ} (hr : 0 < r) (x₀ s t x : ℝ) :
   calc |a D ε (t / r ^ 2) ((x - x₀) / r) - a D ε (s / r ^ 2) ((x - x₀) / r)|
       ≤ 2 * |ε| * Cβ D * (Real.sqrt |t - s| / r) := h
     _ = 2 * |ε| * Cβ D / r * Real.sqrt |t - s| := by ring
-
-theorem bR_not_holder {ε : ℝ} (hε : 0 < ε) {r : ℝ} (hr : 0 < r) (hr1 : r ≤ 1) (x₀ : ℝ) {α : ℝ}
-    (hα : 1 / 2 < α) (hα1 : α < 1) (C : ℝ) :
-    ∃ s t : ℝ, s ∈ Set.Icc (0 : ℝ) 1 ∧ t ∈ Set.Icc (0 : ℝ) 1 ∧ s ≠ t ∧
-      C * |t - s| ^ α < |bR D ε r x₀ t x₀ - bR D ε r x₀ s x₀| := by
-  obtain ⟨σ, τ, hσ, hτ, hne, hlt⟩ := not_holder D hε hα hα1 (max C 0)
-  have hr2 : (0 : ℝ) < r ^ 2 := by positivity
-  have hr2' : r ^ 2 ≤ 1 := by nlinarith
-  have hval : ∀ w : ℝ, bR D ε r x₀ (r ^ 2 * w) x₀ = a D ε w 0 := by
-    intro w
-    rw [bR, mul_div_cancel_left₀ _ hr2.ne', sub_self, zero_div]
-  obtain ⟨hσ0, hσ1⟩ := hσ
-  obtain ⟨hτ0, hτ1⟩ := hτ
-  refine ⟨r ^ 2 * σ, r ^ 2 * τ, ⟨by positivity, by nlinarith⟩, ⟨by positivity, by nlinarith⟩,
-    ?_, ?_⟩
-  · exact fun hc => hne (by
-      have := mul_left_cancel₀ hr2.ne' hc
-      exact this)
-  · have hts : |r ^ 2 * τ - r ^ 2 * σ| = r ^ 2 * |τ - σ| := by
-      rw [← mul_sub, abs_mul, abs_of_pos hr2]
-    have hrp : ((r ^ 2 : ℝ)) ^ α ≤ 1 := Real.rpow_le_one hr2.le hr2' (by linarith)
-    have hrpow : |r ^ 2 * τ - r ^ 2 * σ| ^ α ≤ |τ - σ| ^ α := by
-      rw [hts, Real.mul_rpow hr2.le (abs_nonneg _)]
-      nlinarith [Real.rpow_nonneg (abs_nonneg (τ - σ)) α, Real.rpow_nonneg hr2.le α]
-    rw [hval, hval]
-    calc C * |r ^ 2 * τ - r ^ 2 * σ| ^ α
-        ≤ max C 0 * |r ^ 2 * τ - r ^ 2 * σ| ^ α :=
-          mul_le_mul_of_nonneg_right (le_max_left _ _) (Real.rpow_nonneg (abs_nonneg _) α)
-      _ ≤ max C 0 * |τ - σ| ^ α := mul_le_mul_of_nonneg_left hrpow (le_max_right _ _)
-      _ < |a D ε τ 0 - a D ε σ 0| := hlt
 
 theorem hasDerivAt_UR_t (ε r x₀ t x : ℝ) :
     HasDerivAt (fun t => UR D ε r x₀ t x) (r⁻¹ ^ 2 * utZ D ε (t / r ^ 2) ((x - x₀) / r)) t := by

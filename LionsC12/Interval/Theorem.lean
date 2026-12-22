@@ -14,7 +14,8 @@ The assembly of Theorem 1.1 of the paper in the spaces `H = L²((0,π);ℂ)`, `V
 * `equation_uV` — `u'(t) + 𝒜(t)u(t) = f(t)` in `V'` for every `t`;
 * `isLionsSolution_uV` and the uniqueness clause, from `isLionsSolution_unique`;
 * the coefficient in `C^{0,1/2}([0,1];L^∞(0,π))` with the essential-supremum norm
-  (`eLpNorm_a_sub_le`, `not_holder_Linfty`);
+  (`eLpNorm_a_sub_le`; the failure for larger exponents is `not_holder_Linfty` of
+  `LionsC12.Coefficient.Sharpness`);
 * `lions_counterexample_interval` — Theorem 1.1 with the statement of `Challenge.lean`.
 -/
 
@@ -111,22 +112,6 @@ theorem eLpNorm_a_sub_one_le {ε : ℝ} (hε0 : 0 ≤ ε) (t : ℝ) :
     eLpNorm (fun x => a D ε t x - 1) ∞ (volume.restrict Iπ) ≤ ENNReal.ofReal (ε / 480) :=
   eLpNorm_top_le_of_forall ((continuous_a_x D ε t).sub continuous_const).aestronglyMeasurable
     fun x => abs_a_sub_one_le D hε0 t x
-
-/-- Proposition 3.3 with the essential-supremum norm: `𝔞 ∉ C^{0,α}([0,1];L^∞(0,π))`. -/
-theorem not_holder_Linfty {ε : ℝ} (hε : 0 < ε) {α : ℝ} (hα : 1 / 2 < α) (hα1 : α < 1) :
-    ¬ ∃ C : ℝ, ∀ s ∈ Icc (0 : ℝ) 1, ∀ t ∈ Icc (0 : ℝ) 1,
-      eLpNorm (fun x => a D ε t x - a D ε s x) ∞ (volume.restrict Iπ)
-        ≤ ENNReal.ofReal (C * |t - s| ^ α) := by
-  rintro ⟨C, hC⟩
-  obtain ⟨s, t, hs, ht, -, hlt⟩ := not_holder D hε hα hα1 (max C 0)
-  have h1 := ofReal_abs_le_eLpNorm_top ((continuous_a_x D ε t).sub (continuous_a_x D ε s))
-    (x₀ := 0) ⟨le_rfl, pi_pos.le⟩
-  have hCC : ENNReal.ofReal (C * |t - s| ^ α) ≤ ENNReal.ofReal (max C 0 * |t - s| ^ α) :=
-    ENNReal.ofReal_le_ofReal (by gcongr; exact le_max_left _ _)
-  have h2 := h1.trans ((hC s hs t ht).trans hCC)
-  have hpos : 0 ≤ max C 0 * |t - s| ^ α := by positivity
-  have h3 := ENNReal.ofReal_lt_ofReal_iff'.2 ⟨hlt, lt_of_le_of_lt hpos hlt⟩
-  exact absurd (lt_of_lt_of_le h3 h2) (lt_irrefl _)
 
 /-! ### The equation in `V'` -/
 
