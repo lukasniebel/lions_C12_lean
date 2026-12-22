@@ -1,7 +1,7 @@
 module
 
 public import LionsC12.Spaces.Line
-public import LionsC12.Spaces.TimeL2
+public import LionsC12.Spaces.Line
 public import Mathlib.Analysis.Calculus.BumpFunction.Convolution
 public import Mathlib.Analysis.Calculus.ContDiff.Convolution
 public import Mathlib.Topology.Algebra.Module.LinearPMap
@@ -152,43 +152,6 @@ theorem hasWeakDerivL2_unique (hU : IsOpen U) {v g₁ g₂ : L2 U} (h₁ : HasWe
   have h := (W12Graph U).sub_mem (toLp_mem_W12Graph.2 h₁) (toLp_mem_W12Graph.2 h₂)
   rw [← WithLp.toLp_sub, Prod.mk_sub_mk, sub_self] at h
   exact sub_eq_zero.1 (eq_zero_of_hasWeakDerivL2_zero hU h)
-
-/-- The weak derivative as a closed operator in `L²(U)`: the partial linear map whose graph is
-`W^{1,2}(U)` (`weakDerivOp_graph`). -/
-def weakDerivOp (U : Set ℝ) : L2 U →ₗ.[ℂ] L2 U :=
-  ((W12Graph U).map (WithLp.linearEquiv 2 ℂ (L2 U × L2 U)).toLinearMap).toLinearPMap
-
-theorem weakDerivOp_graph (hU : IsOpen U) :
-    (weakDerivOp U).graph
-      = (W12Graph U).map (WithLp.linearEquiv 2 ℂ (L2 U × L2 U)).toLinearMap := by
-  refine Submodule.toLinearPMap_graph_eq _ ?_
-  rintro x ⟨p, hp, rfl⟩ hx
-  have hp' : p = WithLp.toLp 2 (0, (WithLp.ofLp p).2) := by
-    rw [← hx]; rfl
-  rw [hp'] at hp
-  exact eq_zero_of_hasWeakDerivL2_zero hU hp
-
-/-- `(v, g)` lies on the graph of the weak derivative iff `g` is the weak derivative of `v`. -/
-theorem mem_graph_weakDerivOp (hU : IsOpen U) {v g : L2 U} :
-    (v, g) ∈ (weakDerivOp U).graph ↔ HasWeakDerivL2 U v g := by
-  rw [weakDerivOp_graph hU]
-  constructor
-  · rintro ⟨p, hp, hpe⟩
-    have : p = WithLp.toLp 2 (v, g) := by rw [← hpe]; rfl
-    rw [this] at hp
-    exact hp
-  · intro h
-    exact ⟨WithLp.toLp 2 (v, g), h, rfl⟩
-
-/-- **The weak derivative is a closed operator** in `L²(U)`. -/
-theorem weakDerivOp_isClosed (hU : IsOpen U) : (weakDerivOp U).IsClosed := by
-  unfold LinearPMap.IsClosed
-  rw [weakDerivOp_graph hU, Submodule.map_coe]
-  have e : ⇑(WithLp.linearEquiv 2 ℂ (L2 U × L2 U)).toLinearMap
-      = ⇑(WithLp.prodContinuousLinearEquiv 2 ℂ (L2 U) (L2 U)) := rfl
-  rw [e, ContinuousLinearEquiv.image_eq_preimage_symm]
-  exact isClosed_W12Graph.preimage
-    (WithLp.prodContinuousLinearEquiv 2 ℂ (L2 U) (L2 U)).symm.continuous
 
 /-! ### `H¹₀(U) ⊆ W^{1,2}(U)` -/
 
@@ -391,6 +354,39 @@ theorem norm_toLp_prod_le {A B : Type*} [SeminormedAddCommGroup A] [SeminormedAd
   have h := WithLp.prod_norm_sq_eq_of_L2 (WithLp.toLp 2 (a, b))
   have h' : ‖WithLp.toLp 2 (a, b)‖ ^ 2 = ‖a‖ ^ 2 + ‖b‖ ^ 2 := h
   nlinarith [norm_nonneg (WithLp.toLp 2 (a, b)), norm_nonneg a, norm_nonneg b]
+
+/-- The constant `μ(K)^{1/2}`. -/
+def sqrtMeas {X : Type*} [MeasurableSpace X] (μ : Measure X) (K : Set X) : ℝ :=
+  ((μ K) ^ (2 : ℝ≥0∞).toReal⁻¹).toReal
+
+theorem sqrtMeas_nonneg {X : Type*} [MeasurableSpace X] (μ : Measure X) (K : Set X) :
+    0 ≤ sqrtMeas μ K :=
+  ENNReal.toReal_nonneg
+
+/-- `‖h‖_{L²} ≤ C μ(K)^{1/2}` if `‖h‖ ≤ C` on `K` and `h = 0` off `K`. -/
+theorem norm_toLp_le_of_bound {X F : Type*} [MeasurableSpace X] {μ : Measure X}
+    [NormedAddCommGroup F] {K : Set X} (hK : MeasurableSet K) (hKμ : μ K < ⊤) {h : X → F}
+    (hm : MemLp h 2 μ) {C : ℝ} (hC : 0 ≤ C) (hb : ∀ x ∈ K, ‖h x‖ ≤ C) (h0 : ∀ x ∉ K, h x = 0) :
+    ‖hm.toLp h‖ ≤ C * sqrtMeas μ K := by
+  rw [Lp.norm_toLp]
+  have hsupp : Function.support h ⊆ K := fun x hx => by
+    by_contra hK
+    exact hx (h0 x hK)
+  rw [← eLpNorm_restrict_eq_of_support_subset hm.aestronglyMeasurable hsupp]
+  have hle : eLpNorm h 2 (μ.restrict K) ≤ (μ.restrict K) univ ^ (2 : ℝ≥0∞).toReal⁻¹
+      * ENNReal.ofReal C := by
+    refine eLpNorm_le_of_ae_bound hm.aestronglyMeasurable.restrict ?_
+    filter_upwards [ae_restrict_mem hK] with x hx
+    exact hb x hx
+  rw [Measure.restrict_apply_univ] at hle
+  have hfin : (μ K) ^ (2 : ℝ≥0∞).toReal⁻¹ * ENNReal.ofReal C ≠ ⊤ :=
+    ENNReal.mul_ne_top (ENNReal.rpow_ne_top_of_nonneg (by positivity) hKμ.ne)
+      ENNReal.ofReal_ne_top
+  calc (eLpNorm h 2 (μ.restrict K)).toReal
+      ≤ ((μ K) ^ (2 : ℝ≥0∞).toReal⁻¹ * ENNReal.ofReal C).toReal := ENNReal.toReal_mono hfin hle
+    _ = C * sqrtMeas μ K := by
+      rw [ENNReal.toReal_mul, ENNReal.toReal_ofReal hC, mul_comm]
+      rfl
 
 /-- `‖f - g‖_{L²} ≤ η μ(K)^{1/2}` for functions vanishing outside `K` with `‖f - g‖ ≤ η`. -/
 theorem norm_toLp_sub_le {X F : Type*} [MeasurableSpace X] {μ : Measure X}

@@ -120,9 +120,6 @@ theorem hasDerivAt_ηj (j : ℕ) (t : ℝ) : HasDerivAt (ηj D j) (ηj' D j t) t
   rw [he] at h
   exact h
 
-theorem continuous_η : Continuous D.η :=
-  continuous_iff_continuousAt.2 fun t => (D.η_hasDerivAt t).continuousAt
-
 theorem continuous_ηj (j : ℕ) : Continuous (ηj D j) :=
   continuous_iff_continuousAt.2 fun t => (hasDerivAt_ηj D j t).continuousAt
 
@@ -444,12 +441,6 @@ theorem R_eq_zero (ε : ℝ) {t : ℝ} (ht : ∀ j, t ∉ I j) (x : ℝ) : R D �
     Rblock_eq_zero D ε (ht i) x
 
 /-! ## Local (in time) identification with a single block -/
-
-theorem u_eventuallyEq_block (ε : ℝ) {j : ℕ} {t : ℝ} (ht : t ∈ I j) (x : ℝ) :
-    (fun s => u D ε s x) =ᶠ[nhds t] fun s => D.ρ s * φ x + vblock D ε j s x :=
-  Filter.eventuallyEq_of_mem ((isOpen_I j).mem_nhds ht) fun s hs => by
-    show D.ρ s * φ x + v D ε s x = D.ρ s * φ x + vblock D ε j s x
-    rw [v_eq_block D ε hs x]
 
 end LionsC12
 

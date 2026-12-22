@@ -183,10 +183,6 @@ theorem vtH_eq_zero (ε : ℝ) {j : ℕ} {t : ℝ} (h : ηj D j t = 0) (h' : ηj
     vtH D ε j t = 0 :=
   Finset.sum_eq_zero fun m _ => by simp [y', h, h']
 
-theorem vV'_eq_zero (ε : ℝ) {j : ℕ} {t : ℝ} (h : ηj D j t = 0) (h' : ηj' D j t = 0) :
-    vV' D ε j t = 0 := by
-  rw [vV', vtH_eq_zero D ε h h', ← ofL2L_apply, map_zero]
-
 /-! ### The block estimates -/
 
 /-- `‖p_K‖_V ≤ 2K`. -/
@@ -230,9 +226,6 @@ theorem norm_vV'_le {ε : ℝ} (hε0 : 0 ≤ ε) (j : ℕ) (t : ℝ) :
 
 theorem summable_vV {ε : ℝ} (hε0 : 0 ≤ ε) (t : ℝ) : Summable fun j => vV D ε j t :=
   Summable.of_norm_bounded (summable_ℓ.mul_left ε) fun j => norm_vV_le D hε0 j t
-
-theorem summable_vV' {ε : ℝ} (hε0 : 0 ≤ ε) (t : ℝ) : Summable fun j => vV' D ε j t :=
-  Summable.of_norm_bounded (summable_ℓ.mul_left (ε * (D.Cη + 1))) fun j => norm_vV'_le D hε0 j t
 
 /-! ### Curves in `H` given by jointly continuous functions -/
 

@@ -5,7 +5,7 @@ public import LionsC12.Interval.Elements
 /-!
 # Dual norms in `H⁻¹((0,π);ℂ)` from estimates against `C¹` test functions
 
-The estimates of `LionsC12.Solution.Bochner` for `u ∈ C¹([0,1];V')` are stated against real
+The estimates of `LionsC12.Solution.L2Slices` for `u ∈ C¹([0,1];V')` are stated against real
 `C¹` functions `w` vanishing at `0` and `π` (`IsTest`), normalised by `‖w'‖_{L²}`.  This file
 shows that such an estimate controls the norm in the anti-dual of `H¹₀((0,π);ℂ)`:
 

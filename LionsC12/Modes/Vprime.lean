@@ -104,8 +104,6 @@ private lemma integral_sin_comb (n m : ℕ) (A B C : ℝ) :
 def P (K : ℕ) (x : ℝ) : ℝ :=
   (sin (((K : ℝ) - 2) * x) / ((K : ℝ) - 2) - sin (((K : ℝ) + 2) * x) / ((K : ℝ) + 2)) / 2
 
-theorem P_zero (K : ℕ) : P K 0 = 0 := by simp [P]
-
 theorem continuous_P (K : ℕ) : Continuous (P K) :=
   (((continuous_sin_mul _).div_const _).sub ((continuous_sin_mul _).div_const _)).div_const 2
 

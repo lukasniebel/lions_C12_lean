@@ -93,10 +93,6 @@ theorem norm_formD₀_le (t : ℝ) : ‖formD₀ hc t‖ ≤ 2 * (Λ + L) := by
     _ ≤ 2 * ((Λ + L) * ‖u‖) := by gcongr; exact norm_opA_apply_le hc t u
     _ = 2 * (Λ + L) * ‖u‖ := by ring
 
-theorem continuous_formD₀ : Continuous (formD₀ hc) :=
-  continuous_const.clm_comp ((ContinuousLinearMap.continuous_restrictScalars ℝ).comp
-    (continuous_opA hc))
-
 /-! ### Lions' theorem in `D₀ ⊂ V ⊂ D₀'` -/
 
 theorem toReal_eLpNorm_le_mul {E F : Type*} [NormedAddCommGroup E] [NormedAddCommGroup F]

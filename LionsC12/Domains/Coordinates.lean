@@ -1,7 +1,7 @@
 module
 
 public import LionsC12.Domains.Spaces
-public import LionsC12.Spaces.TimeL2
+public import LionsC12.Spaces.Line
 public import Mathlib.MeasureTheory.Constructions.Pi
 public import Mathlib.MeasureTheory.Integral.Prod
 
@@ -85,14 +85,6 @@ theorem tailL_single_succ (j : Fin n) :
   · subst h; simp
   · simp [h]
 
-theorem single_succ_apply_zero (j : Fin n) :
-    (EuclideanSpace.single j.succ (1 : ℝ) : EuclideanSpace ℝ (Fin (n + 1))) 0 = 0 := by
-  simp [(Fin.succ_ne_zero j).symm]
-
-theorem single_zero_apply_zero :
-    (EuclideanSpace.single 0 (1 : ℝ) : EuclideanSpace ℝ (Fin (n + 1))) 0 = 1 := by
-  simp
-
 /-- `insE n` preserves Lebesgue measure. -/
 theorem measurePreserving_insE (n : ℕ) : MeasurePreserving (insE n) := by
   have h1 : MeasurePreserving (fun p : ℝ × EuclideanSpace ℝ (Fin n) => (p.1, WithLp.ofLp p.2))
@@ -128,11 +120,6 @@ theorem norm_sq_eq_head_tail (x : EuclideanSpace ℝ (Fin (n + 1))) :
   rw [EuclideanSpace.norm_eq, EuclideanSpace.norm_eq, Real.sq_sqrt (by positivity),
     Real.sq_sqrt (by positivity), Fin.sum_univ_succ]
   simp [Real.norm_eq_abs, sq_abs]
-
-theorem norm_le_head_add_tail (x : EuclideanSpace ℝ (Fin (n + 1))) :
-    ‖x‖ ≤ |x 0| + ‖tailL n x‖ := by
-  have h := norm_sq_eq_head_tail x
-  nlinarith [norm_nonneg x, abs_nonneg (x 0), norm_nonneg (tailL n x), sq_abs (x 0)]
 
 theorem abs_head_le_norm (x : EuclideanSpace ℝ (Fin (n + 1))) : |x 0| ≤ ‖x‖ := by
   have h := norm_sq_eq_head_tail x

@@ -95,18 +95,6 @@ theorem utNormSq_of_notMem (ε : ℝ) {t : ℝ} (ht : ∀ j, t ∉ I j) :
   utNormSq_of_ηj_eq_zero D ε (fun i => ηj_eq_zero_of_notMem D (ht i))
     (fun i => ηj'_eq_zero_of_notMem D (ht i))
 
-/-! ### The norm of the profile -/
-
-theorem normSq_φ : normSq φ = 3 * π / 8 := by
-  have h : normSq φ = ∫ x in (0:ℝ)..π, sin x ^ (2 + 2) := by
-    rw [normSq]
-    exact intervalIntegral.integral_congr fun x _ => by rw [φ]; ring
-  rw [h, integral_sin_pow 2, integral_sin_sq]
-  simp [Real.sin_pi, Real.cos_pi, Real.sin_zero, Real.cos_zero]
-  ring
-
-theorem utNormSq_nonneg (ε t : ℝ) : 0 ≤ utNormSq D ε t := normSq_nonneg (ut D ε t)
-
 /-! ### Summability of `√(M_j) ℓ_j` -/
 
 theorem ℓ_nonneg (j : ℕ) : 0 ≤ ℓ j := by
@@ -155,18 +143,6 @@ theorem continuous_y' (ε : ℝ) (j m : ℕ) : Continuous (y' D ε j m) := by
   exact continuous_const.fun_mul
     ((hη'.fun_mul (hs.fun_sub hc)).fun_add
       ((hη.fun_mul continuous_const).fun_mul (hc.fun_add hs)))
-
-/-- The support of `η_j` is contained in the "core" `[τ_j + ℓ_j/10, τ_j + 9 ℓ_j/10]`. -/
-theorem ηj_core {i : ℕ} {t : ℝ} (h : ηj D i t ≠ 0) :
-    τ i + ℓ i / 10 ≤ t ∧ t ≤ τ i + 9 * ℓ i / 10 :=
-  let ⟨_, h1, h2⟩ := core_bounds D (Or.inl h)
-  ⟨h1.le, h2.le⟩
-
-/-- The support of `η_j'` is contained in the "core" `[τ_j + ℓ_j/10, τ_j + 9 ℓ_j/10]`. -/
-theorem ηj'_core {i : ℕ} {t : ℝ} (h : ηj' D i t ≠ 0) :
-    τ i + ℓ i / 10 ≤ t ∧ t ≤ τ i + 9 * ℓ i / 10 :=
-  let ⟨_, h1, h2⟩ := core_bounds D (Or.inr h)
-  ⟨h1.le, h2.le⟩
 
 /-- Every point of `[1/4, 5/16)` which lies in no block is one of the `τ_j`. -/
 theorem exists_eq_τ {t : ℝ} (h1 : (1:ℝ)/4 ≤ t) (h2 : t < 5/16) (h : ∀ i, t ∉ I i) :

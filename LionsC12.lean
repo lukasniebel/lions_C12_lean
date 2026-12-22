@@ -12,13 +12,12 @@ public import LionsC12.Coefficient.FrozenDomain
 public import LionsC12.Solution.Basic
 public import LionsC12.Solution.Divergence
 public import LionsC12.Solution.L1
-public import LionsC12.Solution.Bochner
+public import LionsC12.Solution.L2Slices
 public import LionsC12.Forcing.Cancellation
 public import LionsC12.Forcing.Continuity
 public import LionsC12.Forcing.Elliptic
 public import LionsC12.Forcing.Truncation
 public import LionsC12.Forcing.Bounds
-public import LionsC12.Transfer.Rescaling
 public import LionsC12.Lions.Projection
 public import LionsC12.Lions.Gelfand
 public import LionsC12.Lions.WeakDeriv
@@ -34,6 +33,7 @@ public import LionsC12.Lions.Kato
 public import LionsC12.Spaces.Line
 public import LionsC12.Spaces.Forms
 public import LionsC12.Spaces.Sobolev
+public import LionsC12.Interval.ZeroExtension
 public import LionsC12.Interval.Elements
 public import LionsC12.Interval.Dual
 public import LionsC12.Interval.FrozenDomain

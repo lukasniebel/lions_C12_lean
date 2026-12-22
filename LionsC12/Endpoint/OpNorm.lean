@@ -82,16 +82,6 @@ theorem enorm_form_sub_le (𝔞 : ℝ → ℝ → ℝ) (t s : ℝ) (v w : H10 U)
   have hnt : ‖v‖ₑ * ‖w‖ₑ ≠ ⊤ := ENNReal.mul_ne_top enorm_ne_top enorm_ne_top
   exact (ENNReal.div_le_iff hne hnt).1 (div_le_formOpDist 𝔞 t s hv hw)
 
-/-- The real form of `enorm_form_sub_le`, for a finite operator norm. -/
-theorem norm_form_sub_le {𝔞 : ℝ → ℝ → ℝ} {t s : ℝ} (h : formOpDist U 𝔞 t s ≠ ⊤)
-    (v w : H10 U) :
-    ‖form U 𝔞 t v w - form U 𝔞 s v w‖ ≤ (formOpDist U 𝔞 t s).toReal * ‖v‖ * ‖w‖ := by
-  have := ENNReal.toReal_mono (ENNReal.mul_ne_top h (ENNReal.mul_ne_top enorm_ne_top
-    enorm_ne_top)) (enorm_form_sub_le 𝔞 t s v w)
-  rw [ENNReal.toReal_mul, ENNReal.toReal_mul, toReal_enorm, toReal_enorm, toReal_enorm] at this
-  rw [mul_assoc]
-  exact this
-
 /-- A bound `|𝔞(t)[v,w] − 𝔞(s)[v,w]| ≤ C ‖v‖ ‖w‖` for all `v, w` bounds the operator norm. -/
 theorem formOpDist_le_ofReal {𝔞 : ℝ → ℝ → ℝ} {t s C : ℝ}
     (h : ∀ v w : H10 U, ‖form U 𝔞 t v w - form U 𝔞 s v w‖ ≤ C * ‖v‖ * ‖w‖) :

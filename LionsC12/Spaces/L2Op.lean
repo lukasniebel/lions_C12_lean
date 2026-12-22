@@ -1,6 +1,6 @@
 module
 
-public import LionsC12.Spaces.TimeL2
+public import LionsC12.Spaces.Line
 public import Mathlib.Analysis.InnerProductSpace.ProdL2
 
 /-!
@@ -29,6 +29,19 @@ namespace LionsC12
 
 open MeasureTheory Set Filter Topology
 open scoped ENNReal
+
+/-- `‖h‖²_{L²} = ∫ ‖h‖²`. -/
+theorem norm_toLp_sq {X F : Type*} [MeasurableSpace X] {μ : Measure X} [NormedAddCommGroup F]
+    {h : X → F} (hm : MemLp h 2 μ) :
+    ‖hm.toLp h‖ ^ 2 = ∫ x, ‖h x‖ ^ 2 ∂μ := by
+  have e := (Lp.memLp (hm.toLp h)).eLpNorm_eq_integral_rpow_norm two_ne_zero
+    ENNReal.ofNat_ne_top
+  rw [Lp.norm_def, e, ENNReal.toReal_ofReal (by positivity), ← Real.rpow_natCast,
+    ← Real.rpow_mul (by positivity)]
+  norm_num
+  refine integral_congr_ae ?_
+  filter_upwards [hm.coeFn_toLp] with x hx
+  rw [hx]
 
 section Op
 
@@ -76,10 +89,6 @@ theorem coe_toCLM (f : Lp F 2 μ) : ⇑(h.toCLM f) =ᵐ[ν] A f :=
 /-- The operator is represented by `A` applied to any representative. -/
 theorem coe_toCLM_of_ae {f : Lp F 2 μ} {g : α → F} (e : f =ᵐ[μ] g) : ⇑(h.toCLM f) =ᵐ[ν] A g :=
   (h.coe_toCLM f).trans (h.congr e)
-
-theorem toCLM_toLp {g : α → F} (hg : MemLp g 2 μ) :
-    h.toCLM (hg.toLp g) = (h.memLp hg).toLp (A g) :=
-  (MemLp.toLp_eq_toLp_iff (h.memLp (Lp.memLp _)) _).2 (h.congr hg.coeFn_toLp)
 
 end IsL2Op
 

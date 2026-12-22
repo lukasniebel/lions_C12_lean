@@ -9,13 +9,15 @@ public import LionsC12.Coefficient.Holder
 public import LionsC12.Forcing.Cancellation
 
 /-!
-# Joint continuity (Proposition 5.1)
+# Joint continuity of the blocks and of the coefficient
 
-The forcing `f`, the coefficient `𝔞`, and the candidate solution `u` are jointly continuous
-on `ℝ × ℝ`.  Away from the accumulation time `5/16` this is local: every point has a
-neighbourhood on which at most one block is active, and each block is a finite sum of
-continuous functions.  At `t = 5/16` one uses the quantitative decay estimates
-`|f - f0| ≲ |t - 5/16|`, `|β| ≲ |t - 5/16|`, `|v| ≲ |t - 5/16|²`.
+The blocks of `β`, `v`, `∂ₓv`, `∂ₓ²v`, `∂ₜv` and `R` are finite sums of continuous functions, and
+at every time `t ≠ 5/16` at most one block is active (`exists_index_of_Ico`, the `*_eq_block'`
+lemmas).  A sum of blocks whose supremum on the `j`-th block tends to zero is continuous
+(`continuous_of_blocks`); this gives the joint continuity of `β` and of `𝔞` on `ℝ × ℝ`
+(`continuous_β`, `continuous_a`).  The bounds `|R| ≲ ε ℓ_j` and `|L_β v| ≲ ε j ℓ_j` on the `j`-th
+block (`abs_Rblock_le_ℓ`, `abs_Lβvblock_le`) are those of the proof of Proposition 5.1; the
+uniform convergence of the series of `f` is in `LionsC12.Interval.Forcing`.
 -/
 
 @[expose] public section
@@ -27,16 +29,6 @@ namespace LionsC12
 open Real
 
 variable (D : Cutoffs)
-
-/-! ## Continuity of the profile part -/
-
-theorem continuous_f0 : Continuous (fun q : ℝ × ℝ => f0 D q.1 q.2) := by
-  have h1 : Continuous D.ρ := continuous_ρ D
-  have h2 : Continuous D.ρ' := D.ρ'_continuous
-  have h3 : Continuous φ := continuous_φ
-  have h4 : Continuous φ'' := continuous_φ''
-  show Continuous fun q : ℝ × ℝ => D.ρ' q.1 * φ q.2 - D.ρ q.1 * φ'' q.2
-  fun_prop
 
 /-! ## Continuity of the individual blocks (jointly in `(t, x)`) -/
 
@@ -117,6 +109,12 @@ theorem vxx_eq_block' (ε : ℝ) {j : ℕ} {t : ℝ} (h : ∀ i, i ≠ j → ηj
     vxx D ε t x = vxxblock D ε j t x :=
   finsum_eq_single (fun i => vxxblock D ε i t x) j fun _i hi =>
     vxxblock_eq_zero_of_ηj D ε (h _ hi) x
+
+theorem vt_eq_block' (ε : ℝ) {j : ℕ} {t : ℝ}
+    (h : ∀ i, i ≠ j → ηj D i t = 0 ∧ ηj' D i t = 0) (x : ℝ) :
+    vt D ε t x = vtblock D ε j t x :=
+  finsum_eq_single (fun i => vtblock D ε i t x) j fun _i hi =>
+    vtblock_eq_zero_of_ηj D ε (h _ hi).1 (h _ hi).2 x
 
 theorem R_eq_block' (ε : ℝ) {j : ℕ} {t : ℝ}
     (h : ∀ i, i ≠ j → ηj D i t = 0 ∧ ηj' D i t = 0) (x : ℝ) :
@@ -229,33 +227,6 @@ theorem continuous_of_blocks {g : ℝ → ℝ → ℝ} {gb : ℕ → ℝ → ℝ
     simpa [ContinuousAt, hg0] using hT
   · exact continuousAt_of_blocks D hc heq ht₀ x₀
 
-/-! ## Scaling in `ε` -/
-
-theorem vblock_smul (ε : ℝ) (j : ℕ) (t x : ℝ) : vblock D ε j t x = ε * vblock D 1 j t x := by
-  simp only [vblock, y, Finset.mul_sum]
-  exact Finset.sum_congr rfl fun m _ => by ring
-
-theorem vxblock_smul (ε : ℝ) (j : ℕ) (t x : ℝ) : vxblock D ε j t x = ε * vxblock D 1 j t x := by
-  simp only [vxblock, y, Finset.mul_sum]
-  exact Finset.sum_congr rfl fun m _ => by ring
-
-theorem vxxblock_smul (ε : ℝ) (j : ℕ) (t x : ℝ) :
-    vxxblock D ε j t x = ε * vxxblock D 1 j t x := by
-  simp only [vxxblock, y, Finset.mul_sum]
-  exact Finset.sum_congr rfl fun m _ => by ring
-
-theorem Rblock_smul (ε : ℝ) (j : ℕ) (t x : ℝ) : Rblock D ε j t x = ε * Rblock D 1 j t x := by
-  simp only [Rblock, E, r, y, Finset.mul_sum]
-  exact Finset.sum_congr rfl fun m _ => by ring
-
-/-- The bound `abs_vxblock_le` for every real `ε`, by `ε`-scaling. -/
-theorem abs_vxblock_le' (ε : ℝ) {j : ℕ} (hj : 1 ≤ j) (t x : ℝ) :
-    |vxblock D ε j t x| ≤ |ε| * (2 * S j) := by
-  rw [vxblock_smul D ε, abs_mul]
-  refine mul_le_mul_of_nonneg_left ?_ (abs_nonneg ε)
-  have := abs_vxblock_le D (by norm_num : (0:ℝ) ≤ 1) hj t x
-  linarith
-
 /-! ## Decaying block bounds -/
 
 theorem abs_Rblock_le_ℓ {ε : ℝ} (hε0 : 0 ≤ ε) {j : ℕ} (hj : 1 ≤ j) (t x : ℝ) :
@@ -290,13 +261,6 @@ theorem abs_Rblock_le_ℓ {ε : ℝ} (hε0 : 0 ≤ ε) {j : ℕ} (hj : 1 ≤ j) 
         exact add_le_add (mul_le_mul_of_nonneg_left hs1 hA) (mul_le_mul_of_nonneg_left hs2 hε2)
     _ = ε * D.Cη * ℓ j / 255 + 4 * ε * ℓ j ^ 2 / 255 + 2 * ε * ℓ j / 15 := hkey
     _ ≤ ε * (D.Cη + 1) * ℓ j := by nlinarith [hCη, hεℓ, hℓ, hℓ0]
-
-theorem abs_Rblock_le_ℓ' (ε : ℝ) {j : ℕ} (hj : 1 ≤ j) (t x : ℝ) :
-    |Rblock D ε j t x| ≤ |ε| * ((D.Cη + 1) * ℓ j) := by
-  rw [Rblock_smul D ε, abs_mul]
-  refine mul_le_mul_of_nonneg_left ?_ (abs_nonneg ε)
-  have := abs_Rblock_le_ℓ D (by norm_num : (0 : ℝ) ≤ 1) hj t x
-  linarith [this]
 
 /-- The block `L_{β_j}v_j = -∂ₓ(β_j ∂ₓv_j)`. -/
 def Lβvblock (ε : ℝ) (j : ℕ) (t x : ℝ) : ℝ :=
@@ -333,32 +297,6 @@ theorem abs_Lβvblock_le {ε : ℝ} (hε0 : 0 ≤ ε) (j : ℕ) (t x : ℝ) :
       = 4 * ε * ((M j : ℝ) * S j) := by ring
   linarith
 
-theorem abs_Lβv_le_of_mem_I {ε : ℝ} (hε0 : 0 ≤ ε) {j : ℕ} {t : ℝ} (ht : t ∈ I j)
-    (x : ℝ) : |Lβv D ε t x| ≤ ε / (60 * ((j : ℝ) + 1)) := by
-  have h := abs_Lβvblock_le D hε0 j t x
-  rwa [Lβvblock, ← β_eq_block D ht, ← βx_eq_block D ht, ← vx_eq_block D ε ht,
-    ← vxx_eq_block D ε ht] at h
-
-theorem Lβv_smul (ε : ℝ) (t x : ℝ) : Lβv D ε t x = ε * Lβv D 1 t x := by
-  by_cases hex : ∃ j, t ∈ I j
-  · obtain ⟨j, htj⟩ := hex
-    simp only [Lβv]
-    rw [β_eq_block D htj, βx_eq_block D htj, vx_eq_block D ε htj, vxx_eq_block D ε htj,
-      vx_eq_block D 1 htj, vxx_eq_block D 1 htj, vxblock_smul D ε, vxxblock_smul D ε]
-    ring
-  · rw [not_exists] at hex
-    simp only [Lβv]
-    rw [β_eq_zero D hex, βx_eq_zero D hex, vx_eq_zero D ε hex, vxx_eq_zero D ε hex,
-      vx_eq_zero D 1 hex, vxx_eq_zero D 1 hex]
-    ring
-
-theorem abs_Lβv_le_of_mem_I' (ε : ℝ) {j : ℕ} {t : ℝ} (ht : t ∈ I j) (x : ℝ) :
-    |Lβv D ε t x| ≤ |ε| * (1 / (60 * ((j : ℝ) + 1))) := by
-  rw [Lβv_smul D ε, abs_mul]
-  refine mul_le_mul_of_nonneg_left ?_ (abs_nonneg ε)
-  have := abs_Lβv_le_of_mem_I D (by norm_num : (0 : ℝ) ≤ 1) ht x
-  linarith [this]
-
 /-! ## Distance to the accumulation point -/
 
 theorem inv_le_dist_of_mem_I {j : ℕ} {t : ℝ} (ht : t ∈ I j) :
@@ -382,7 +320,7 @@ theorem ℓ_le_dist_of_mem_I {j : ℕ} {t : ℝ} (ht : t ∈ I j) : ℓ j ≤ 5 
     · nlinarith
   linarith
 
-/-! ## Decay of `β`, `v` and `f - f0` towards `t = 5/16` -/
+/-! ## Decay of `β` towards `t = 5/16` -/
 
 theorem abs_β_le_dist (t x : ℝ) : |β D t x| ≤ |t - 5 / 16| / 15 := by
   by_cases hex : ∃ j, t ∈ I j
@@ -400,131 +338,7 @@ theorem abs_β_le_dist (t x : ℝ) : |β D t x| ≤ |t - 5 / 16| / 15 := by
     rw [β_eq_zero D hex, abs_zero]
     positivity
 
-theorem abs_vblock_le_sq (ε : ℝ) {j : ℕ} (hj : 1 ≤ j) (t x : ℝ) :
-    |vblock D ε j t x| ≤ |ε| * (ℓ j ^ 2 / 255) := by
-  rw [vblock_smul D ε, abs_mul]
-  refine mul_le_mul_of_nonneg_left ?_ (abs_nonneg ε)
-  calc |vblock D 1 j t x| ≤ ∑ m ∈ Finset.Icc 1 (M j), |y D 1 j m t * p (K j m) x| := by
-        simp only [vblock]; exact Finset.abs_sum_le_sum_abs _ _
-    _ ≤ ∑ m ∈ Finset.Icc 1 (M j), ((K j m : ℝ))⁻¹ ^ 2 := by
-        refine Finset.sum_le_sum fun m _ => ?_
-        have hE : (1 : ℝ) / (K j m : ℝ) ^ 2 * 1 = ((K j m : ℝ))⁻¹ ^ 2 := by
-          rw [inv_pow]; ring
-        rw [← hE]
-        exact abs_mul_le_mul (abs_y_le D (by norm_num) hj m t) (abs_p_le_one _ _)
-    _ ≤ ℓ j ^ 2 / 255 := sum_K_inv_sq_le hj
-
-theorem abs_v_le_dist' (ε : ℝ) (t x : ℝ) : |v D ε t x| ≤ |ε| * |t - 5 / 16| ^ 2 := by
-  by_cases hex : ∃ j, t ∈ I j
-  · obtain ⟨j, htj⟩ := hex
-    have hj1 : 1 ≤ j := one_le_of_mem_I htj
-    have hℓ0 : 0 < ℓ j := ℓ_pos hj1
-    have hd : ℓ j ≤ 5 / 16 - t := ℓ_le_dist_of_mem_I htj
-    have habs : |t - 5 / 16| = 5 / 16 - t := by
-      rw [abs_sub_comm, abs_of_nonneg (by linarith)]
-    have hb := abs_vblock_le_sq D ε hj1 t x
-    have hsq : ℓ j ^ 2 ≤ (5 / 16 - t) ^ 2 := by nlinarith
-    have hmul : |ε| * (ℓ j ^ 2) ≤ |ε| * ((5 / 16 - t) ^ 2) :=
-      mul_le_mul_of_nonneg_left hsq (abs_nonneg ε)
-    have hnn : (0 : ℝ) ≤ |ε| * (ℓ j ^ 2) := mul_nonneg (abs_nonneg ε) (sq_nonneg _)
-    rw [v_eq_block D ε htj, habs]
-    nlinarith [hb, hmul, hnn]
-  · rw [not_exists] at hex
-    rw [v_eq_zero D ε hex, abs_zero]
-    positivity
-
-theorem abs_v_le_dist {ε : ℝ} (hε0 : 0 ≤ ε) (t x : ℝ) : |v D ε t x| ≤ ε * |t - 5 / 16| ^ 2 := by
-  have := abs_v_le_dist' D ε t x
-  rwa [abs_of_nonneg hε0] at this
-
-theorem abs_f_sub_f0_le' (ε : ℝ) (t x : ℝ) :
-    |f D ε t x - f0 D t x| ≤ (|ε| * (D.Cη + 1) + ε ^ 2) * |t - 5 / 16| := by
-  have hCη := D.Cη_nonneg
-  have hfd : f D ε t x - f0 D t x = R D ε t x + ε * Lβv D ε t x := by
-    simp only [f]; ring
-  rw [hfd]
-  by_cases hex : ∃ j, t ∈ I j
-  · obtain ⟨j, htj⟩ := hex
-    have hj1 : 1 ≤ j := one_le_of_mem_I htj
-    have hℓ0 : 0 < ℓ j := ℓ_pos hj1
-    have hd : ℓ j ≤ 5 / 16 - t := ℓ_le_dist_of_mem_I htj
-    have hd2 : 1 / (16 * ((j : ℝ) + 1)) ≤ 5 / 16 - t := inv_le_dist_of_mem_I htj
-    have hw0 : (0 : ℝ) < 1 / (16 * ((j : ℝ) + 1)) := by positivity
-    have habs : |t - 5 / 16| = 5 / 16 - t := by
-      rw [abs_sub_comm, abs_of_nonneg (by linarith)]
-    have hR : |Rblock D ε j t x| ≤ |ε| * ((D.Cη + 1) * ℓ j) := abs_Rblock_le_ℓ' D ε hj1 t x
-    have hL : |Lβv D ε t x| ≤ |ε| * (1 / (60 * ((j : ℝ) + 1))) :=
-      abs_Lβv_le_of_mem_I' D ε htj x
-    have hL' : |ε * Lβv D ε t x| ≤ |ε| * (|ε| * (1 / (60 * ((j : ℝ) + 1)))) := by
-      rw [abs_mul]
-      exact mul_le_mul_of_nonneg_left hL (abs_nonneg ε)
-    rw [R_eq_block D ε htj, habs]
-    have hA : |ε| * ((D.Cη + 1) * ℓ j) ≤ |ε| * (D.Cη + 1) * (5 / 16 - t) := by
-      have h1 : (0 : ℝ) ≤ |ε| * (D.Cη + 1) := mul_nonneg (abs_nonneg ε) (by linarith)
-      nlinarith [h1, hd, hℓ0]
-    have hB : |ε| * (|ε| * (1 / (60 * ((j : ℝ) + 1)))) ≤ ε ^ 2 * (5 / 16 - t) := by
-      have hee : |ε| * |ε| = ε ^ 2 := by
-        rw [abs_mul_abs_self]; ring
-      have hw : 1 / (60 * ((j : ℝ) + 1)) ≤ 5 / 16 - t := by
-        have : 1 / (60 * ((j : ℝ) + 1)) ≤ 1 / (16 * ((j : ℝ) + 1)) := by
-          refine one_div_le_one_div_of_le (by positivity) ?_
-          have : (0 : ℝ) ≤ (j : ℝ) := Nat.cast_nonneg j
-          linarith
-        linarith
-      have hsq : (0 : ℝ) ≤ ε ^ 2 := sq_nonneg ε
-      have : |ε| * (|ε| * (1 / (60 * ((j : ℝ) + 1)))) = ε ^ 2 * (1 / (60 * ((j : ℝ) + 1))) := by
-        rw [← mul_assoc, hee]
-      rw [this]
-      exact mul_le_mul_of_nonneg_left hw hsq
-    calc |Rblock D ε j t x + ε * Lβv D ε t x|
-        ≤ |Rblock D ε j t x| + |ε * Lβv D ε t x| := abs_add_le _ _
-      _ ≤ |ε| * ((D.Cη + 1) * ℓ j) + |ε| * (|ε| * (1 / (60 * ((j : ℝ) + 1)))) :=
-          add_le_add hR hL'
-      _ ≤ (|ε| * (D.Cη + 1) + ε ^ 2) * (5 / 16 - t) := by nlinarith [hA, hB]
-  · rw [not_exists] at hex
-    rw [R_eq_zero D ε hex]
-    have hL : Lβv D ε t x = 0 := by
-      simp only [Lβv]
-      rw [β_eq_zero D hex, βx_eq_zero D hex, vx_eq_zero D ε hex, vxx_eq_zero D ε hex]
-      ring
-    rw [hL, mul_zero, add_zero, abs_zero]
-    have h1 : (0 : ℝ) ≤ |ε| * (D.Cη + 1) + ε ^ 2 := by
-      have := mul_nonneg (abs_nonneg ε) (by linarith : (0 : ℝ) ≤ D.Cη + 1)
-      nlinarith [sq_nonneg ε]
-    exact mul_nonneg h1 (abs_nonneg _)
-
 /-! ## The continuity statements -/
-
-theorem continuous_f (ε : ℝ) : Continuous (fun q : ℝ × ℝ => f D ε q.1 q.2) := by
-  have hdiff : Continuous (fun q : ℝ × ℝ => f D ε q.1 q.2 - f0 D q.1 q.2) := by
-    refine continuous_of_blocks (D := D)
-      (g := fun t x => f D ε t x - f0 D t x)
-      (gb := fun j t x => Rblock D ε j t x
-        + ε * (-(βxblock D j t x * vxblock D ε j t x)
-          - βblock D j t x * vxxblock D ε j t x))
-      (h := fun t => (|ε| * (D.Cη + 1) + ε ^ 2) * |t - 5 / 16|) ?_ ?_ ?_ ?_ ?_
-    · intro j
-      have h1 := continuous_Rblock D ε j
-      have h2 := continuous_βxblock D j
-      have h3 := continuous_vxblock D ε j
-      have h4 := continuous_βblock D j
-      have h5 := continuous_vxxblock D ε j
-      fun_prop
-    · intro j t hj x
-      have hη : ∀ i, i ≠ j → ηj D i t = 0 := fun i hi => (hj i hi).1
-      simp only [f, Lβv]
-      rw [R_eq_block' D ε hj, β_eq_block' D hη, βx_eq_block' D hη, vx_eq_block' D ε hη,
-        vxx_eq_block' D ε hη]
-      ring
-    · fun_prop
-    · norm_num
-    · intro t x
-      exact abs_f_sub_f0_le' D ε t x
-  have heqf : (fun q : ℝ × ℝ => f D ε q.1 q.2)
-      = fun q : ℝ × ℝ => f0 D q.1 q.2 + (f D ε q.1 q.2 - f0 D q.1 q.2) := by
-    funext q; ring
-  rw [heqf]
-  exact (continuous_f0 D).fun_add hdiff
 
 theorem continuous_β : Continuous (fun q : ℝ × ℝ => β D q.1 q.2) := by
   refine continuous_of_blocks (D := D) (gb := fun j t x => βblock D j t x)
@@ -539,23 +353,6 @@ theorem continuous_β : Continuous (fun q : ℝ × ℝ => β D q.1 q.2) := by
 theorem continuous_a (ε : ℝ) : Continuous (fun q : ℝ × ℝ => a D ε q.1 q.2) := by
   have hβ := continuous_β D
   show Continuous fun q : ℝ × ℝ => 1 + ε * β D q.1 q.2
-  fun_prop
-
-theorem continuous_v (ε : ℝ) : Continuous (fun q : ℝ × ℝ => v D ε q.1 q.2) := by
-  refine continuous_of_blocks (D := D) (gb := fun j t x => vblock D ε j t x)
-    (h := fun t => |ε| * |t - 5 / 16| ^ 2) (fun j => continuous_vblock D ε j) ?_ ?_ ?_ ?_
-  · intro j t hj x
-    exact v_eq_block' D ε (fun i hi => (hj i hi).1) x
-  · fun_prop
-  · norm_num
-  · intro t x
-    exact abs_v_le_dist' D ε t x
-
-theorem continuous_u (ε : ℝ) : Continuous (fun q : ℝ × ℝ => u D ε q.1 q.2) := by
-  have h1 : Continuous D.ρ := continuous_ρ D
-  have h2 : Continuous φ := continuous_φ
-  have h3 := continuous_v D ε
-  show Continuous fun q : ℝ × ℝ => D.ρ q.1 * φ q.2 + v D ε q.1 q.2
   fun_prop
 
 end LionsC12

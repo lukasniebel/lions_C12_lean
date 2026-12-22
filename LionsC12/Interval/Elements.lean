@@ -3,10 +3,10 @@ module
 public import LionsC12.Construction.Cutoffs
 public import LionsC12.Coefficient.Sharpness
 public import LionsC12.Coefficient.FrozenDomain
-public import LionsC12.Solution.Bochner
+public import LionsC12.Solution.L2Slices
 public import LionsC12.Forcing.Bounds
 public import LionsC12.Forcing.Truncation
-public import LionsC12.Transfer.Rescaling
+public import LionsC12.Interval.ZeroExtension
 public import LionsC12.Spaces.Forms
 
 /-!

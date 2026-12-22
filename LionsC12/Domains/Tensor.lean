@@ -85,18 +85,6 @@ theorem hasCompactSupport_lapQ : HasCompactSupport (lapQ Q) := by
   refine Finset.sum_eq_zero fun j _ => ?_
   exact image_eq_zero_of_notMem_tsupport fun h => hy (mem_iUnion.2 ⟨j, h⟩)
 
-theorem bdd : ∃ C, ∀ y, |Q y| ≤ C :=
-  hQ.continuous.bounded_above_of_compact_support hQ.hasCompactSupport
-
-theorem bdd_dQ (j : Fin n) : ∃ C, ∀ y, |dQ Q j y| ≤ C :=
-  (hQ.continuous_dQ j).bounded_above_of_compact_support (hQ.hasCompactSupport_dQ j)
-
-theorem bdd_d2Q (j : Fin n) : ∃ C, ∀ y, |d2Q Q j y| ≤ C :=
-  (hQ.continuous_d2Q j).bounded_above_of_compact_support (hQ.hasCompactSupport_d2Q j)
-
-theorem bdd_lapQ : ∃ C, ∀ y, |lapQ Q y| ≤ C :=
-  hQ.continuous_lapQ.bounded_above_of_compact_support hQ.hasCompactSupport_lapQ
-
 end IsBumpFn
 
 /-! ### The operator `h ↦ h ⊗ X` -/
