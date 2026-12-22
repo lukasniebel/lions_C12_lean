@@ -116,9 +116,6 @@ theorem toL2c_finsetSum {ι : Type*} (s : Finset ι) {F : ι → ℝ → ℝ} (h
       (continuous_finsetSum s fun i _ => hF i)
     rw [this, ih]
 
-theorem continuous_vblock_x (ε : ℝ) (j : ℕ) (t : ℝ) : Continuous fun x => vblock D ε j t x :=
-  Continuous.uncurry_left (f := vblock D ε j) t (continuous_vblock D ε j)
-
 theorem toL2c_vblock (ε : ℝ) (j : ℕ) (t : ℝ) :
     toL2c (vblock D ε j t) (continuous_vblock_x D ε j t)
       = ∑ m ∈ Finset.Icc 1 (M j), y D ε j m t • toL2c (p (K j m)) (continuous_p _) := by
@@ -271,17 +268,6 @@ theorem isLionsSolution_uNV (N : ℕ) (ε : ℝ) :
       Eventually.of_forall fun _ => rfl, by
         show ofH10 Iπ (uNV D N ε 0) = 0
         rw [uNV_zero, ofH10_zero]⟩⟩
-
-/-- A jointly continuous real function of `(t,x)` is continuous as a curve in `H`. -/
-theorem continuous_toL2c_of_joint {g : ℝ → ℝ → ℝ} (hg : Continuous fun q : ℝ × ℝ => g q.1 q.2) :
-    Continuous fun t => toL2c (g t) (hg.comp (Continuous.prodMk_right t)) := by
-  rw [continuous_iff_continuousAt]
-  intro t
-  rw [ContinuousAt, tendsto_iff_norm_sub_tendsto_zero]
-  have h := (tendsto_normSq_sub_of_continuous _ hg t).sqrt
-  rw [Real.sqrt_zero] at h
-  refine h.congr fun s => ?_
-  rw [← toL2c_sub, norm_toL2c]
 
 theorem continuous_AuNH (N : ℕ) (ε : ℝ) : Continuous (AuNH D N ε) :=
   continuous_toL2c_of_joint (continuous_AuN D N ε)

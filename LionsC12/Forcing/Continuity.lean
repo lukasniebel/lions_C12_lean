@@ -298,27 +298,46 @@ theorem abs_Rblock_le_ℓ' (ε : ℝ) {j : ℕ} (hj : 1 ≤ j) (t x : ℝ) :
   have := abs_Rblock_le_ℓ D (by norm_num : (0 : ℝ) ≤ 1) hj t x
   linarith [this]
 
-theorem abs_Lβv_le_of_mem_I {ε : ℝ} (hε0 : 0 ≤ ε) {j : ℕ} (hj : 1 ≤ j) {t : ℝ} (ht : t ∈ I j)
-    (x : ℝ) : |Lβv D ε t x| ≤ ε / (60 * ((j : ℝ) + 1)) := by
-  have hjr : (0 : ℝ) < (j : ℝ) + 1 := by positivity
+/-- The block `L_{β_j}v_j = -∂ₓ(β_j ∂ₓv_j)`. -/
+def Lβvblock (ε : ℝ) (j : ℕ) (t x : ℝ) : ℝ :=
+  -(βxblock D j t x * vxblock D ε j t x) - βblock D j t x * vxxblock D ε j t x
+
+theorem continuous_Lβvblock (ε : ℝ) (j : ℕ) :
+    Continuous (fun q : ℝ × ℝ => Lβvblock D ε j q.1 q.2) :=
+  ((continuous_βxblock D j).mul (continuous_vxblock D ε j)).neg.sub
+    ((continuous_βblock D j).mul (continuous_vxxblock D ε j))
+
+/-- `|L_{β_j}v_j| ≤ |∂ₓβ_j||∂ₓv_j| + |β_j||∂ₓ²v_j| ≤ 4ε M_j S_j ≤ ε/(60(j+1))`. -/
+theorem abs_Lβvblock_le {ε : ℝ} (hε0 : 0 ≤ ε) (j : ℕ) (t x : ℝ) :
+    |Lβvblock D ε j t x| ≤ ε / (60 * ((j : ℝ) + 1)) := by
+  rcases Nat.eq_zero_or_pos j with rfl | hj
+  · simp only [Lβvblock, βxblock, vxblock, βblock, vxxblock, M]
+    simp only [Finset.Icc_eq_empty_of_lt zero_lt_one, Finset.sum_empty, mul_zero, neg_zero,
+      sub_zero, abs_zero]
+    positivity
   have h1 : |βxblock D j t x * vxblock D ε j t x| ≤ (M j : ℝ) * (2 * ε * S j) :=
     abs_mul_le_mul (abs_βxblock_le D j t x) (abs_vxblock_le D hε0 hj t x)
   have h2 : |βblock D j t x * vxxblock D ε j t x| ≤ S j * (2 * ε * (M j : ℝ)) :=
     abs_mul_le_mul (abs_βblock_le D hj t x) (abs_vxxblock_le D hε0 hj t x)
-  have h3 : -(βxblock D j t x * vxblock D ε j t x) - βblock D j t x * vxxblock D ε j t x
-      = -(βxblock D j t x * vxblock D ε j t x + βblock D j t x * vxxblock D ε j t x) := by ring
-  have h4 : (M j : ℝ) * S j ≤ 1 / (240 * ((j : ℝ) + 1)) := M_mul_S_le hj
+  have h3 : Lβvblock D ε j t x
+      = -(βxblock D j t x * vxblock D ε j t x + βblock D j t x * vxxblock D ε j t x) := by
+    rw [Lβvblock]; ring
   have h5 : 4 * ε * ((M j : ℝ) * S j) ≤ 4 * ε * (1 / (240 * ((j : ℝ) + 1))) :=
-    mul_le_mul_of_nonneg_left h4 (by linarith)
+    mul_le_mul_of_nonneg_left (M_mul_S_le hj) (by linarith)
   have h6 : 4 * ε * (1 / (240 * ((j : ℝ) + 1))) = ε / (60 * ((j : ℝ) + 1)) := by
     field_simp
     ring
-  simp only [Lβv]
-  rw [β_eq_block D ht, βx_eq_block D ht, vx_eq_block D ε ht, vxx_eq_block D ε ht, h3, abs_neg]
+  rw [h3, abs_neg]
   refine (abs_add_le _ _).trans ?_
   have h8 : (M j : ℝ) * (2 * ε * S j) + S j * (2 * ε * (M j : ℝ))
       = 4 * ε * ((M j : ℝ) * S j) := by ring
   linarith
+
+theorem abs_Lβv_le_of_mem_I {ε : ℝ} (hε0 : 0 ≤ ε) {j : ℕ} {t : ℝ} (ht : t ∈ I j)
+    (x : ℝ) : |Lβv D ε t x| ≤ ε / (60 * ((j : ℝ) + 1)) := by
+  have h := abs_Lβvblock_le D hε0 j t x
+  rwa [Lβvblock, ← β_eq_block D ht, ← βx_eq_block D ht, ← vx_eq_block D ε ht,
+    ← vxx_eq_block D ε ht] at h
 
 theorem Lβv_smul (ε : ℝ) (t x : ℝ) : Lβv D ε t x = ε * Lβv D 1 t x := by
   by_cases hex : ∃ j, t ∈ I j
@@ -333,11 +352,11 @@ theorem Lβv_smul (ε : ℝ) (t x : ℝ) : Lβv D ε t x = ε * Lβv D 1 t x := 
       vx_eq_zero D 1 hex, vxx_eq_zero D 1 hex]
     ring
 
-theorem abs_Lβv_le_of_mem_I' (ε : ℝ) {j : ℕ} (hj : 1 ≤ j) {t : ℝ} (ht : t ∈ I j) (x : ℝ) :
+theorem abs_Lβv_le_of_mem_I' (ε : ℝ) {j : ℕ} {t : ℝ} (ht : t ∈ I j) (x : ℝ) :
     |Lβv D ε t x| ≤ |ε| * (1 / (60 * ((j : ℝ) + 1))) := by
   rw [Lβv_smul D ε, abs_mul]
   refine mul_le_mul_of_nonneg_left ?_ (abs_nonneg ε)
-  have := abs_Lβv_le_of_mem_I D (by norm_num : (0 : ℝ) ≤ 1) hj ht x
+  have := abs_Lβv_le_of_mem_I D (by norm_num : (0 : ℝ) ≤ 1) ht x
   linarith [this]
 
 /-! ## Distance to the accumulation point -/
@@ -435,7 +454,7 @@ theorem abs_f_sub_f0_le' (ε : ℝ) (t x : ℝ) :
       rw [abs_sub_comm, abs_of_nonneg (by linarith)]
     have hR : |Rblock D ε j t x| ≤ |ε| * ((D.Cη + 1) * ℓ j) := abs_Rblock_le_ℓ' D ε hj1 t x
     have hL : |Lβv D ε t x| ≤ |ε| * (1 / (60 * ((j : ℝ) + 1))) :=
-      abs_Lβv_le_of_mem_I' D ε hj1 htj x
+      abs_Lβv_le_of_mem_I' D ε htj x
     have hL' : |ε * Lβv D ε t x| ≤ |ε| * (|ε| * (1 / (60 * ((j : ℝ) + 1)))) := by
       rw [abs_mul]
       exact mul_le_mul_of_nonneg_left hL (abs_nonneg ε)

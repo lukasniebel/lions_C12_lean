@@ -35,11 +35,13 @@ public import LionsC12.Spaces.Forms
 public import LionsC12.Spaces.Sobolev
 public import LionsC12.Interval.Elements
 public import LionsC12.Interval.Dual
-public import LionsC12.Interval.Solution
-public import LionsC12.Interval.Theorem
 public import LionsC12.Interval.FrozenDomain
 public import LionsC12.Interval.DomainH2
 public import LionsC12.Interval.Modes
+public import LionsC12.Interval.Series
+public import LionsC12.Interval.Solution
+public import LionsC12.Interval.Forcing
+public import LionsC12.Interval.Theorem
 public import LionsC12.Interval.Truncation
 public import LionsC12.Interval.MaxRegSpace
 public import LionsC12.Interval.MaxReg
